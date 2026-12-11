@@ -1,0 +1,40 @@
+# Intent
+
+## Requested by
+
+Viable, 2026-12-11
+
+## What they said
+
+This repository evaluates feature flag rules for Viable, a feature flag and runtime release management platform. Rules, segments, variants, and the rest of the flag configuration arrive in a JSON payload. The evaluation context is made of context types (user, org, device, and others) and the attributes on those types.
+
+The engine is used by the SDK for local evaluation and by the main app for remote evaluation.
+
+TypeScript is the reference implementation. The engine will also be implemented in other languages, including C# and Python. Every language must have the exact same functionality. Other languages are added only after the TypeScript reference for that behavior exists.
+
+Rollout percentages and variant buckets will most likely use MurmurHash3. That hashing must be exactly the same in every language.
+
+The same test data must run against every implementation to verify parity.
+
+A JSON Schema will verify the JSON payload.
+
+## What problem this solves
+
+Viable needs one evaluation result for a given payload and context, whether that evaluation runs inside an SDK or in the main app. Separate implementations must not drift.
+
+## Why now
+
+The repository is the empty home for that engine. The reference implementation and the shared contract (schema, hashing, and test data) need to be fixed before any language is added.
+
+## Constraints already known
+
+- TypeScript defines the behavior. C#, Python, and later languages follow it.
+- An alternate language is added only after the TypeScript reference for that behavior is implemented.
+- Functionality is the same in every language: same inputs, same results.
+- Rollout percentages and variant buckets use one shared hashing algorithm, most likely MurmurHash3, implemented identically in every language.
+- Parity is checked by running one shared set of test data against every implementation.
+- The JSON payload is verified by a JSON Schema.
+
+## Explicitly out of scope
+
+Flag editing, storage, and the management UI. Those stay in the main Viable app. This repository receives the payload and the context and evaluates them.
