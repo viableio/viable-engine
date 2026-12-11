@@ -1,0 +1,308 @@
+# rules-payload Specification
+
+## Purpose
+
+Defines the shared JSON rules payload for one environment, and the schema every implementation uses to accept or reject that document.
+
+## Requirements
+
+### Requirement: One shared schema
+The rules payload MUST be validated by one JSON Schema shared by every implementation. A document that schema rejects MUST be rejected the same way everywhere. The schema MUST reject a value that contains a property it does not define.
+
+#### Scenario: Unknown property
+- **WHEN** a payload includes a property the schema does not define
+- **THEN** the schema rejects the document
+
+#### Scenario: Same document across implementations
+- **WHEN** two implementations validate the same payload
+- **THEN** both accept it or both reject it
+
+### Requirement: Document is one environment
+The payload MUST be a JSON object for a single environment. It MUST include `environmentId` as a non-empty string, `segments` as an array, and `features` as an array. The schema MUST reject a missing property, an empty `environmentId`, a non-string `environmentId`, or a payload that is not an object.
+
+#### Scenario: Complete document
+- **WHEN** the document has a non-empty string `environmentId`, document metadata, and arrays for `segments` and `features`
+- **THEN** the schema accepts the document
+
+#### Scenario: Missing environment id
+- **WHEN** the document omits `environmentId`
+- **THEN** the schema rejects the document
+
+#### Scenario: Empty environment id
+- **WHEN** `environmentId` is an empty string
+- **THEN** the schema rejects the document
+
+#### Scenario: Payload is not an object
+- **WHEN** the payload is an array, string, number, or null
+- **THEN** the schema rejects the document
+
+### Requirement: Document metadata
+The payload MUST include `schemaVersion` as an integer greater than or equal to 1, `revision` as an integer greater than or equal to 0, and `revisionDate` as an ISO 8601 date-time string. The schema MUST reject a missing field, a non-integer `schemaVersion` or `revision`, a `schemaVersion` below 1, a negative `revision`, or a `revisionDate` that is not a date-time.
+
+#### Scenario: Metadata present
+- **WHEN** `schemaVersion` is 1, `revision` is 0, and `revisionDate` is an ISO 8601 date-time
+- **THEN** the schema accepts the document
+
+#### Scenario: Missing schema version
+- **WHEN** the document omits `schemaVersion`
+- **THEN** the schema rejects the document
+
+#### Scenario: Schema version below 1
+- **WHEN** `schemaVersion` is 0
+- **THEN** the schema rejects the document
+
+#### Scenario: Schema version is not an integer
+- **WHEN** `schemaVersion` is a string or a fractional number
+- **THEN** the schema rejects the document
+
+#### Scenario: Missing revision
+- **WHEN** the document omits `revision`
+- **THEN** the schema rejects the document
+
+#### Scenario: Revision below 0
+- **WHEN** `revision` is negative
+- **THEN** the schema rejects the document
+
+#### Scenario: Revision is not an integer
+- **WHEN** `revision` is a string
+- **THEN** the schema rejects the document
+
+#### Scenario: Missing revision date
+- **WHEN** the document omits `revisionDate`
+- **THEN** the schema rejects the document
+
+#### Scenario: Revision date is not a date-time
+- **WHEN** `revisionDate` is a calendar date without a time, or is not a date
+- **THEN** the schema rejects the document
+
+### Requirement: Segment shape
+Each segment MUST have a non-empty string `id` and a `rules` array, and no other properties. The schema MUST accept an empty `segments` array and a segment whose `rules` array is empty. An empty `rules` array means the segment does not apply.
+
+#### Scenario: Valid segment
+- **WHEN** a segment has id "beta-users" and a `rules` array
+- **THEN** the schema accepts the segment
+
+#### Scenario: Segment missing an id
+- **WHEN** a segment has `rules` and no `id`
+- **THEN** the schema rejects the document
+
+#### Scenario: Empty segment id
+- **WHEN** a segment id is an empty string
+- **THEN** the schema rejects the document
+
+#### Scenario: No segments configured
+- **WHEN** `segments` is an empty array and the rest of the document is valid
+- **THEN** the schema accepts the document
+
+### Requirement: Segment rule is a conjunction
+Each segment rule MUST have a `conditions` array and no other properties. Every condition in that array has to match for the rule to match. The schema MUST accept a rule whose `conditions` array is empty. An empty `conditions` array means that rule matches.
+
+#### Scenario: Several conditions in one rule
+- **WHEN** a segment rule contains two conditions and no other fields
+- **THEN** the schema accepts the rule as one conjunction
+
+#### Scenario: Extra property on a segment rule
+- **WHEN** a segment rule includes a property other than `conditions`
+- **THEN** the schema rejects the document
+
+#### Scenario: Rule with no conditions
+- **WHEN** a segment rule has an empty `conditions` array
+- **THEN** the schema accepts the rule
+
+### Requirement: Segment matches any rule
+A segment applies when at least one of its rules matches. The schema MUST represent that as the segment's `rules` array and MUST reject a combiner property on the segment.
+
+#### Scenario: Several rules on one segment
+- **WHEN** a segment has two rules
+- **THEN** the schema accepts the segment as a disjunction of those rules
+
+#### Scenario: Combiner on a segment
+- **WHEN** a segment includes a property other than `id` and `rules`
+- **THEN** the schema rejects the document
+
+### Requirement: Condition identity
+Each condition MUST include a non-empty string `contextType`, a non-empty string `attribute`, and an `operator`. `contextType` and `attribute` are caller-defined. The operator MUST be one of `eq`, `neq`, `in`, `notIn`, `contains`, `startsWith`, `gt`, `gte`, `lt`, `lte`, and `exists`. The schema MUST reject any other operator, an empty `contextType` or `attribute`, or any property other than `contextType`, `attribute`, `operator`, and `value`.
+
+#### Scenario: Caller-defined context type
+- **WHEN** a condition uses context type "device" or another non-empty string, with an attribute and a supported operator
+- **THEN** the schema accepts the condition
+
+#### Scenario: Unknown operator
+- **WHEN** a condition uses an operator outside the supported set
+- **THEN** the schema rejects the document
+
+#### Scenario: Empty attribute
+- **WHEN** a condition's `attribute` is an empty string
+- **THEN** the schema rejects the document
+
+### Requirement: Condition value matches the operator
+For `eq` and `neq`, `value` MUST be a string, number, or boolean. For `in` and `notIn`, `value` MUST be an array of strings, numbers, or booleans. For `contains` and `startsWith`, `value` MUST be a string. For `gt`, `gte`, `lt`, and `lte`, `value` MUST be a number. For `exists`, the condition MUST omit `value`. The schema MUST reject a null value, a missing value on every operator except `exists`, and a value whose type does not match its operator.
+
+#### Scenario: Equality value
+- **WHEN** an `eq` or `neq` condition has a string, number, or boolean `value`
+- **THEN** the schema accepts the condition
+
+#### Scenario: Membership value
+- **WHEN** an `in` or `notIn` condition has an array of strings, numbers, or booleans
+- **THEN** the schema accepts the condition
+
+#### Scenario: String operator value
+- **WHEN** a `contains` or `startsWith` condition has a string `value`
+- **THEN** the schema accepts the condition
+
+#### Scenario: Ordering value
+- **WHEN** a `gt`, `gte`, `lt`, or `lte` condition has a number `value`
+- **THEN** the schema accepts the condition
+
+#### Scenario: Exists omits value
+- **WHEN** an `exists` condition has `contextType`, `attribute`, and `operator`, and no `value`
+- **THEN** the schema accepts the condition
+
+#### Scenario: Exists includes value
+- **WHEN** an `exists` condition includes `value`
+- **THEN** the schema rejects the document
+
+#### Scenario: Ordering value is a string
+- **WHEN** a `gte` condition has a string `value`
+- **THEN** the schema rejects the document
+
+#### Scenario: Equality omits value
+- **WHEN** an `eq` condition omits `value`
+- **THEN** the schema rejects the document
+
+### Requirement: Feature shape
+Each feature MUST have a non-empty string `id` and a `rules` array, and no properties other than `id`, `rules`, `payload`, and `variants`. The schema MUST accept an empty `features` array and a feature whose `rules` array is empty. A feature is on when at least one rule matches. An empty `rules` array means the feature is off. The schema MUST reject a separate enabled flag.
+
+#### Scenario: Valid feature
+- **WHEN** a feature has id "new-checkout" and a `rules` array
+- **THEN** the schema accepts the feature
+
+#### Scenario: Features omitted
+- **WHEN** the document omits `features`
+- **THEN** the schema rejects the document
+
+#### Scenario: Enabled flag
+- **WHEN** a feature includes an enabled property
+- **THEN** the schema rejects the document
+
+#### Scenario: Feature with no rules
+- **WHEN** a feature's `rules` array is empty
+- **THEN** the schema accepts the feature
+
+### Requirement: Feature rule fields
+Each feature rule MUST include `segments` as an array of non-empty strings, `conditions` as an array of conditions, and `rolloutPercentage` as a number from 0 through 100 inclusive. The schema MUST reject a missing field, a rollout outside that range, a non-numeric rollout, an empty segment id, or any other property.
+
+#### Scenario: Rule in range
+- **WHEN** a feature rule has `segments`, `conditions`, and a `rolloutPercentage` of 0, 12.5, or 100
+- **THEN** the schema accepts the rule
+
+#### Scenario: Rollout above 100
+- **WHEN** `rolloutPercentage` is greater than 100
+- **THEN** the schema rejects the document
+
+#### Scenario: Rollout below 0
+- **WHEN** `rolloutPercentage` is negative
+- **THEN** the schema rejects the document
+
+#### Scenario: Rollout is a string
+- **WHEN** `rolloutPercentage` is a string
+- **THEN** the schema rejects the document
+
+### Requirement: Feature rule combination
+A feature rule matches only when every condition matches and, if `segments` is non-empty, the subject is in at least one listed segment. An empty `segments` array adds no segment constraint. An empty `conditions` array adds no attribute constraint. Subjects that pass those checks are then included by `rolloutPercentage`. The schema MUST accept a rule with either array empty, and MUST accept a segment id that does not appear in `segments` on the document.
+
+#### Scenario: Both filters present
+- **WHEN** a feature rule lists two segment ids and one condition, with a rollout percentage in range
+- **THEN** the schema accepts the rule
+
+#### Scenario: Empty segment list
+- **WHEN** a feature rule has an empty `segments` array, a non-empty `conditions` array, and a rollout percentage in range
+- **THEN** the schema accepts the rule
+
+#### Scenario: Empty condition list
+- **WHEN** a feature rule lists a segment id, has an empty `conditions` array, and a rollout percentage in range
+- **THEN** the schema accepts the rule
+
+#### Scenario: Segment id not defined on the document
+- **WHEN** a feature rule lists a segment id that is absent from the document's `segments` array
+- **THEN** the schema accepts the document
+
+#### Scenario: Segment id is not a string
+- **WHEN** a feature rule lists a numeric segment id
+- **THEN** the schema rejects the document
+
+### Requirement: Feature payload
+A feature's `payload` is optional additional configuration, applied when the feature is on. When present it MUST be a JSON object. The schema MUST accept a feature that omits `payload`, and MUST reject a payload that is a string, number, boolean, array, or null.
+
+#### Scenario: Object payload
+- **WHEN** a feature `payload` is a JSON object
+- **THEN** the schema accepts the feature
+
+#### Scenario: Payload omitted
+- **WHEN** a feature omits `payload`
+- **THEN** the schema accepts the feature
+
+#### Scenario: Payload is not an object
+- **WHEN** a feature `payload` is a string, number, boolean, array, or null
+- **THEN** the schema rejects the document
+
+### Requirement: Variants
+A feature's `variants` array is optional. Each variant MUST have a non-empty string `id` and a `rolloutPercentage` from 0 through 100 inclusive, and no properties other than `id`, `rolloutPercentage`, and `payload`. A variant `payload`, when present, MUST be a JSON object and overrides the feature payload. The schema MUST accept a feature that omits `variants` and a variant that omits `payload`.
+
+#### Scenario: Variant with payload
+- **WHEN** a variant has an id, a rollout percentage in range, and an object `payload`
+- **THEN** the schema accepts the variant
+
+#### Scenario: Variant without payload
+- **WHEN** a variant has an id and a rollout percentage in range, and omits `payload`
+- **THEN** the schema accepts the variant
+
+#### Scenario: Variants omitted
+- **WHEN** a feature omits `variants`
+- **THEN** the schema accepts the feature
+
+#### Scenario: Variant rollout out of range
+- **WHEN** a variant `rolloutPercentage` is outside 0 through 100
+- **THEN** the schema rejects the document
+
+#### Scenario: Extra property on a variant
+- **WHEN** a variant includes a property other than `id`, `rolloutPercentage`, and `payload`
+- **THEN** the schema rejects the document
+
+### Requirement: Variant percentages sum to 100
+When a feature includes `variants`, that array MUST be non-empty and its `rolloutPercentage` values MUST sum to exactly 100. Payload validation MUST accept a feature that omits `variants`. It MUST reject a feature whose `variants` array is empty or whose percentages do not sum to 100.
+
+#### Scenario: Percentages sum to 100
+- **WHEN** a feature's variant rollout percentages sum to 100
+- **THEN** payload validation accepts the document
+
+#### Scenario: Percentages do not sum to 100
+- **WHEN** a feature's variant rollout percentages sum to a number other than 100
+- **THEN** payload validation rejects the document
+
+#### Scenario: Empty variants array
+- **WHEN** a feature includes an empty `variants` array
+- **THEN** payload validation rejects the document
+
+### Requirement: Ids are unique within each collection
+Segment ids MUST be unique among segments. Feature ids MUST be unique among features. Variant ids MUST be unique among that feature's variants. Uniqueness is exact string equality. Payload validation MUST reject a document that repeats an id inside one of those collections.
+
+#### Scenario: Duplicate segment ids
+- **WHEN** two segments share an id
+- **THEN** payload validation rejects the document
+
+#### Scenario: Duplicate feature ids
+- **WHEN** two features share an id
+- **THEN** payload validation rejects the document
+
+#### Scenario: Duplicate variant ids on one feature
+- **WHEN** two variants on the same feature share an id
+- **THEN** payload validation rejects the document
+
+#### Scenario: Same id on a segment and a feature
+- **WHEN** a segment id equals a feature id
+- **THEN** payload validation accepts the document
+
+#### Scenario: Same variant id on two features
+- **WHEN** two features each include a variant with the same id
+- **THEN** payload validation accepts the document

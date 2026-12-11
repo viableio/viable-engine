@@ -1,0 +1,198 @@
+{
+  "environmentId": "prod",
+  "schemaVersion": 1,
+  "revision": 4,
+  "revisionDate": "2026-12-11T16:50:00+11:00",
+  "segments": [
+    {
+      "id": "beta-users",
+      "rules": [
+        {
+          "conditions": [
+            {
+              "contextType": "user",
+              "attribute": "country",
+              "operator": "eq",
+              "value": "AU"
+            },
+            {
+              "contextType": "user",
+              "attribute": "nickname",
+              "operator": "neq",
+              "value": "guest"
+            },
+            {
+              "contextType": "user",
+              "attribute": "age",
+              "operator": "eq",
+              "value": 21
+            },
+            {
+              "contextType": "user",
+              "attribute": "score",
+              "operator": "neq",
+              "value": 0
+            },
+            {
+              "contextType": "device",
+              "attribute": "mobile",
+              "operator": "eq",
+              "value": true
+            },
+            {
+              "contextType": "user",
+              "attribute": "blocked",
+              "operator": "neq",
+              "value": false
+            },
+            {
+              "contextType": "user",
+              "attribute": "tier",
+              "operator": "in",
+              "value": [
+                "gold",
+                1,
+                true
+              ]
+            },
+            {
+              "contextType": "user",
+              "attribute": "role",
+              "operator": "notIn",
+              "value": [
+                "banned"
+              ]
+            },
+            {
+              "contextType": "user",
+              "attribute": "email",
+              "operator": "contains",
+              "value": "@"
+            },
+            {
+              "contextType": "user",
+              "attribute": "name",
+              "operator": "startsWith",
+              "value": "A"
+            },
+            {
+              "contextType": "user",
+              "attribute": "score",
+              "operator": "gt",
+              "value": 1
+            },
+            {
+              "contextType": "user",
+              "attribute": "score",
+              "operator": "gte",
+              "value": 1
+            },
+            {
+              "contextType": "user",
+              "attribute": "score",
+              "operator": "lt",
+              "value": 100
+            },
+            {
+              "contextType": "user",
+              "attribute": "score",
+              "operator": "lte",
+              "value": 100
+            },
+            {
+              "contextType": "user",
+              "attribute": "email",
+              "operator": "exists"
+            }
+          ]
+        },
+        {
+          "conditions": []
+        }
+      ]
+    },
+    {
+      "id": "empty-rules",
+      "rules": []
+    },
+    {
+      "id": "new-checkout",
+      "rules": [
+        {
+          "conditions": []
+        }
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "new-checkout",
+      "rules": [
+        {
+          "segments": [
+            "beta-users",
+            "missing-segment"
+          ],
+          "conditions": [
+            {
+              "contextType": "org",
+              "attribute": "plan",
+              "operator": "eq",
+              "value": "pro"
+            }
+          ],
+          "rolloutPercentage": 12.5
+        },
+        {
+          "segments": [],
+          "conditions": [
+            {
+              "contextType": "user",
+              "attribute": "id",
+              "operator": "exists"
+            }
+          ],
+          "rolloutPercentage": 0
+        },
+        {
+          "segments": [
+            "beta-users"
+          ],
+          "conditions": [],
+          "rolloutPercentage": 100
+        }
+      ],
+      "payload": {
+        "theme": "blue",
+        "limit": 3
+      },
+      "variants": [
+        {
+          "id": "control",
+          "rolloutPercentage": 12.5,
+          "payload": {
+            "theme": "red"
+          }
+        },
+        {
+          "id": "treatment",
+          "rolloutPercentage": 87.5
+        }
+      ]
+    },
+    {
+      "id": "quiet",
+      "rules": []
+    },
+    {
+      "id": "shared-variant",
+      "rules": [],
+      "variants": [
+        {
+          "id": "control",
+          "rolloutPercentage": 100
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "environmentId": "prod",
+  "schemaVersion": 1,
+  "revision": 1,
+  "revisionDate": "2026-12-11T05:00:00Z",
+  "segments": [
+    {
+      "id": "beta-users",
+      "rules": [
+        {
+          "conditions": [],
+          "extra": true
+        }
+      ]
+    }
+  ],
+  "features": []
+}

@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:viable:rules-payload",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "environmentId",
+    "schemaVersion",
+    "revision",
+    "revisionDate",
+    "segments",
+    "features"
+  ],
+  "properties": {
+    "environmentId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "schemaVersion": {
+      "description": "Version of this payload schema. An integer greater than or equal to 1.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "revision": {
+      "description": "Revision of this environment's rules document. An integer greater than or equal to 0.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "revisionDate": {
+      "description": "When this revision was published, as an ISO 8601 date-time.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+    },
+    "segments": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/segment"
+      }
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/feature"
+      }
+    }
+  },
+  "$defs": {
+    "condition": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["contextType", "attribute", "operator", "value"],
+          "properties": {
+            "contextType": { "type": "string", "minLength": 1 },
+            "attribute": { "type": "string", "minLength": 1 },
+            "operator": { "enum": ["eq", "neq"] },
+            "value": { "type": ["string", "number", "boolean"] }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["contextType", "attribute", "operator", "value"],
+          "properties": {
+            "contextType": { "type": "string", "minLength": 1 },
+            "attribute": { "type": "string", "minLength": 1 },
+            "operator": { "enum": ["in", "notIn"] },
+            "value": {
+              "type": "array",
+              "items": { "type": ["string", "number", "boolean"] }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["contextType", "attribute", "operator", "value"],
+          "properties": {
+            "contextType": { "type": "string", "minLength": 1 },
+            "attribute": { "type": "string", "minLength": 1 },
+            "operator": { "enum": ["contains", "startsWith"] },
+            "value": { "type": "string" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["contextType", "attribute", "operator", "value"],
+          "properties": {
+            "contextType": { "type": "string", "minLength": 1 },
+            "attribute": { "type": "string", "minLength": 1 },
+            "operator": { "enum": ["gt", "gte", "lt", "lte"] },
+            "value": { "type": "number" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["contextType", "attribute", "operator"],
+          "properties": {
+            "contextType": { "type": "string", "minLength": 1 },
+            "attribute": { "type": "string", "minLength": 1 },
+            "operator": { "enum": ["exists"] }
+          }
+        }
+      ]
+    },
+    "segmentRule": {
+      "description": "Conditions in one rule are AND. Every condition has to match for the rule to match. An empty conditions array matches.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["conditions"],
+      "properties": {
+        "conditions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/condition" }
+        }
+      }
+    },
+    "segment": {
+      "description": "Segment rules are OR. The segment applies when any rule matches. An empty rules array means the segment does not apply. Segment ids are unique among segments.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "rules"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "rules": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/segmentRule" }
+        }
+      }
+    },
+    "featureRule": {
+      "description": "A feature rule matches when every condition matches and, if segments is non-empty, the subject is in any listed segment. An empty segments array adds no segment constraint. An empty conditions array adds no attribute constraint. Subjects that pass those checks are included by rolloutPercentage.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["segments", "conditions", "rolloutPercentage"],
+      "properties": {
+        "segments": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "conditions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/condition" }
+        },
+        "rolloutPercentage": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "variant": {
+      "description": "A variant payload overrides the feature payload. Variant ids are unique among that feature's variants.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "rolloutPercentage"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "rolloutPercentage": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "payload": { "type": "object" }
+      }
+    },
+    "feature": {
+      "description": "A feature is on when any rule matches. An empty rules array means the feature is off. Feature ids are unique among features. When variants is present, the array is non-empty and the rollout percentages sum to exactly 100.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "rules"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "rules": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/featureRule" }
+        },
+        "payload": { "type": "object" },
+        "variants": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/variant" }
+        }
+      }
+    }
+  }
+}
