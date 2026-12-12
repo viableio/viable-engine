@@ -1,0 +1,7 @@
+# Files that show up in any language. Build output, dependencies, and tool
+# caches belong in that implementation's own .gitignore.
+
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
