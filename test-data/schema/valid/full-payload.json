@@ -77,6 +77,12 @@
             },
             {
               "contextType": "user",
+              "attribute": "email",
+              "operator": "endsWith",
+              "value": "@example.com"
+            },
+            {
+              "contextType": "user",
               "attribute": "score",
               "operator": "gt",
               "value": 1
@@ -127,6 +133,7 @@
   "features": [
     {
       "id": "new-checkout",
+      "enabled": true,
       "rules": [
         {
           "segments": [
@@ -182,10 +189,12 @@
     },
     {
       "id": "quiet",
+      "enabled": false,
       "rules": []
     },
     {
       "id": "shared-variant",
+      "enabled": true,
       "rules": [],
       "variants": [
         {

@@ -79,7 +79,7 @@
           "properties": {
             "contextType": { "type": "string", "minLength": 1 },
             "attribute": { "type": "string", "minLength": 1 },
-            "operator": { "enum": ["contains", "startsWith"] },
+            "operator": { "enum": ["contains", "startsWith", "endsWith"] },
             "value": { "type": "string" }
           }
         },
@@ -132,7 +132,7 @@
       }
     },
     "featureRule": {
-      "description": "A feature rule matches when every condition matches and, if segments is non-empty, the subject is in any listed segment. An empty segments array adds no segment constraint. An empty conditions array adds no attribute constraint. Subjects that pass those checks are included by rolloutPercentage.",
+      "description": "A feature rule matches when every condition matches. An empty conditions array matches. Feature evaluation currently uses conditions alone.",
       "type": "object",
       "additionalProperties": false,
       "required": ["segments", "conditions", "rolloutPercentage"],
@@ -168,12 +168,13 @@
       }
     },
     "feature": {
-      "description": "A feature is on when any rule matches. An empty rules array means the feature is off. Feature ids are unique among features. When variants is present, the array is non-empty and the rollout percentages sum to exactly 100.",
+      "description": "A feature is on when enabled and any rule matches. An empty rules array means the feature is off. Feature ids are unique among features. When variants is present, the array is non-empty and the rollout percentages sum to exactly 100.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "rules"],
+      "required": ["id", "enabled", "rules"],
       "properties": {
         "id": { "type": "string", "minLength": 1 },
+        "enabled": { "type": "boolean" },
         "rules": {
           "type": "array",
           "items": { "$ref": "#/$defs/featureRule" }

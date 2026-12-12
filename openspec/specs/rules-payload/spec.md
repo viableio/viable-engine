@@ -121,7 +121,7 @@ A segment applies when at least one of its rules matches. The schema MUST repres
 - **THEN** the schema rejects the document
 
 ### Requirement: Condition identity
-Each condition MUST include a non-empty string `contextType`, a non-empty string `attribute`, and an `operator`. `contextType` and `attribute` are caller-defined. The operator MUST be one of `eq`, `neq`, `in`, `notIn`, `contains`, `startsWith`, `gt`, `gte`, `lt`, `lte`, and `exists`. The schema MUST reject any other operator, an empty `contextType` or `attribute`, or any property other than `contextType`, `attribute`, `operator`, and `value`.
+Each condition MUST include a non-empty string `contextType`, a non-empty string `attribute`, and an `operator`. `contextType` and `attribute` are caller-defined. The operator MUST be one of `eq`, `neq`, `in`, `notIn`, `contains`, `startsWith`, `endsWith`, `gt`, `gte`, `lt`, `lte`, and `exists`. The schema MUST reject any other operator, an empty `contextType` or `attribute`, or any property other than `contextType`, `attribute`, `operator`, and `value`.
 
 #### Scenario: Caller-defined context type
 - **WHEN** a condition uses context type "device" or another non-empty string, with an attribute and a supported operator
@@ -136,7 +136,7 @@ Each condition MUST include a non-empty string `contextType`, a non-empty string
 - **THEN** the schema rejects the document
 
 ### Requirement: Condition value matches the operator
-For `eq` and `neq`, `value` MUST be a string, number, or boolean. For `in` and `notIn`, `value` MUST be an array of strings, numbers, or booleans. For `contains` and `startsWith`, `value` MUST be a string. For `gt`, `gte`, `lt`, and `lte`, `value` MUST be a number. For `exists`, the condition MUST omit `value`. The schema MUST reject a null value, a missing value on every operator except `exists`, and a value whose type does not match its operator.
+For `eq` and `neq`, `value` MUST be a string, number, or boolean. For `in` and `notIn`, `value` MUST be an array of strings, numbers, or booleans. For `contains`, `startsWith`, and `endsWith`, `value` MUST be a string. For `gt`, `gte`, `lt`, and `lte`, `value` MUST be a number. For `exists`, the condition MUST omit `value`. The schema MUST reject a null value, a missing value on every operator except `exists`, and a value whose type does not match its operator.
 
 #### Scenario: Equality value
 - **WHEN** an `eq` or `neq` condition has a string, number, or boolean `value`
@@ -170,19 +170,27 @@ For `eq` and `neq`, `value` MUST be a string, number, or boolean. For `in` and `
 - **WHEN** an `eq` condition omits `value`
 - **THEN** the schema rejects the document
 
+#### Scenario: Suffix value is a number
+- **WHEN** an `endsWith` condition has a number `value`
+- **THEN** the schema rejects the document
+
 ### Requirement: Feature shape
-Each feature MUST have a non-empty string `id` and a `rules` array, and no properties other than `id`, `rules`, `payload`, and `variants`. The schema MUST accept an empty `features` array and a feature whose `rules` array is empty. A feature is on when at least one rule matches. An empty `rules` array means the feature is off. The schema MUST reject a separate enabled flag.
+Each feature MUST have a non-empty string `id` a boolean `enabled`, and a `rules` array. The only optional properties are `payload` and `variants`. The schema MUST accept an empty `features` array and a feature whose `rules` array is empty. The schema MUST reject a missing or non-boolean `enabled`.
 
 #### Scenario: Valid feature
-- **WHEN** a feature has id "new-checkout" and a `rules` array
+- **WHEN** a feature has id "new-checkout", either boolean value for `enabled`, and a `rules` array
 - **THEN** the schema accepts the feature
 
 #### Scenario: Features omitted
 - **WHEN** the document omits `features`
 - **THEN** the schema rejects the document
 
+#### Scenario: Enabled field omitted
+- **WHEN** a feature omits `enabled`
+- **THEN** the schema rejects the document
+
 #### Scenario: Enabled flag
-- **WHEN** a feature includes an enabled property
+- **WHEN** a feature has a non-boolean `enabled`
 - **THEN** the schema rejects the document
 
 #### Scenario: Feature with no rules
@@ -209,7 +217,7 @@ Each feature rule MUST include `segments` as an array of non-empty strings, `con
 - **THEN** the schema rejects the document
 
 ### Requirement: Feature rule combination
-A feature rule matches only when every condition matches and, if `segments` is non-empty, the subject is in at least one listed segment. An empty `segments` array adds no segment constraint. An empty `conditions` array adds no attribute constraint. Subjects that pass those checks are then included by `rolloutPercentage`. The schema MUST accept a rule with either array empty, and MUST accept a segment id that does not appear in `segments` on the document.
+The schema MUST accept a rule with either array empty, and MUST accept a segment id that does not appear in `segments` on the document.
 
 #### Scenario: Both filters present
 - **WHEN** a feature rule lists two segment ids and one condition, with a rollout percentage in range

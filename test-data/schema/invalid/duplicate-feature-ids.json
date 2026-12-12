@@ -7,10 +7,12 @@
   "features": [
     {
       "id": "new-checkout",
+      "enabled": true,
       "rules": []
     },
     {
       "id": "new-checkout",
+      "enabled": true,
       "rules": []
     }
   ]
