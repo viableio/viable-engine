@@ -8,10 +8,3 @@ export type EvaluationResult = {
   payload?: JsonObject;
   variantKey?: string;
 };
-
-export function evaluate(
-  featureId: string,
-  context: EvaluationContext,
-): EvaluationResult {
-  throw new Error("Evaluation is not implemented");
-}
