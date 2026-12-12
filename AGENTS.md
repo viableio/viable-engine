@@ -36,7 +36,7 @@ Add C#, Python, or any other language only after that TypeScript behavior exists
 
 ## Hashing
 
-Rollout percentages and variant buckets will most likely use MurmurHash3. Whichever algorithm, seed, and input encoding the reference settles on, every language produces the same hash for the same input. Keep the hash inputs in `test-data/hashing`. Do not replace the chosen algorithm with a language's built-in hash or with a different Murmur variant.
+Rollout percentages and variant buckets use SHA-1. Each language uses the SHA-1 from its standard library, and every language produces the same hash for the same input. Keep the hash inputs in `test-data/hashing`. Do not substitute a different algorithm or a language's generic hash function.
 
 ## Parity
 
@@ -52,7 +52,7 @@ A JSON Schema in `schema/` verifies the payload. The schema is shared by every l
 
 - Change evaluation behavior in TypeScript first. Port it after the reference and its tests exist.
 - Add or update a shared test case for every behavior change, and run the shared data against every implementation that already exists.
-- Keep hashing identical across languages. Specify a rollout or variant bucket by its hash inputs and the shared algorithm.
+- Keep hashing identical across languages. Rollout percentages and variant buckets use SHA-1. Specify a bucket by its hash inputs.
 - Use the payload's names: rules, segments, variants, context types, attributes.
 - Keep this repository to evaluation. Flag editing, storage, and the management API stay in the main Viable app.
 - Do not commit, push, or edit git config unless asked.

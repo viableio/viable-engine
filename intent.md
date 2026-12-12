@@ -12,7 +12,7 @@ The engine is used by the SDK for local evaluation and by the main app for remot
 
 TypeScript is the reference implementation. The engine will also be implemented in other languages, including C# and Python. Every language must have the exact same functionality. Other languages are added only after the TypeScript reference for that behavior exists.
 
-Rollout percentages and variant buckets will most likely use MurmurHash3. That hashing must be exactly the same in every language.
+Rollout percentages and variant buckets use SHA-1, through each language's standard library. That hashing must be exactly the same in every language.
 
 The same test data must run against every implementation to verify parity.
 
@@ -31,7 +31,7 @@ The repository is the empty home for that engine. The reference implementation a
 - TypeScript defines the behavior. C#, Python, and later languages follow it.
 - An alternate language is added only after the TypeScript reference for that behavior is implemented.
 - Functionality is the same in every language: same inputs, same results.
-- Rollout percentages and variant buckets use one shared hashing algorithm, most likely MurmurHash3, implemented identically in every language.
+- Rollout percentages and variant buckets use SHA-1 from each language's standard library, and every language produces the same hash for the same input.
 - Parity is checked by running one shared set of test data against every implementation.
 - The JSON payload is verified by a JSON Schema.
 
