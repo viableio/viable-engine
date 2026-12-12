@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import completeDocument from "../../../test-data/schema/valid/complete-document.json" with { type: "json" };
+import * as evaluateModule from "../src/evaluate.ts";
 import {
-  evaluate,
   type EvaluationContext,
   type EvaluationResult,
 } from "../src/evaluate.ts";
+import { createEngine } from "../src/engine.ts";
 
 const twoContextTypes: EvaluationContext = {
   user: { id: "u1" },
@@ -132,13 +134,21 @@ void numberVariant;
 void booleanVariant;
 void objectVariant;
 
+test("evaluate.ts does not export evaluate", () => {
+  assert.equal("evaluate" in evaluateModule, false);
+});
+
+function assertNotImplemented(run: () => void): void {
+  assert.throws(run, (error: unknown) => {
+    assert.ok(error instanceof Error);
+    assert.equal(error.message, "Evaluation is not implemented");
+    return true;
+  });
+}
+
 test("evaluation returns no result", () => {
-  assert.throws(
-    () => evaluate("new-checkout", { user: { id: "u1" } }),
-    (error: unknown) => {
-      assert.ok(error instanceof Error);
-      assert.equal(error.message, "Evaluation is not implemented");
-      return true;
-    },
-  );
+  const engine = createEngine(completeDocument);
+  const context = { user: { id: "u1" } };
+  assertNotImplemented(() => engine.evaluate("new-checkout", context));
+  assertNotImplemented(() => engine.evaluate("new-checkout", context));
 });

@@ -4,7 +4,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import fullPayload from "../../../test-data/schema/valid/full-payload.json" with { type: "json" };
-import type { RulesPayload } from "../src/payload.ts";
+import type { RulesDocument } from "../src/payload.ts";
 import { isValidPayload, schemaErrors } from "../src/validate.ts";
 
 type WidenStrings<T> = T extends string
@@ -21,13 +21,13 @@ type WidenStrings<T> = T extends string
             ? { [Key in keyof T]: WidenStrings<T[Key]> }
             : T;
 
-function assignPayload<T extends WidenStrings<RulesPayload>>(
+function assignPayload<T extends WidenStrings<RulesDocument>>(
   document: T,
-): RulesPayload {
-  return document as RulesPayload;
+): RulesDocument {
+  return document as RulesDocument;
 }
 
-const typedPayload: RulesPayload = assignPayload(fullPayload);
+const typedPayload: RulesDocument = assignPayload(fullPayload);
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "../../..");

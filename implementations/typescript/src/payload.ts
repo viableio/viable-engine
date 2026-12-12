@@ -79,7 +79,7 @@ export type Feature = {
   variants?: Variant[];
 };
 
-export type RulesPayload = {
+export type RulesDocument = {
   environmentId: string;
   schemaVersion: number;
   revision: number;
