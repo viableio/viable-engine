@@ -1,0 +1,69 @@
+{
+  "payload": {
+    "environmentId": "prod",
+    "schemaVersion": 1,
+    "revision": 1,
+    "revisionDate": "2026-12-11T05:00:00Z",
+    "segments": [],
+    "features": [
+      {
+        "id": "flag",
+        "enabled": true,
+        "rules": [
+          {
+            "segments": [],
+            "conditions": [
+              {
+                "contextType": "user",
+                "attribute": "first",
+                "operator": "eq",
+                "value": true
+              }
+            ],
+            "rolloutPercentage": 100
+          },
+          {
+            "segments": [],
+            "conditions": [
+              {
+                "contextType": "user",
+                "attribute": "second",
+                "operator": "eq",
+                "value": true
+              }
+            ],
+            "rolloutPercentage": 100
+          },
+          {
+            "segments": [],
+            "conditions": [
+              {
+                "contextType": "user",
+                "attribute": "third",
+                "operator": "eq",
+                "value": true
+              }
+            ],
+            "rolloutPercentage": 100
+          }
+        ],
+        "payload": {
+          "theme": "blue"
+        }
+      }
+    ]
+  },
+  "featureId": "flag",
+  "context": {
+    "user": {
+      "id": {
+        "x": 1
+      }
+    }
+  },
+  "expected": {
+    "featureId": "flag",
+    "enabled": false,
+    "reason": "ERROR"
+  }
+}

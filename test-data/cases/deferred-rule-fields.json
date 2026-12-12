@@ -37,10 +37,7 @@
   "context": {},
   "expected": {
     "featureId": "flag",
-    "enabled": true,
-    "reason": "RULE_MATCH",
-    "payload": {
-      "theme": "blue"
-    }
+    "enabled": false,
+    "reason": "ROLLOUT_EXCLUDED"
   }
 }

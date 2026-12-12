@@ -1,0 +1,146 @@
+[
+  {
+    "featureId": "flag",
+    "contextField": "ada",
+    "input": "flag:ada",
+    "sha1": "647c5b9e937649563eec7c4684bd4aa3664ffe1b",
+    "prefix": 110485275841398,
+    "fraction": 0.3925225507877812,
+    "thresholds": [
+      {
+        "percentage": 39.25225507877812,
+        "included": false
+      },
+      {
+        "percentage": 39.252255078778475,
+        "included": true
+      }
+    ]
+  },
+  {
+    "featureId": "flag",
+    "contextField": true,
+    "input": "flag:true",
+    "sha1": "af7846939974922096e7ccdc7827205f228462bf",
+    "prefix": 192931115014516,
+    "fraction": 0.6854290113783037,
+    "thresholds": [
+      {
+        "percentage": 68.54290113783037,
+        "included": false
+      },
+      {
+        "percentage": 68.54290113783073,
+        "included": true
+      }
+    ]
+  },
+  {
+    "featureId": "flag",
+    "contextField": false,
+    "input": "flag:false",
+    "sha1": "f0f8475d4184a647f0ff9b5a94f5c5b10041a819",
+    "prefix": 264949139849604,
+    "fraction": 0.941288433330115,
+    "thresholds": [
+      {
+        "percentage": 94.1288433330115,
+        "included": false
+      },
+      {
+        "percentage": 94.12884333301186,
+        "included": true
+      }
+    ]
+  },
+  {
+    "featureId": "flag",
+    "contextField": 0,
+    "input": "flag:0",
+    "sha1": "0ae71ac4699c9ade396bbe4f5da34be851ad4816",
+    "prefix": 11987702802844,
+    "fraction": 0.04258887572505898,
+    "thresholds": [
+      {
+        "percentage": 4.258887572505898,
+        "included": false
+      },
+      {
+        "percentage": 4.258887572506254,
+        "included": true
+      }
+    ]
+  },
+  {
+    "featureId": "flag",
+    "contextField": -12.5,
+    "input": "flag:-12.5",
+    "sha1": "f957bbf94deca6ae222d14812b4398641032a2fc",
+    "prefix": 274155211148780,
+    "fraction": 0.9739949687627103,
+    "thresholds": [
+      {
+        "percentage": 97.39949687627103,
+        "included": false
+      },
+      {
+        "percentage": 97.39949687627139,
+        "included": true
+      }
+    ]
+  },
+  {
+    "featureId": "flag",
+    "contextField": 1e-07,
+    "input": "flag:1e-7",
+    "sha1": "f3c18a28d20c873d4627682f5aece9056db3a042",
+    "prefix": 268012572168716,
+    "fraction": 0.9521719312343038,
+    "thresholds": [
+      {
+        "percentage": 95.21719312343038,
+        "included": false
+      },
+      {
+        "percentage": 95.21719312343073,
+        "included": true
+      }
+    ]
+  },
+  {
+    "featureId": "fêature",
+    "contextField": "用户",
+    "input": "fêature:用户",
+    "sha1": "800cc999990d1bd8184fc31e249fa725a91ac8a4",
+    "prefix": 140792410249485,
+    "fraction": 0.5001951217646372,
+    "thresholds": [
+      {
+        "percentage": 50.01951217646372,
+        "included": false
+      },
+      {
+        "percentage": 50.019512176464076,
+        "included": true
+      }
+    ]
+  },
+  {
+    "featureId": "flag",
+    "contextField": "",
+    "input": "flag:",
+    "sha1": "bfb25acacfee9b368b8451a01028b79227967aef",
+    "prefix": 210772748324846,
+    "fraction": 0.7488152260920558,
+    "thresholds": [
+      {
+        "percentage": 74.88152260920558,
+        "included": false
+      },
+      {
+        "percentage": 74.88152260920593,
+        "included": true
+      }
+    ]
+  }
+]

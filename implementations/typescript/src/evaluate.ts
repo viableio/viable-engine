@@ -6,7 +6,30 @@ import {
   type Scalar,
 } from "./payload.ts";
 
-export type EvaluationContext = Record<string, JsonObject>;
+export type ContextAttribute = Scalar | null | ContextAttribute[];
+export type EvaluationContext = Record<string, Record<string, ContextAttribute>>;
+
+function isContextAttribute(value: unknown): value is ContextAttribute {
+  if (Array.isArray(value)) {
+    return value.every(isContextAttribute);
+  }
+  return value === null || typeof value === "string" || typeof value === "boolean" ||
+    (typeof value === "number" && Number.isFinite(value));
+}
+
+export function isValidContext(context: unknown): context is EvaluationContext {
+  if (typeof context !== "object" || context === null || Array.isArray(context)) {
+    return false;
+  }
+  return Object.values(Object.getOwnPropertyDescriptors(context)).every((entry) => {
+    if (!("value" in entry)) return true;
+    const attributes: unknown = entry.value;
+    if (typeof attributes !== "object" || attributes === null || Array.isArray(attributes)) return false;
+    return Object.values(Object.getOwnPropertyDescriptors(attributes)).every((attribute) =>
+      !("value" in attribute) || isContextAttribute(attribute.value)
+    );
+  });
+}
 
 export const EvaluationReason = {
   FEATURE_NOT_FOUND: "FEATURE_NOT_FOUND",
@@ -14,6 +37,8 @@ export const EvaluationReason = {
   FEATURE_ENABLED: "FEATURE_ENABLED",
   RULE_MATCH: "RULE_MATCH",
   NO_RULE_MATCH: "NO_RULE_MATCH",
+  ROLLOUT_EXCLUDED: "ROLLOUT_EXCLUDED",
+  BUCKET_VALUE_INVALID: "BUCKET_VALUE_INVALID",
   ERROR: "ERROR",
 } as const;
 
