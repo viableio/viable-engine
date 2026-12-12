@@ -132,7 +132,7 @@
       }
     },
     "featureRule": {
-      "description": "A feature rule matches when every condition matches. An empty conditions array matches. Feature evaluation currently uses conditions alone.",
+      "description": "A feature rule matches when every condition matches and either its segments array is empty or at least one referenced segment applies. An empty conditions array matches.",
       "type": "object",
       "additionalProperties": false,
       "required": ["segments", "conditions", "rolloutPercentage"],

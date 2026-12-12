@@ -1,0 +1,58 @@
+{
+  "payload": {
+    "environmentId": "prod",
+    "schemaVersion": 1,
+    "revision": 1,
+    "revisionDate": "2026-12-11T05:00:00Z",
+    "segments": [
+      {
+        "id": "audience",
+        "rules": [
+          {
+            "conditions": [
+              {
+                "contextType": "user",
+                "attribute": "tier",
+                "operator": "eq",
+                "value": "pro"
+              },
+              {
+                "contextType": "user",
+                "attribute": "active",
+                "operator": "eq",
+                "value": true
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "features": [
+      {
+        "id": "flag",
+        "enabled": true,
+        "rules": [
+          {
+            "segments": [
+              "audience"
+            ],
+            "conditions": [],
+            "rolloutPercentage": 100
+          }
+        ]
+      }
+    ]
+  },
+  "featureId": "flag",
+  "context": {
+    "user": {
+      "tier": "pro",
+      "active": true
+    }
+  },
+  "expected": {
+    "featureId": "flag",
+    "enabled": true,
+    "reason": "RULE_MATCH"
+  }
+}

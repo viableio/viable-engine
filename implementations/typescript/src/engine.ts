@@ -2,7 +2,7 @@ import type { RulesDocument } from "./payload.ts";
 import { isInRollout, rolloutFraction } from "./rollout.ts";
 import { isValidPayload, schemaErrors } from "./validate.ts";
 import {
-  matchesCondition,
+  featureRuleMatches,
   isValidContext,
   EvaluationReason,
   type EvaluationContext,
@@ -39,7 +39,7 @@ export class EvaluationEngine {
       }
 
       const matched = feature.rules.find((rule) =>
-        rule.conditions.every((condition) => matchesCondition(condition, context))
+        featureRuleMatches(rule, this.document.segments, context),
       );
       if (matched === undefined) {
         return { featureId, enabled: false, reason: EvaluationReason.NO_RULE_MATCH };
