@@ -55,4 +55,5 @@ A JSON Schema in `schema/` verifies the payload. The schema is shared by every l
 - Keep hashing identical across languages. Rollout percentages and variant buckets use SHA-1. Specify a bucket by its hash inputs.
 - Use the payload's names: rules, segments, variants, context types, attributes.
 - Keep this repository to evaluation. Flag editing, storage, and the management API stay in the main Viable app.
+- Keep the root `.gitignore` limited to files that are not specific to one language. Put build output, dependencies, and tool caches in that implementation's `.gitignore`.
 - Do not commit, push, or edit git config unless asked.
