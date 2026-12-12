@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import disabledCase from "../../../test-data/cases/disabled-feature.json" with { type: "json" };
 import orderedCase from "../../../test-data/cases/first-matching-rule.json" with { type: "json" };
-import type { JsonObject } from "../src/payload.ts";
 import * as evaluateModule from "../src/evaluate.ts";
 import {
   EvaluationReason,
@@ -23,7 +22,7 @@ const jsonAttributeValues: EvaluationContext = {
     active: true,
     note: null,
     tags: ["beta"],
-    meta: { region: "us" },
+    nested: [["us"]],
   },
 };
 
@@ -153,7 +152,7 @@ test("evaluate.ts does not export evaluate", () => {
 test("evaluation reports an error if reading the context throws", () => {
   const engine = createEngine(orderedCase.payload);
   const context = {
-    get user(): JsonObject {
+    get user(): Record<string, string> {
       throw new Error("unreadable context");
     },
   };
@@ -168,7 +167,7 @@ test("evaluation reports an error if reading the context throws", () => {
 test("a disabled feature skips its rules", () => {
   const engine = createEngine(disabledCase.payload);
   const context = {
-    get user(): JsonObject {
+    get user(): Record<string, string> {
       return assert.fail("disabled feature accessed an attribute context");
     },
   };

@@ -175,6 +175,14 @@
       "properties": {
         "id": { "type": "string", "minLength": 1 },
         "enabled": { "type": "boolean" },
+        "bucket": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "contextType": { "type": "string" },
+            "attribute": { "type": "string" }
+          }
+        },
         "rules": {
           "type": "array",
           "items": { "$ref": "#/$defs/featureRule" }

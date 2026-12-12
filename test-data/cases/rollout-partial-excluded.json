@@ -1,0 +1,41 @@
+{
+  "payload": {
+    "environmentId": "prod",
+    "schemaVersion": 1,
+    "revision": 1,
+    "revisionDate": "2026-12-11T05:00:00Z",
+    "segments": [],
+    "features": [
+      {
+        "id": "flag",
+        "enabled": true,
+        "rules": [
+          {
+            "segments": [],
+            "conditions": [],
+            "rolloutPercentage": 19.62612753938906
+          },
+          {
+            "segments": [],
+            "conditions": [],
+            "rolloutPercentage": 100
+          }
+        ],
+        "payload": {
+          "theme": "blue"
+        }
+      }
+    ]
+  },
+  "featureId": "flag",
+  "context": {
+    "user": {
+      "id": "ada"
+    }
+  },
+  "expected": {
+    "featureId": "flag",
+    "enabled": false,
+    "reason": "ROLLOUT_EXCLUDED"
+  }
+}

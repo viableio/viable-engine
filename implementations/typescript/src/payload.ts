@@ -90,6 +90,7 @@ export type Variant = {
 export type Feature = {
   id: string;
   enabled: boolean;
+  bucket?: { contextType?: string; attribute?: string };
   rules: FeatureRule[];
   payload?: JsonObject;
   variants?: Variant[];
