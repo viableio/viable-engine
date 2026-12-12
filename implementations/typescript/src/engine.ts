@@ -1,6 +1,11 @@
 import type { RulesDocument } from "./payload.ts";
 import { isValidPayload, schemaErrors } from "./validate.ts";
-import type { EvaluationContext, EvaluationResult } from "./evaluate.ts";
+import {
+  matchesCondition,
+  EvaluationReason,
+  type EvaluationContext,
+  type EvaluationResult,
+} from "./evaluate.ts";
 
 export class EvaluationEngine {
   readonly document: RulesDocument;
@@ -13,7 +18,31 @@ export class EvaluationEngine {
     featureId: string,
     context: EvaluationContext,
   ): EvaluationResult {
-    throw new Error("Evaluation is not implemented");
+    try {
+      const feature = this.document.features.find((item) => item.id === featureId);
+      if (feature === undefined) {
+        return { featureId, enabled: false, reason: EvaluationReason.FEATURE_NOT_FOUND };
+      }
+
+      if (!feature.enabled) {
+        return { featureId, enabled: false, reason: EvaluationReason.FEATURE_DISABLED };
+      }
+
+      const matched = feature.rules.some((rule) =>
+        rule.conditions.every((condition) => matchesCondition(condition, context))
+      );
+      if (!matched) {
+        return { featureId, enabled: false, reason: EvaluationReason.NO_RULE_MATCH };
+      }
+
+      const result: EvaluationResult = { featureId, enabled: true, reason: EvaluationReason.RULE_MATCH };
+      if (feature.payload !== undefined) {
+        result.payload = structuredClone(feature.payload);
+      }
+      return result;
+    } catch {
+      return { featureId, enabled: false, reason: EvaluationReason.ERROR };
+    }
   }
 }
 

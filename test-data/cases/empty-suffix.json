@@ -1,0 +1,40 @@
+{
+  "payload": {
+    "environmentId": "prod",
+    "schemaVersion": 1,
+    "revision": 1,
+    "revisionDate": "2026-12-11T05:00:00Z",
+    "segments": [],
+    "features": [
+      {
+        "id": "flag",
+        "enabled": true,
+        "rules": [
+          {
+            "segments": [],
+            "conditions": [
+              {
+                "contextType": "user",
+                "attribute": "value",
+                "operator": "endsWith",
+                "value": ""
+              }
+            ],
+            "rolloutPercentage": 100
+          }
+        ]
+      }
+    ]
+  },
+  "featureId": "flag",
+  "context": {
+    "user": {
+      "value": "abc"
+    }
+  },
+  "expected": {
+    "featureId": "flag",
+    "enabled": true,
+    "reason": "RULE_MATCH"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "environmentId": "prod",
+  "schemaVersion": 1,
+  "revision": 0,
+  "revisionDate": "2026-12-11T05:00:00Z",
+  "segments": [],
+  "features": [
+    {
+      "id": "new-checkout",
+      "enabled": true,
+      "rules": [
+        {
+          "segments": [],
+          "conditions": [
+            {
+              "contextType": "user",
+              "attribute": "email",
+              "operator": "endsWith"
+            }
+          ],
+          "rolloutPercentage": 100
+        }
+      ]
+    }
+  ]
+}

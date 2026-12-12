@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import completeDocument from "../../../test-data/schema/valid/complete-document.json" with { type: "json" };
+import disabledCase from "../../../test-data/cases/disabled-feature.json" with { type: "json" };
+import orderedCase from "../../../test-data/cases/first-matching-rule.json" with { type: "json" };
+import type { JsonObject } from "../src/payload.ts";
 import * as evaluateModule from "../src/evaluate.ts";
 import {
+  EvaluationReason,
   type EvaluationContext,
   type EvaluationResult,
 } from "../src/evaluate.ts";
@@ -52,11 +55,12 @@ const arrayContext: EvaluationContext = { user: ["a"] };
 // @ts-expect-error a context type value must be an attribute object
 const nullContext: EvaluationContext = { user: null };
 
-const result: EvaluationResult = { featureId: "new-checkout", enabled: true };
+const result: EvaluationResult = { featureId: "new-checkout", enabled: true, reason: EvaluationReason.RULE_MATCH };
 
 const resultWithPayloadAndVariant: EvaluationResult = {
   featureId: "new-checkout",
   enabled: true,
+  reason: EvaluationReason.RULE_MATCH,
   payload: { color: "blue" },
   variantKey: "control",
 };
@@ -64,30 +68,35 @@ const resultWithPayloadAndVariant: EvaluationResult = {
 const stringPayload: EvaluationResult = {
   featureId: "new-checkout",
   enabled: true,
+  reason: EvaluationReason.RULE_MATCH,
   // @ts-expect-error payload must be a JSON object
   payload: "nope",
 };
 const numberPayload: EvaluationResult = {
   featureId: "new-checkout",
   enabled: true,
+  reason: EvaluationReason.RULE_MATCH,
   // @ts-expect-error payload must be a JSON object
   payload: 1,
 };
 const booleanPayload: EvaluationResult = {
   featureId: "new-checkout",
   enabled: true,
+  reason: EvaluationReason.RULE_MATCH,
   // @ts-expect-error payload must be a JSON object
   payload: true,
 };
 const arrayPayload: EvaluationResult = {
   featureId: "new-checkout",
   enabled: true,
+  reason: EvaluationReason.RULE_MATCH,
   // @ts-expect-error payload must be a JSON object
   payload: ["a"],
 };
 const nullPayload: EvaluationResult = {
   featureId: "new-checkout",
   enabled: true,
+  reason: EvaluationReason.RULE_MATCH,
   // @ts-expect-error payload must be a JSON object
   payload: null,
 };
@@ -95,18 +104,21 @@ const nullPayload: EvaluationResult = {
 const numberVariant: EvaluationResult = {
   featureId: "new-checkout",
   enabled: true,
+  reason: EvaluationReason.RULE_MATCH,
   // @ts-expect-error variantKey must be a string
   variantKey: 1,
 };
 const booleanVariant: EvaluationResult = {
   featureId: "new-checkout",
   enabled: true,
+  reason: EvaluationReason.RULE_MATCH,
   // @ts-expect-error variantKey must be a string
   variantKey: true,
 };
 const objectVariant: EvaluationResult = {
   featureId: "new-checkout",
   enabled: true,
+  reason: EvaluationReason.RULE_MATCH,
   // @ts-expect-error variantKey must be a string
   variantKey: { id: "control" },
 };
@@ -138,17 +150,61 @@ test("evaluate.ts does not export evaluate", () => {
   assert.equal("evaluate" in evaluateModule, false);
 });
 
-function assertNotImplemented(run: () => void): void {
-  assert.throws(run, (error: unknown) => {
-    assert.ok(error instanceof Error);
-    assert.equal(error.message, "Evaluation is not implemented");
-    return true;
-  });
-}
+test("evaluation reports an error if reading the context throws", () => {
+  const engine = createEngine(orderedCase.payload);
+  const context = {
+    get user(): JsonObject {
+      throw new Error("unreadable context");
+    },
+  };
 
-test("evaluation returns no result", () => {
-  const engine = createEngine(completeDocument);
-  const context = { user: { id: "u1" } };
-  assertNotImplemented(() => engine.evaluate("new-checkout", context));
-  assertNotImplemented(() => engine.evaluate("new-checkout", context));
+  assert.deepEqual(engine.evaluate(orderedCase.featureId, context), {
+    featureId: orderedCase.featureId,
+    enabled: false,
+    reason: EvaluationReason.ERROR,
+  });
+});
+
+test("a disabled feature skips its rules", () => {
+  const engine = createEngine(disabledCase.payload);
+  const context = {
+    get user(): JsonObject {
+      return assert.fail("disabled feature accessed an attribute context");
+    },
+  };
+
+  assert.deepEqual(engine.evaluate(disabledCase.featureId, context), disabledCase.expected);
+});
+
+test("evaluation tries rules in order and stops at the first match", () => {
+  const engine = createEngine(orderedCase.payload);
+  const reads: string[] = [];
+  const context = {
+    user: {
+      get first() {
+        reads.push("first");
+        return false;
+      },
+      get second() {
+        reads.push("second");
+        return true;
+      },
+      get third(): boolean {
+        return assert.fail("evaluation read a rule after the first match");
+      },
+    },
+  };
+
+  assert.deepEqual(engine.evaluate(orderedCase.featureId, context), orderedCase.expected);
+  assert.deepEqual(reads, ["first", "second"]);
+});
+
+test("repeated evaluations return independent copies of the feature payload", () => {
+  const { payload, featureId, context, expected } = orderedCase;
+  const engine = createEngine(payload);
+  const first = engine.evaluate(featureId, context);
+  assert.deepEqual(first, expected);
+  assert.ok(first.payload);
+  first.payload.theme = "changed";
+  assert.deepEqual(engine.evaluate(featureId, context), expected);
 });

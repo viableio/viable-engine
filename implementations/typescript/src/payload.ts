@@ -1,37 +1,52 @@
+export const ConditionOperator = {
+  EQ: "eq",
+  NEQ: "neq",
+  IN: "in",
+  NOT_IN: "notIn",
+  CONTAINS: "contains",
+  STARTS_WITH: "startsWith",
+  ENDS_WITH: "endsWith",
+  GT: "gt",
+  GTE: "gte",
+  LT: "lt",
+  LTE: "lte",
+  EXISTS: "exists",
+} as const;
+
 export type Scalar = string | number | boolean;
 
 export type EqualityCondition = {
   contextType: string;
   attribute: string;
-  operator: "eq" | "neq";
+  operator: typeof ConditionOperator.EQ | typeof ConditionOperator.NEQ;
   value: Scalar;
 };
 
 export type MembershipCondition = {
   contextType: string;
   attribute: string;
-  operator: "in" | "notIn";
+  operator: typeof ConditionOperator.IN | typeof ConditionOperator.NOT_IN;
   value: Scalar[];
 };
 
 export type TextCondition = {
   contextType: string;
   attribute: string;
-  operator: "contains" | "startsWith";
+  operator: typeof ConditionOperator.CONTAINS | typeof ConditionOperator.STARTS_WITH | typeof ConditionOperator.ENDS_WITH;
   value: string;
 };
 
 export type OrderCondition = {
   contextType: string;
   attribute: string;
-  operator: "gt" | "gte" | "lt" | "lte";
+  operator: typeof ConditionOperator.GT | typeof ConditionOperator.GTE | typeof ConditionOperator.LT | typeof ConditionOperator.LTE;
   value: number;
 };
 
 export type ExistsCondition = {
   contextType: string;
   attribute: string;
-  operator: "exists";
+  operator: typeof ConditionOperator.EXISTS;
 };
 
 export type Condition =
@@ -74,6 +89,7 @@ export type Variant = {
 
 export type Feature = {
   id: string;
+  enabled: boolean;
   rules: FeatureRule[];
   payload?: JsonObject;
   variants?: Variant[];
