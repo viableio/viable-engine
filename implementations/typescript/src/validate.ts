@@ -5,11 +5,15 @@ import { Ajv2020 } from "ajv/dist/2020.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const schemaPath = path.resolve(here, "../../../schema/payload.schema.json");
+const MULTIPLE_OF_PRECISION = 12;
+const HUNDREDTHS_PER_PERCENT = 100;
+const FULL_ALLOCATION_HUNDREDTHS = 100 * HUNDREDTHS_PER_PERCENT;
 
 const ajv = new Ajv2020({
   allErrors: true,
   strict: true,
   allowUnionTypes: true,
+  multipleOfPrecision: MULTIPLE_OF_PRECISION,
 });
 
 const schema: object = JSON.parse(readFileSync(schemaPath, "utf8"));
@@ -45,10 +49,10 @@ function variantsPass(variants: VariantShape[] | undefined): boolean {
     return false;
   }
   const total = variants.reduce(
-    (sum, variant) => sum + variant.allocationPercentage,
+    (sum, variant) => sum + Math.round(variant.allocationPercentage * HUNDREDTHS_PER_PERCENT),
     0,
   );
-  return total === 100;
+  return total === FULL_ALLOCATION_HUNDREDTHS;
 }
 
 function collectionRulesPass(document: PayloadShape): boolean {

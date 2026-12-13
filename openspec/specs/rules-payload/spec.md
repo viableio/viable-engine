@@ -198,7 +198,7 @@ Each feature MUST have a non-empty string `id` a boolean `enabled`, and a `rules
 - **THEN** the schema accepts the feature
 
 ### Requirement: Feature rule fields
-Each feature rule MUST include a non-empty string `id`, `segments` as an array of non-empty strings, `conditions` as an array of conditions, and `rolloutPercentage` as a number from 0 through 100 inclusive. The schema MUST reject a missing field, a rollout outside that range, a non-numeric rollout, an empty segment id, or any other property.
+Each feature rule MUST include a non-empty string `id`, `segments` as an array of non-empty strings, `conditions` as an array of conditions, and `rolloutPercentage` as a number from 0 through 100 inclusive, in increments of 0.01. The schema MUST reject a missing field, a rollout outside that range or with greater precision, a non-numeric rollout, an empty segment id, or any other property.
 
 #### Scenario: Rule in range
 - **WHEN** a feature rule has an `id`, `segments`, `conditions`, and a `rolloutPercentage` of 0, 12.5, or 100
@@ -255,7 +255,7 @@ A feature's `payload` is optional additional configuration, applied when the fea
 - **THEN** the schema rejects the document
 
 ### Requirement: Variants
-A feature's `variants` array is optional. Each variant MUST have a non-empty string `id` and an `allocationPercentage` from 0 through 100 inclusive, and no properties other than `id`, `allocationPercentage`, and `payload`. A variant `payload`, when present, MUST be a JSON object and overrides the feature payload. The schema MUST accept a feature that omits `variants` and a variant that omits `payload`.
+A feature's `variants` array is optional. Each variant MUST have a non-empty string `id` and an `allocationPercentage` from 0 through 100 inclusive, in increments of 0.01, and no properties other than `id`, `allocationPercentage`, and `payload`. A variant `payload`, when present, MUST be a JSON object and overrides the feature payload. The schema MUST accept a feature that omits `variants` and a variant that omits `payload`.
 
 #### Scenario: Variant with payload
 - **WHEN** a variant has an id, an allocation percentage in range, and an object `payload`

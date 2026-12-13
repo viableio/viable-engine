@@ -45,6 +45,12 @@
     }
   },
   "$defs": {
+    "percentage": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100,
+      "multipleOf": 0.01
+    },
     "condition": {
       "oneOf": [
         {
@@ -147,11 +153,7 @@
           "type": "array",
           "items": { "$ref": "#/$defs/condition" }
         },
-        "rolloutPercentage": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 100
-        }
+        "rolloutPercentage": { "$ref": "#/$defs/percentage" }
       }
     },
     "variant": {
@@ -161,11 +163,7 @@
       "required": ["id", "allocationPercentage"],
       "properties": {
         "id": { "type": "string", "minLength": 1 },
-        "allocationPercentage": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 100
-        },
+        "allocationPercentage": { "$ref": "#/$defs/percentage" },
         "payload": { "type": "object" }
       }
     },
