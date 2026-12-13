@@ -94,7 +94,7 @@ An evaluation result's `variantKey` is optional. When present, it MUST be a stri
 - **THEN** the result is not valid
 
 ### Requirement: Evaluation returns a result
-Evaluation MUST use the requested id to find a feature in the loaded payload. For a disabled feature it MUST return `enabled: false` immediately and MUST NOT evaluate its rules. For an enabled feature it MUST evaluate rules in array order and stop at the first match. The first match MUST be subject to its rollout percentage. A rollout that includes the context MUST return `enabled: true` and apply the variant selection and payload requirements. A rollout that excludes the context MUST return `enabled: false` and omit the payload. If no rule matches, it MUST return `enabled: false`. A false result MUST omit the payload.
+Evaluation MUST look up the requested feature id in the loaded payload. It MUST skip rules for a disabled feature. For an enabled feature, it MUST evaluate rules in array order and apply rollout only to the first match. An admitted context MUST return `enabled: true` and follow the variant selection and payload requirements. A disabled feature, no matching rule, or rollout exclusion MUST return `enabled: false`. Every false result MUST omit the payload.
 
 #### Scenario: Disabled feature short-circuits
 - **WHEN** a disabled feature has a payload and rules that would match
@@ -202,7 +202,7 @@ A segment MUST apply when at least one of its rules matches. A segment rule MUST
 - **THEN** that rule does not match
 
 ### Requirement: Conditions match context attributes
-Conditions MUST read the named attribute from the named context type using exact, own-key lookup. A missing context type or attribute MUST match `notExists` and fail every other condition. `exists` MUST match any present JSON value, including null; `notExists` MUST fail for any present value. Equality and membership operators MUST compare scalar values by type and value. Text operators MUST use case-sensitive string matching. Ordering operators MUST compare numbers. Text and numeric ordering operators MUST fail for attributes of other types.
+Conditions MUST look up the named context type and attribute by exact own key. If either is missing, only `notExists` MUST match. For any present JSON value, including null, `exists` MUST match and `notExists` MUST fail. Equality and membership MUST compare scalars by type and value. Text operators MUST match strings case-sensitively. Ordering MUST compare numbers. Text and ordering operators MUST fail for attributes of other types.
 
 #### Scenario: Missing attribute
 - **WHEN** the context type or attribute is missing
@@ -248,7 +248,7 @@ For a matching rule, 100 percent MUST enable and 0 percent MUST disable without 
 - **THEN** the engine reads the `id` attribute of the `user` context type
 
 ### Requirement: Rollout hash calculation
-For eligible attributes, SHA-1 MUST hash UTF-8 text `{featureId}:{salt}:{value}:{purpose}`. The feature salt is empty when absent or null, and rollout uses purpose `rollout`. Fields are joined verbatim with colons, without escaping or Unicode normalization. Strings are used as-is; booleans are `true` or `false`. Numbers MUST first be interpreted as IEEE 754 binary64, then expressed as the exact decimal value without exponent notation, rounding, leading zeros (except before a decimal point), or trailing fractional zeros. Negative zero is `0`. Non-finite numbers are ineligible. For example, binary64 0.1 becomes `0.1000000000000000055511151231257827021181583404541015625`, while 1.0 becomes `1`. Interpret the first six digest bytes as an unsigned big-endian integer and divide by 2^48. Enable exactly when the fraction is strictly less than `rolloutPercentage / 100`. Variant bucketing MUST use the same hash calculation and inputs with purpose `variant`.
+SHA-1 MUST hash the UTF-8 encoding of `{featureId}:{salt}:{value}:{purpose}`. Absent or null salt MUST become an empty string. The fields MUST be joined verbatim with colons, without escaping or Unicode normalization. Use `rollout` for rollout and `variant` for variant bucketing. The first six digest bytes MUST be read as an unsigned big-endian integer and divided by 2^48. Rollout MUST admit the context exactly when the fraction is below `rolloutPercentage / 100`.
 
 #### Scenario: Threshold boundary
 - **WHEN** the calculated fraction equals the rollout fraction
@@ -313,3 +313,10 @@ When a variant is selected, evaluation MUST return `enabled: true`, reason `VARI
 #### Scenario: Neither definition supplies a payload
 - **WHEN** the selected variant payload is missing or null and the feature has no payload
 - **THEN** evaluation returns `VARIANT_MATCH` and `variantKey` and omits the payload
+
+### Requirement: Bucket attribute serialization
+For bucketing, strings MUST be used verbatim and booleans MUST use `true` or `false`. Finite numbers MUST be interpreted as IEEE 754 binary64 and written as exact decimals without rounding, exponent notation, leading zeros (except before a decimal point), or trailing fractional zeros. Negative zero MUST use `0`. Non-finite numbers MUST be ineligible.
+
+#### Scenario: Binary64 decimal encoding
+- **WHEN** the bucket value is the binary64 number 0.1 or 1.0
+- **THEN** the hash input uses `0.1000000000000000055511151231257827021181583404541015625` or `1`, respectively

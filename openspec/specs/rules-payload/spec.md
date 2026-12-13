@@ -259,7 +259,7 @@ A feature's `payload` is optional additional configuration, applied when the fea
 - **THEN** the schema rejects the document
 
 ### Requirement: Variants
-A feature's `variants` array is optional. Each variant MUST have a non-empty string `id` and an `allocationPercentage` from 0 through 100 inclusive, in increments of 0.01, and no properties other than `id`, `allocationPercentage`, and `payload`. A variant `payload`, when present, MUST be a JSON object or null. An object overrides the feature payload. A null or omitted variant payload uses the feature payload if present. The schema MUST accept a feature that omits `variants` and a variant that omits `payload`.
+The schema MUST accept omitted `variants`. Each variant MUST have a non-empty string `id` and an `allocationPercentage` from 0 through 100 inclusive in 0.01 increments. Its only optional property is `payload`, which MUST be an object or null when present. An object overrides the feature payload. A null or omitted payload uses the feature payload if present.
 
 #### Scenario: Variant with payload
 - **WHEN** a variant has an id, an allocation percentage in range, and an object `payload`
