@@ -168,7 +168,7 @@
       }
     },
     "feature": {
-      "description": "A feature is on when enabled and any rule matches. An empty rules array means the feature is off. Feature ids are unique among features. When variants is present, the array is non-empty and the allocation percentages sum to exactly 100.",
+      "description": "A feature is on when enabled and any rule matches. An empty rules array means the feature is off. Feature ids are unique among features. An empty variants array is equivalent to no variants; otherwise allocation percentages sum to exactly 100.",
       "type": "object",
       "additionalProperties": false,
       "required": ["id", "enabled", "rules"],

@@ -42,10 +42,10 @@ function hasDuplicateIds(items: Identified[]): boolean {
 }
 
 function variantsPass(variants: VariantShape[] | undefined): boolean {
-  if (variants === undefined) {
+  if (variants === undefined || variants.length === 0) {
     return true;
   }
-  if (variants.length === 0 || hasDuplicateIds(variants)) {
+  if (hasDuplicateIds(variants)) {
     return false;
   }
   const total = variants.reduce(

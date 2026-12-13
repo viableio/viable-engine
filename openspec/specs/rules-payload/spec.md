@@ -278,7 +278,7 @@ A feature's `variants` array is optional. Each variant MUST have a non-empty str
 - **THEN** the schema rejects the document
 
 ### Requirement: Variant percentages sum to 100
-When a feature includes `variants`, that array MUST be non-empty and its `allocationPercentage` values MUST sum to exactly 100. Payload validation MUST accept a feature that omits `variants`. It MUST reject a feature whose `variants` array is empty or whose percentages do not sum to 100.
+When a feature includes a non-empty `variants` array, its `allocationPercentage` values MUST sum to exactly 100. Payload validation MUST accept a feature that omits `variants` or has an empty `variants` array; an empty array is equivalent to no variants. It MUST reject a non-empty array whose percentages do not sum to 100.
 
 #### Scenario: Percentages sum to 100
 - **WHEN** a feature's variant allocation percentages sum to 100
@@ -290,7 +290,7 @@ When a feature includes `variants`, that array MUST be non-empty and its `alloca
 
 #### Scenario: Empty variants array
 - **WHEN** a feature includes an empty `variants` array
-- **THEN** payload validation rejects the document
+- **THEN** payload validation accepts the document and treats the feature as having no variants
 
 ### Requirement: Ids are unique within each collection
 Segment ids MUST be unique among segments. Feature ids MUST be unique among features. Variant ids MUST be unique among that feature's variants. Uniqueness is exact string equality. Payload validation MUST reject a document that repeats an id inside one of those collections.
