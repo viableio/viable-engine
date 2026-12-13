@@ -1,5 +1,6 @@
 import type { RulesDocument } from "./payload.ts";
-import { isInRollout, rolloutFraction } from "./rollout.ts";
+import { isInRollout } from "./rollout.ts";
+import { hashFraction, HashPurpose } from "./hash.ts";
 import { isValidPayload, schemaErrors } from "./validate.ts";
 import {
   featureRuleMatches,
@@ -56,7 +57,7 @@ export class EvaluationEngine {
         if (typeof value !== "string" && typeof value !== "number" && typeof value !== "boolean") {
           return { featureId, enabled: false, reason: EvaluationReason.BUCKET_VALUE_INVALID };
         }
-        if (!isInRollout(rolloutFraction(featureId, value), matched.rolloutPercentage)) {
+        if (!isInRollout(hashFraction(featureId, feature.salt ?? null, value, HashPurpose.ROLLOUT), matched.rolloutPercentage)) {
           return { featureId, enabled: false, reason: EvaluationReason.ROLLOUT_EXCLUDED };
         }
       }
