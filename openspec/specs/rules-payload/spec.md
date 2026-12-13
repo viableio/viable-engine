@@ -37,10 +37,10 @@ The payload MUST be a JSON object for a single environment. It MUST include `env
 - **THEN** the schema rejects the document
 
 ### Requirement: Document metadata
-The payload MUST include `schemaVersion` as an integer greater than or equal to 1, `revision` as an integer greater than or equal to 0, and `revisionDate` as an ISO 8601 date-time string. The schema MUST reject a missing field, a non-integer `schemaVersion` or `revision`, a `schemaVersion` below 1, a negative `revision`, or a `revisionDate` that is not a date-time.
+The payload MUST include `schemaVersion` as an integer from 1 through 9007199254740991, `revision` as an integer from 0 through 9007199254740991, and `revisionDate` as an RFC 3339 date-time string. Validators MUST enforce the date-time format. The schema MUST reject a missing field, an integer outside its range, a non-integer `schemaVersion` or `revision`, or a `revisionDate` that is not a valid date-time.
 
 #### Scenario: Metadata present
-- **WHEN** `schemaVersion` is 1, `revision` is 0, and `revisionDate` is an ISO 8601 date-time
+- **WHEN** `schemaVersion` is 1, `revision` is 0, and `revisionDate` is an RFC 3339 date-time
 - **THEN** the schema accepts the document
 
 #### Scenario: Missing schema version

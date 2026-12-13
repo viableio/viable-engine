@@ -1,7 +1,10 @@
 import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Ajv2020 } from "ajv/dist/2020.js";
+
+const addFormats = createRequire(import.meta.url)("ajv-formats") as typeof import("ajv-formats").default;
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const schemaPath = path.resolve(here, "../../../schema/payload.schema.json");
@@ -15,6 +18,7 @@ const ajv = new Ajv2020({
   allowUnionTypes: true,
   multipleOfPrecision: MULTIPLE_OF_PRECISION,
 });
+addFormats(ajv);
 
 const schema: object = JSON.parse(readFileSync(schemaPath, "utf8"));
 const validateSchema = ajv.compile(schema);
