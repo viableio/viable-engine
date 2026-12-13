@@ -44,15 +44,19 @@
     "reason": "NO_RULE_MATCH"
   },
   "expectedExplanation": {
-    "featureId": "flag",
-    "enabled": false,
-    "reason": "NO_RULE_MATCH",
-    "rules": [
-      {
-        "ruleId": "00000000-0000-4000-8000-000000000001",
-        "matched": false,
-        "selected": false
-      }
-    ]
+    "result": {
+      "featureId": "flag",
+      "enabled": false,
+      "reason": "NO_RULE_MATCH"
+    },
+    "trace": {
+      "rules": [
+        {
+          "ruleId": "00000000-0000-4000-8000-000000000001",
+          "matched": false,
+          "selected": false
+        }
+      ]
+    }
   }
 }

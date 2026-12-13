@@ -4,7 +4,7 @@
 
 ### Requirement: Explanation returns the evaluation decision
 
-On a loaded payload, `explain` MUST accept the same feature id and context as `evaluate` and return an `EvaluationExplanation`. Its `featureId`, `enabled`, `reason`, optional `payload`, and optional `variantKey` MUST match the corresponding evaluation result.
+On a loaded payload, `explain` MUST accept the same feature id and context as `evaluate` and return an `EvaluationExplanation`. Its `result` MUST equal the corresponding `EvaluationResult`. Its `trace` MUST contain the rule entries and any calculated bucket percentages.
 
 #### Scenario: Variant payload is selected
 
@@ -14,16 +14,16 @@ On a loaded payload, `explain` MUST accept the same feature id and context as `e
 #### Scenario: Feature is unknown
 
 - **WHEN** the loaded payload has no feature with the requested id
-- **THEN** the explanation returns `FEATURE_NOT_FOUND`, `enabled: false`, and an empty `rules` array
+- **THEN** the explanation returns `FEATURE_NOT_FOUND`, `enabled: false`, and an empty `trace.rules` array
 
 #### Scenario: Context is invalid
 
 - **WHEN** evaluation rejects the context
-- **THEN** the explanation returns `ERROR`, `enabled: false`, and an empty `rules` array
+- **THEN** the explanation returns `ERROR`, `enabled: false`, and an empty `trace.rules` array
 
 ### Requirement: Explanation reports feature rules in payload order
 
-For a known feature and valid context, `rules` MUST contain one entry per feature rule in payload order. Each entry MUST include `ruleId`, `matched` using the existing conditions and segment semantics, and boolean `selected`. Only the rule that controls rollout MUST have `selected: true`. An unreadable rule match MUST be represented as `matched: null`.
+For a known feature and valid context, `trace.rules` MUST contain one entry per feature rule in payload order. Each entry MUST include `ruleId`, `matched` using the existing conditions and segment semantics, and boolean `selected`. Only the rule that controls rollout MUST have `selected: true`. An unreadable rule match MUST be represented as `matched: null`.
 
 #### Scenario: A later rule also matches
 
@@ -42,7 +42,7 @@ For a known feature and valid context, `rules` MUST contain one entry per featur
 
 ### Requirement: Explanation reports the rollout bucket used
 
-The explanation MUST include `rolloutBucketPercentage` when the decision computes a rollout hash fraction and omit the field otherwise. The value MUST equal the fraction multiplied by 100 without rounding to a display precision.
+The trace MUST include `rolloutBucketPercentage` when the decision computes a rollout hash fraction and omit the field otherwise. The value MUST equal the fraction multiplied by 100 without rounding to a display precision.
 
 #### Scenario: Partial rollout excludes the context
 
@@ -52,11 +52,11 @@ The explanation MUST include `rolloutBucketPercentage` when the decision compute
 #### Scenario: Rollout bypasses hashing or has no eligible bucket value
 
 - **WHEN** the selected rule has 0 or 100 percent rollout, or a partial rollout has no eligible bucket value
-- **THEN** the explanation omits `rolloutBucketPercentage`
+- **THEN** the trace omits `rolloutBucketPercentage`
 
 ### Requirement: Explanation reports the variant allocation bucket used
 
-The explanation MUST include `variantAllocationBucketPercentage` when the decision computes a variant hash fraction and omit the field otherwise. The value MUST equal the fraction multiplied by 100 without rounding to a display precision.
+The trace MUST include `variantAllocationBucketPercentage` when the decision computes a variant hash fraction and omit the field otherwise. The value MUST equal the fraction multiplied by 100 without rounding to a display precision.
 
 #### Scenario: Variant is selected after partial rollout
 
@@ -66,4 +66,4 @@ The explanation MUST include `variantAllocationBucketPercentage` when the decisi
 #### Scenario: Variant allocation bypasses hashing
 
 - **WHEN** rollout excludes the context, no variants are configured, or a sole variant is assigned without a bucket value
-- **THEN** the explanation omits `variantAllocationBucketPercentage`
+- **THEN** the trace omits `variantAllocationBucketPercentage`

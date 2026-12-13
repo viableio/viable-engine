@@ -24,8 +24,7 @@ test("shared evaluation cases", async (suite) => {
       const engine = createEngine(payload);
       assert.deepEqual(engine.evaluate(featureId, context), expected);
       const explanation = engine.explain(featureId, context);
-      const { rules, rolloutBucketPercentage, variantAllocationBucketPercentage, ...decision } = explanation;
-      assert.deepEqual(decision, expected);
+      assert.deepEqual(explanation.result, expected);
       if (expectedExplanation !== undefined) {
         assert.deepEqual(explanation, expectedExplanation);
       }

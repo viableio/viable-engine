@@ -234,11 +234,13 @@ test("an unreadable diagnostic rule preserves the decision and the remaining tra
   };
 
   assert.deepEqual(engine.explain(orderedCase.featureId, context), {
-    ...orderedCase.expected,
-    rules: [
-      { ruleId: first.id, matched: true, selected: true },
-      { ruleId: second.id, matched: null, selected: false },
-      { ruleId: third.id, matched: true, selected: false },
-    ],
+    result: orderedCase.expected,
+    trace: {
+      rules: [
+        { ruleId: first.id, matched: true, selected: true },
+        { ruleId: second.id, matched: null, selected: false },
+        { ruleId: third.id, matched: true, selected: false },
+      ],
+    },
   });
 });

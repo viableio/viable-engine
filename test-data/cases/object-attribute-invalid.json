@@ -70,9 +70,13 @@
     "reason": "ERROR"
   },
   "expectedExplanation": {
-    "featureId": "flag",
-    "enabled": false,
-    "reason": "ERROR",
-    "rules": []
+    "result": {
+      "featureId": "flag",
+      "enabled": false,
+      "reason": "ERROR"
+    },
+    "trace": {
+      "rules": []
+    }
   }
 }

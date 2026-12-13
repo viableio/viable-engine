@@ -51,6 +51,7 @@ A JSON Schema in `schema/` verifies the payload. The schema is shared by every l
 ## Working in this repo
 
 - Use named constants for protocol values and other strings that control behavior. Keep literal wire values in JSON Schema and shared JSON fixtures.
+- Before editing a language implementation, read its local `AGENTS.md` if present. TypeScript conventions live in `implementations/typescript/AGENTS.md`.
 - Change evaluation behavior in TypeScript first. Port it after the reference and its tests exist.
 - Add or update a shared test case for every behavior change, and run the shared data against every implementation that already exists.
 - Keep hashing identical across languages. Rollout percentages and variant buckets use SHA-1. Specify a bucket by its hash inputs.

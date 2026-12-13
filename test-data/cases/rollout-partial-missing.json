@@ -31,15 +31,19 @@
     "reason": "BUCKET_VALUE_INVALID"
   },
   "expectedExplanation": {
-    "featureId": "flag",
-    "enabled": false,
-    "reason": "BUCKET_VALUE_INVALID",
-    "rules": [
-      {
-        "ruleId": "00000000-0000-4000-8000-000000000001",
-        "matched": true,
-        "selected": true
-      }
-    ]
+    "result": {
+      "featureId": "flag",
+      "enabled": false,
+      "reason": "BUCKET_VALUE_INVALID"
+    },
+    "trace": {
+      "rules": [
+        {
+          "ruleId": "00000000-0000-4000-8000-000000000001",
+          "matched": true,
+          "selected": true
+        }
+      ]
+    }
   }
 }

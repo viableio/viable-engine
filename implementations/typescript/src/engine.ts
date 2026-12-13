@@ -9,12 +9,13 @@ import {
   type EvaluationContext,
   type EvaluationExplanation,
   type EvaluationResult,
+  type EvaluationTrace,
+  type RuleTraceEntry,
 } from "./evaluate.ts";
 
 type DecisionTrace = {
-  buckets: Pick<EvaluationExplanation, "rolloutBucketPercentage" | "variantAllocationBucketPercentage">;
   feature?: Feature;
-  rules: EvaluationExplanation["rules"];
+  trace: EvaluationTrace;
 };
 
 const DEFAULT_CONTEXT_TYPE = "user";
@@ -49,9 +50,10 @@ export class EvaluationEngine {
   }
 
   explain(featureId: string, context: EvaluationContext): EvaluationExplanation {
-    const trace: DecisionTrace = { rules: [], buckets: {} };
-    const decision = this.#decide(featureId, context, trace);
-    const remainingRules = trace.feature?.rules.slice(trace.rules.length) ?? [];
+    const diagnostics: DecisionTrace = { trace: { rules: [] } };
+    const result = this.#decide(featureId, context, diagnostics);
+    const { feature, trace } = diagnostics;
+    const remainingRules = feature?.rules.slice(trace.rules.length) ?? [];
 
     for (const rule of remainingRules) {
       let matched: boolean | null = null;
@@ -63,10 +65,10 @@ export class EvaluationEngine {
       trace.rules.push({ ruleId: rule.id, matched, selected: false });
     }
 
-    return { ...decision, rules: trace.rules, ...trace.buckets };
+    return { result, trace };
   }
 
-  #decide(featureId: string, context: EvaluationContext, trace?: DecisionTrace): EvaluationResult {
+  #decide(featureId: string, context: EvaluationContext, diagnostics?: DecisionTrace): EvaluationResult {
     try {
       if (!isValidContext(context)) {
         return { featureId, enabled: false, reason: EvaluationReason.ERROR };
@@ -76,21 +78,21 @@ export class EvaluationEngine {
         return { featureId, enabled: false, reason: EvaluationReason.FEATURE_NOT_FOUND };
       }
 
-      if (trace !== undefined) trace.feature = feature;
+      if (diagnostics !== undefined) diagnostics.feature = feature;
 
       if (!feature.enabled) {
         return { featureId, enabled: false, reason: EvaluationReason.FEATURE_DISABLED };
       }
 
       const matched = feature.rules.find((rule) => {
-        if (trace === undefined) return featureRuleMatches(rule, this.document.segments, context);
+        if (diagnostics === undefined) return featureRuleMatches(rule, this.document.segments, context);
 
-        const entry: EvaluationExplanation["rules"][number] = {
+        const entry: RuleTraceEntry = {
           ruleId: rule.id,
           matched: null,
           selected: false,
         };
-        trace.rules.push(entry);
+        diagnostics.trace.rules.push(entry);
         entry.matched = featureRuleMatches(rule, this.document.segments, context);
         entry.selected = entry.matched;
         return entry.matched;
@@ -114,7 +116,7 @@ export class EvaluationEngine {
           return { featureId, enabled: false, reason: EvaluationReason.BUCKET_VALUE_INVALID };
         }
         const fraction = hashFraction(featureId, salt, bucketValue, HashPurpose.ROLLOUT);
-        if (trace !== undefined) trace.buckets.rolloutBucketPercentage = fraction * FULL_ROLLOUT;
+        if (diagnostics !== undefined) diagnostics.trace.rolloutBucketPercentage = fraction * FULL_ROLLOUT;
         if (!isInRollout(fraction, matched.rolloutPercentage)) {
           return { featureId, enabled: false, reason: EvaluationReason.ROLLOUT_EXCLUDED };
         }
@@ -124,7 +126,7 @@ export class EvaluationEngine {
       let variant: Variant | undefined;
       if (bucketValue !== undefined && variants.length > 0) {
         const fraction = hashFraction(featureId, salt, bucketValue, HashPurpose.VARIANT);
-        if (trace !== undefined) trace.buckets.variantAllocationBucketPercentage = fraction * FULL_ROLLOUT;
+        if (diagnostics !== undefined) diagnostics.trace.variantAllocationBucketPercentage = fraction * FULL_ROLLOUT;
         variant = selectVariant(variants, fraction);
       } else if (variants.length === 1 && variants[0].allocationPercentage === FULL_ROLLOUT) {
         variant = variants[0];
