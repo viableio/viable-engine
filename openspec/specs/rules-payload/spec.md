@@ -327,7 +327,7 @@ A feature MAY include `salt` as a string, including an empty string. The schema 
 - **THEN** the schema rejects the document
 
 ### Requirement: Feature bucket configuration
-A feature MAY include `bucket`, an object containing optional string fields `contextType` and `attribute`. Empty strings are accepted. The schema MUST reject other bucket properties and non-string field values.
+A feature MAY include `bucket`, an object containing optional string fields `contextType` and `attribute`. Their schema defaults are `user` and `id`, respectively. Empty strings are accepted. The schema MUST reject other bucket properties and non-string field values.
 
 #### Scenario: Bucket configuration
 - **WHEN** a feature supplies `bucket` with string `contextType` and `attribute` fields, including empty strings

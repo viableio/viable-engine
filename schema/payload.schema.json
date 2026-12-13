@@ -180,8 +180,8 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "contextType": { "type": "string" },
-            "attribute": { "type": "string" }
+            "contextType": { "type": "string", "default": "user" },
+            "attribute": { "type": "string", "default": "id" }
           }
         },
         "rules": {
