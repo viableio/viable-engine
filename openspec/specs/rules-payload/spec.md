@@ -175,7 +175,7 @@ For `eq` and `neq`, `value` MUST be a string, number, or boolean. For `in` and `
 - **THEN** the schema rejects the document
 
 ### Requirement: Feature shape
-Each feature MUST have a non-empty string `id` a boolean `enabled`, and a `rules` array. The only optional properties are `payload`, `variants`, and `bucket`. The schema MUST accept an empty `features` array and a feature whose `rules` array is empty. The schema MUST reject a missing or non-boolean `enabled`.
+Each feature MUST have a non-empty string `id` a boolean `enabled`, and a `rules` array. The only optional properties are `payload`, `variants`, `bucket`, and `salt`. The schema MUST accept an empty `features` array and a feature whose `rules` array is empty. The schema MUST reject a missing or non-boolean `enabled`.
 
 #### Scenario: Valid feature
 - **WHEN** a feature has id "new-checkout", either boolean value for `enabled`, and a `rules` array
@@ -314,6 +314,17 @@ Segment ids MUST be unique among segments. Feature ids MUST be unique among feat
 #### Scenario: Same variant id on two features
 - **WHEN** two features each include a variant with the same id
 - **THEN** payload validation accepts the document
+
+### Requirement: Feature salt
+A feature MAY include `salt` as a string, including an empty string. The schema MUST reject a non-string salt. The salt is reserved for future hashing behavior and does not affect evaluation yet.
+
+#### Scenario: String salt
+- **WHEN** a feature has a string `salt`
+- **THEN** the schema accepts the document
+
+#### Scenario: Non-string salt
+- **WHEN** a feature has a non-string `salt`
+- **THEN** the schema rejects the document
 
 ### Requirement: Feature bucket configuration
 A feature MAY include `bucket`, an object containing optional string fields `contextType` and `attribute`. Empty strings are accepted. The schema MUST reject other bucket properties and non-string field values.

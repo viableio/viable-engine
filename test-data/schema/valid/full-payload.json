@@ -191,7 +191,8 @@
           "id": "treatment",
           "allocationPercentage": 87.5
         }
-      ]
+      ],
+      "salt": "feature-specific-salt"
     },
     {
       "id": "quiet",

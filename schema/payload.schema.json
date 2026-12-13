@@ -177,6 +177,7 @@
       "properties": {
         "id": { "type": "string", "minLength": 1 },
         "enabled": { "type": "boolean" },
+        "salt": { "type": "string" },
         "bucket": {
           "type": "object",
           "additionalProperties": false,
