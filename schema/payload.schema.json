@@ -149,6 +149,7 @@
         "id": { "type": "string", "minLength": 1 },
         "segments": {
           "type": "array",
+          "uniqueItems": true,
           "items": { "type": "string", "minLength": 1 }
         },
         "conditions": {

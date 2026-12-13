@@ -217,7 +217,11 @@ Each feature rule MUST include a non-empty string `id`, `segments` as an array o
 - **THEN** the schema rejects the document
 
 ### Requirement: Feature rule combination
-The schema MUST accept a rule with either array empty, and MUST accept a segment id that does not appear in `segments` on the document.
+The schema MUST accept a rule with either array empty, and MUST accept a segment id that does not appear in `segments` on the document. Segment references within a feature rule MUST be unique using exact string equality.
+
+#### Scenario: Duplicate segment references
+- **WHEN** a feature rule references the same segment id more than once
+- **THEN** the schema rejects the document
 
 #### Scenario: Both filters present
 - **WHEN** a feature rule lists two segment ids and one condition, with a rollout percentage in range
