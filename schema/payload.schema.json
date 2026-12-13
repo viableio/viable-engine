@@ -107,7 +107,7 @@
           "properties": {
             "contextType": { "type": "string", "minLength": 1 },
             "attribute": { "type": "string", "minLength": 1 },
-            "operator": { "enum": ["exists"] }
+            "operator": { "enum": ["exists", "notExists"] }
           }
         }
       ]

@@ -64,18 +64,20 @@ export function matchesCondition(
 ): boolean {
   const { contextType, attribute } = condition;
   if (!Object.hasOwn(context, contextType)) {
-    return false;
+    return condition.operator === ConditionOperator.NOT_EXISTS;
   }
 
   const attributes = context[contextType];
   if (!Object.hasOwn(attributes, attribute)) {
-    return false;
+    return condition.operator === ConditionOperator.NOT_EXISTS;
   }
 
   const value = attributes[attribute];
   switch (condition.operator) {
     case ConditionOperator.EXISTS:
       return true;
+    case ConditionOperator.NOT_EXISTS:
+      return false;
     case ConditionOperator.EQ:
       return value === condition.value;
     case ConditionOperator.NEQ:

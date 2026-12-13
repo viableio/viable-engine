@@ -11,6 +11,7 @@ export const ConditionOperator = {
   LT: "lt",
   LTE: "lte",
   EXISTS: "exists",
+  NOT_EXISTS: "notExists",
 } as const;
 
 export type Scalar = string | number | boolean;
@@ -46,7 +47,7 @@ export type OrderCondition = {
 export type ExistsCondition = {
   contextType: string;
   attribute: string;
-  operator: typeof ConditionOperator.EXISTS;
+  operator: typeof ConditionOperator.EXISTS | typeof ConditionOperator.NOT_EXISTS;
 };
 
 export type Condition =

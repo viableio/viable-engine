@@ -202,15 +202,15 @@ A segment MUST apply when at least one of its rules matches. A segment rule MUST
 - **THEN** that rule does not match
 
 ### Requirement: Conditions match context attributes
-Conditions MUST read the named attribute from the named context type using exact, own-key lookup. A missing context type or attribute MUST fail any condition. `exists` MUST match any present JSON value. Equality and membership operators MUST compare scalar values by type and value. Text operators MUST use case-sensitive string matching. Ordering operators MUST compare numbers. Text and numeric ordering operators MUST fail for attributes of other types.
+Conditions MUST read the named attribute from the named context type using exact, own-key lookup. A missing context type or attribute MUST match `notExists` and fail every other condition. `exists` MUST match any present JSON value, including null; `notExists` MUST fail for any present value. Equality and membership operators MUST compare scalar values by type and value. Text operators MUST use case-sensitive string matching. Ordering operators MUST compare numbers. Text and numeric ordering operators MUST fail for attributes of other types.
 
 #### Scenario: Missing attribute
 - **WHEN** the context type or attribute is missing
-- **THEN** its condition fails, including for `exists`, `neq`, and `notIn`
+- **THEN** `notExists` matches and every other condition fails, including `exists`, `neq`, and `notIn`
 
 #### Scenario: Present null
 - **WHEN** an attribute exists with the value null
-- **THEN** `exists` matches and equality and membership operators fail
+- **THEN** `exists` matches and `notExists`, equality, and membership operators fail
 
 #### Scenario: Strict scalar comparison
 - **WHEN** a condition compares the string `"2"` to the number `2`

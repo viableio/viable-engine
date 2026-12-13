@@ -121,7 +121,7 @@ A segment applies when at least one of its rules matches. The schema MUST repres
 - **THEN** the schema rejects the document
 
 ### Requirement: Condition identity
-Each condition MUST include a non-empty string `contextType`, a non-empty string `attribute`, and an `operator`. `contextType` and `attribute` are caller-defined. The operator MUST be one of `eq`, `neq`, `in`, `notIn`, `contains`, `startsWith`, `endsWith`, `gt`, `gte`, `lt`, `lte`, and `exists`. The schema MUST reject any other operator, an empty `contextType` or `attribute`, or any property other than `contextType`, `attribute`, `operator`, and `value`.
+Each condition MUST include a non-empty string `contextType`, a non-empty string `attribute`, and an `operator`. `contextType` and `attribute` are caller-defined. The operator MUST be one of `eq`, `neq`, `in`, `notIn`, `contains`, `startsWith`, `endsWith`, `gt`, `gte`, `lt`, `lte`, `exists`, and `notExists`. The schema MUST reject any other operator, an empty `contextType` or `attribute`, or any property other than `contextType`, `attribute`, `operator`, and `value`.
 
 #### Scenario: Caller-defined context type
 - **WHEN** a condition uses context type "device" or another non-empty string, with an attribute and a supported operator
@@ -136,7 +136,7 @@ Each condition MUST include a non-empty string `contextType`, a non-empty string
 - **THEN** the schema rejects the document
 
 ### Requirement: Condition value matches the operator
-For `eq` and `neq`, `value` MUST be a string, number, or boolean. For `in` and `notIn`, `value` MUST be an array of strings, numbers, or booleans. For `contains`, `startsWith`, and `endsWith`, `value` MUST be a string. For `gt`, `gte`, `lt`, and `lte`, `value` MUST be a number. For `exists`, the condition MUST omit `value`. The schema MUST reject a null value, a missing value on every operator except `exists`, and a value whose type does not match its operator.
+For `eq` and `neq`, `value` MUST be a string, number, or boolean. For `in` and `notIn`, `value` MUST be an array of strings, numbers, or booleans. For `contains`, `startsWith`, and `endsWith`, `value` MUST be a string. For `gt`, `gte`, `lt`, and `lte`, `value` MUST be a number. For `exists` and `notExists`, the condition MUST omit `value`. The schema MUST reject a null value, a missing value on every other operator, and a value whose type does not match its operator.
 
 #### Scenario: Equality value
 - **WHEN** an `eq` or `neq` condition has a string, number, or boolean `value`
