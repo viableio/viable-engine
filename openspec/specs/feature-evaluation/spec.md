@@ -248,7 +248,7 @@ For a matching rule, 100 percent MUST enable and 0 percent MUST disable without 
 - **THEN** the engine reads the `id` attribute of the `user` context type
 
 ### Requirement: Rollout hash calculation
-For eligible attributes, SHA-1 MUST hash UTF-8 text formed as `{featureId}:{contextField}`. Strings are used as-is, booleans as `true` or `false`, and numbers use ECMAScript JSON number serialization. Interpret the first six digest bytes as an unsigned big-endian integer and divide by 2^48. Enable exactly when the fraction is strictly less than `rolloutPercentage / 100`.
+For eligible attributes, SHA-1 MUST hash UTF-8 text `{featureId}:{salt}:{value}:{purpose}`. The feature salt is empty when absent or null, and rollout uses purpose `rollout`. Fields are joined verbatim with colons, without escaping or Unicode normalization. Strings are used as-is; booleans are `true` or `false`. Numbers MUST first be interpreted as IEEE 754 binary64, then expressed as the exact decimal value without exponent notation, rounding, leading zeros (except before a decimal point), or trailing fractional zeros. Negative zero is `0`. Non-finite numbers are ineligible. For example, binary64 0.1 becomes `0.1000000000000000055511151231257827021181583404541015625`, while 1.0 becomes `1`. Interpret the first six digest bytes as an unsigned big-endian integer and divide by 2^48. Enable exactly when the fraction is strictly less than `rolloutPercentage / 100`. Shared hash vectors include purpose `variant`; selecting variants is not yet implemented.
 
 #### Scenario: Threshold boundary
 - **WHEN** the calculated fraction equals the rollout fraction

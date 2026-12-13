@@ -1,0 +1,162 @@
+[
+  {
+    "featureId": "flag",
+    "salt": null,
+    "value": "ada",
+    "purpose": "rollout",
+    "input": "flag::ada:rollout",
+    "sha1": "f8ce64e879d0d6440a6c9d92aae58f6e9ab04feb",
+    "prefix": 273565339908560,
+    "fraction": 0.9718993251388497
+  },
+  {
+    "featureId": "flag",
+    "salt": "",
+    "value": "ada",
+    "purpose": "rollout",
+    "input": "flag::ada:rollout",
+    "sha1": "f8ce64e879d0d6440a6c9d92aae58f6e9ab04feb",
+    "prefix": 273565339908560,
+    "fraction": 0.9718993251388497
+  },
+  {
+    "featureId": "flag",
+    "salt": "salt",
+    "value": "ada",
+    "purpose": "rollout",
+    "input": "flag:salt:ada:rollout",
+    "sha1": "dd602e70d308d6f86fbb3c40adc2a4e35fb5f3b3",
+    "prefix": 243405165744904,
+    "fraction": 0.8647488618326236
+  },
+  {
+    "featureId": "flag",
+    "salt": "salt",
+    "value": "ada",
+    "purpose": "variant",
+    "input": "flag:salt:ada:variant",
+    "sha1": "d3458e74cc533c3997104271dc1da1a827d23c5a",
+    "prefix": 232295696223315,
+    "fraction": 0.8252800974990571
+  },
+  {
+    "featureId": "flag",
+    "salt": null,
+    "value": true,
+    "purpose": "rollout",
+    "input": "flag::true:rollout",
+    "sha1": "15ae3ac90bbce4cd59707bf06d550ca29c3a83c1",
+    "prefix": 23838054747068,
+    "fraction": 0.0846897831759037
+  },
+  {
+    "featureId": "flag",
+    "salt": null,
+    "value": false,
+    "purpose": "rollout",
+    "input": "flag::false:rollout",
+    "sha1": "7b05eac283b658038084824c5211e114a6a3401e",
+    "prefix": 135265343669174,
+    "fraction": 0.4805590367211252
+  },
+  {
+    "featureId": "flag",
+    "salt": null,
+    "value": 0,
+    "purpose": "rollout",
+    "input": "flag::0:rollout",
+    "sha1": "abdc73739daebfdca9f0cf1473b0b2b7f0d4f2b7",
+    "prefix": 188963318111662,
+    "fraction": 0.671332565046832
+  },
+  {
+    "featureId": "flag",
+    "salt": null,
+    "value": -12.5,
+    "purpose": "rollout",
+    "input": "flag::-12.5:rollout",
+    "sha1": "3c1ed4f843cdd68333a55e789b65f4c118b33d86",
+    "prefix": 66103119725517,
+    "fraction": 0.23484545766023146
+  },
+  {
+    "featureId": "flag",
+    "salt": null,
+    "value": 0.1,
+    "purpose": "rollout",
+    "input": "flag::0.1000000000000000055511151231257827021181583404541015625:rollout",
+    "sha1": "cb04472050275499c456b344822b31e94ee567c1",
+    "prefix": 223219233607719,
+    "fraction": 0.7930340246095078
+  },
+  {
+    "featureId": "flag",
+    "salt": null,
+    "value": 1e-7,
+    "purpose": "rollout",
+    "input": "flag::0.0000000999999999999999954748111825886258685613938723690807819366455078125:rollout",
+    "sha1": "4243684e5500a592e31896a45c2b076ac6010317",
+    "prefix": 72857280206080,
+    "fraction": 0.2588410559883414
+  },
+  {
+    "featureId": "flag",
+    "salt": null,
+    "value": 1e+21,
+    "purpose": "rollout",
+    "input": "flag::1000000000000000000000:rollout",
+    "sha1": "63023b34b9551a43a88d94efebe2d8dc5cc4b63b",
+    "prefix": 108861234395477,
+    "fraction": 0.3867527965279187
+  },
+  {
+    "featureId": "flag",
+    "salt": null,
+    "value": 5e-324,
+    "purpose": "rollout",
+    "input": "flag::0.000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004940656458412465441765687928682213723650598026143247644255856825006755072702087518652998363616359923797965646954457177309266567103559397963987747960107818781263007131903114045278458171678489821036887186360569987307230500063874091535649843873124733972731696151400317153853980741262385655911710266585566867681870395603106249319452715914924553293054565444011274801297099995419319894090804165633245247571478690147267801593552386115501348035264934720193790268107107491703332226844753335720832431936092382893458368060106011506169809753078342277318329247904982524730776375927247874656084778203734469699533647017972677717585125660551199131504891101451037862738167250955837389733598993664809941164205702637090279242767544565229087538682506419718265533447265625:rollout",
+    "sha1": "d50e228b293326e28f1fd25baaa8242b1493b9b9",
+    "prefix": 234256685803827,
+    "fraction": 0.8322469320057273
+  },
+  {
+    "featureId": "flag",
+    "salt": null,
+    "value": 9007199254740991,
+    "purpose": "rollout",
+    "input": "flag::9007199254740991:rollout",
+    "sha1": "4882821b614d0d5d4c3c7f5c537412fa5e554e66",
+    "prefix": 79725365780813,
+    "fraction": 0.2832413975568677
+  },
+  {
+    "featureId": "fêature",
+    "salt": "盐",
+    "value": "用户",
+    "purpose": "rollout",
+    "input": "fêature:盐:用户:rollout",
+    "sha1": "426bf8828132bc7f640d61f68f15086b5aa15d23",
+    "prefix": 73031498236210,
+    "fraction": 0.2594600027670779
+  },
+  {
+    "featureId": "flag",
+    "salt": null,
+    "value": "",
+    "purpose": "rollout",
+    "input": "flag:::rollout",
+    "sha1": "a8a5d562a855ba27195c7036d7e1ae28db88e66e",
+    "prefix": 185430203082837,
+    "fraction": 0.6587804189551498
+  },
+  {
+    "featureId": "f:a",
+    "salt": "b",
+    "value": "c:d",
+    "purpose": "rollout",
+    "input": "f:a:b:c:d:rollout",
+    "sha1": "93403dc0b05efa8f24fe099e0e03cc599ab6947a",
+    "prefix": 161904123228254,
+    "fraction": 0.5751989932472199
+  }
+]
