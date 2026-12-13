@@ -13,7 +13,8 @@
           {
             "segments": [],
             "conditions": [],
-            "rolloutPercentage": 69.62612753938906
+            "rolloutPercentage": 69.63,
+            "id": "00000000-0000-4000-8000-000000000001"
           }
         ],
         "payload": {

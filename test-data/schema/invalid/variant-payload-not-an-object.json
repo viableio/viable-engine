@@ -12,8 +12,8 @@
       "variants": [
         {
           "id": "control",
-          "rolloutPercentage": 100,
-          "payload": "red"
+          "payload": "red",
+          "allocationPercentage": 100
         }
       ]
     }

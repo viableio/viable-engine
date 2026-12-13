@@ -1,0 +1,46 @@
+{
+  "environmentId": "prod",
+  "schemaVersion": 1,
+  "revision": 1,
+  "revisionDate": "2026-12-11T05:00:00Z",
+  "segments": [
+    {
+      "id": "yes",
+      "rules": [
+        {
+          "conditions": [],
+          "id": "00000000-0000-4000-8000-000000000001"
+        }
+      ]
+    },
+    {
+      "id": "no",
+      "rules": []
+    }
+  ],
+  "features": [
+    {
+      "id": "flag",
+      "enabled": true,
+      "rules": [
+        {
+          "segments": [
+            "yes",
+            "Yes"
+          ],
+          "conditions": [],
+          "rolloutPercentage": 100,
+          "id": "00000000-0000-4000-8000-000000000001"
+        },
+        {
+          "segments": [
+            "yes"
+          ],
+          "conditions": [],
+          "rolloutPercentage": 100,
+          "id": "second-rule"
+        }
+      ]
+    }
+  ]
+}

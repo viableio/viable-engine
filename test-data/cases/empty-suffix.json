@@ -20,7 +20,8 @@
                 "value": ""
               }
             ],
-            "rolloutPercentage": 100
+            "rolloutPercentage": 100,
+            "id": "00000000-0000-4000-8000-000000000001"
           }
         ]
       }

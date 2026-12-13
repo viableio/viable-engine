@@ -12,11 +12,11 @@
       "variants": [
         {
           "id": "control",
-          "rolloutPercentage": 40
+          "allocationPercentage": 40
         },
         {
           "id": "treatment",
-          "rolloutPercentage": 40
+          "allocationPercentage": 40
         }
       ]
     }

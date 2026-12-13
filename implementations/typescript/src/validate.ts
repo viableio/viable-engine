@@ -1,23 +1,31 @@
 import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Ajv2020 } from "ajv/dist/2020.js";
 
+const addFormats = createRequire(import.meta.url)("ajv-formats") as typeof import("ajv-formats").default;
+
 const here = path.dirname(fileURLToPath(import.meta.url));
 const schemaPath = path.resolve(here, "../../../schema/payload.schema.json");
+const MULTIPLE_OF_PRECISION = 12;
+const HUNDREDTHS_PER_PERCENT = 100;
+const FULL_ALLOCATION_HUNDREDTHS = 100 * HUNDREDTHS_PER_PERCENT;
 
 const ajv = new Ajv2020({
   allErrors: true,
   strict: true,
   allowUnionTypes: true,
+  multipleOfPrecision: MULTIPLE_OF_PRECISION,
 });
+addFormats(ajv);
 
 const schema: object = JSON.parse(readFileSync(schemaPath, "utf8"));
 const validateSchema = ajv.compile(schema);
 
 type Identified = { id: string };
 
-type VariantShape = Identified & { rolloutPercentage: number };
+type VariantShape = Identified & { allocationPercentage: number };
 
 type FeatureShape = Identified & { variants?: VariantShape[] };
 
@@ -38,17 +46,17 @@ function hasDuplicateIds(items: Identified[]): boolean {
 }
 
 function variantsPass(variants: VariantShape[] | undefined): boolean {
-  if (variants === undefined) {
+  if (variants === undefined || variants.length === 0) {
     return true;
   }
-  if (variants.length === 0 || hasDuplicateIds(variants)) {
+  if (hasDuplicateIds(variants)) {
     return false;
   }
   const total = variants.reduce(
-    (sum, variant) => sum + variant.rolloutPercentage,
+    (sum, variant) => sum + Math.round(variant.allocationPercentage * HUNDREDTHS_PER_PERCENT),
     0,
   );
-  return total === 100;
+  return total === FULL_ALLOCATION_HUNDREDTHS;
 }
 
 function collectionRulesPass(document: PayloadShape): boolean {
@@ -70,7 +78,7 @@ export function schemaErrors(document: unknown): string {
     return ajv.errorsText(validateSchema.errors);
   }
   if (!collectionRulesPass(document as PayloadShape)) {
-    return "id uniqueness or variant rollout total failed";
+    return "id uniqueness or variant allocation total failed";
   }
   return "";
 }

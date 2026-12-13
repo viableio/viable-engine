@@ -11,6 +11,7 @@ export const ConditionOperator = {
   LT: "lt",
   LTE: "lte",
   EXISTS: "exists",
+  NOT_EXISTS: "notExists",
 } as const;
 
 export type Scalar = string | number | boolean;
@@ -46,7 +47,7 @@ export type OrderCondition = {
 export type ExistsCondition = {
   contextType: string;
   attribute: string;
-  operator: typeof ConditionOperator.EXISTS;
+  operator: typeof ConditionOperator.EXISTS | typeof ConditionOperator.NOT_EXISTS;
 };
 
 export type Condition =
@@ -67,6 +68,7 @@ export type JsonValue =
   | JsonObject;
 
 export type SegmentRule = {
+  id: string;
   conditions: Condition[];
 };
 
@@ -76,6 +78,7 @@ export type Segment = {
 };
 
 export type FeatureRule = {
+  id: string;
   segments: string[];
   conditions: Condition[];
   rolloutPercentage: number;
@@ -83,13 +86,14 @@ export type FeatureRule = {
 
 export type Variant = {
   id: string;
-  rolloutPercentage: number;
+  allocationPercentage: number;
   payload?: JsonObject;
 };
 
 export type Feature = {
   id: string;
   enabled: boolean;
+  salt?: string;
   bucket?: { contextType?: string; attribute?: string };
   rules: FeatureRule[];
   payload?: JsonObject;

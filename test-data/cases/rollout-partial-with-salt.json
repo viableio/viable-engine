@@ -1,0 +1,41 @@
+{
+  "payload": {
+    "environmentId": "prod",
+    "schemaVersion": 1,
+    "revision": 1,
+    "revisionDate": "2026-12-11T05:00:00Z",
+    "segments": [],
+    "features": [
+      {
+        "id": "flag",
+        "enabled": true,
+        "rules": [
+          {
+            "segments": [],
+            "conditions": [],
+            "rolloutPercentage": 69.63,
+            "id": "00000000-0000-4000-8000-000000000001"
+          }
+        ],
+        "payload": {
+          "theme": "blue"
+        },
+        "salt": "future-hash-salt"
+      }
+    ]
+  },
+  "featureId": "flag",
+  "context": {
+    "user": {
+      "id": "ada"
+    }
+  },
+  "expected": {
+    "featureId": "flag",
+    "enabled": true,
+    "reason": "RULE_MATCH",
+    "payload": {
+      "theme": "blue"
+    }
+  }
+}

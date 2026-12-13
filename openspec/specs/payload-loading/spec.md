@@ -36,7 +36,7 @@ Load MUST fail for a document the rules-payload checks reject, and MUST NOT prod
 - **THEN** load fails and produces no loaded payload
 
 #### Scenario: Collection rules fail
-- **WHEN** load is given a document whose ids are not unique within a collection, or whose variant percentages do not sum to 100
+- **WHEN** load is given a document whose ids are not unique within a collection, or whose non-empty variant array has percentages that do not sum to 100
 - **THEN** load fails and produces no loaded payload
 
 ### Requirement: Retained document stays fixed
