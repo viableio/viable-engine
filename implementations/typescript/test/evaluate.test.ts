@@ -219,3 +219,28 @@ test("repeated evaluations return independent copies of the variant payload", ()
   first.payload.theme = "changed";
   assert.deepEqual(engine.evaluate(featureId, context), expected);
 });
+
+test("an unreadable diagnostic rule preserves the decision and the remaining trace", () => {
+  const engine = createEngine(orderedCase.payload);
+  const [first, second, third] = orderedCase.payload.features[0].rules;
+  const context = {
+    user: {
+      first: true,
+      get second(): boolean {
+        throw new Error("unreadable attribute");
+      },
+      third: true,
+    },
+  };
+
+  assert.deepEqual(engine.explain(orderedCase.featureId, context), {
+    result: orderedCase.expected,
+    trace: {
+      rules: [
+        { ruleId: first.id, matched: true, selected: true },
+        { ruleId: second.id, matched: null, selected: false },
+        { ruleId: third.id, matched: true, selected: false },
+      ],
+    },
+  });
+});

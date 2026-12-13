@@ -52,6 +52,23 @@ export type EvaluationResult = {
   variantKey?: string;
 };
 
+export type RuleTraceEntry = {
+  ruleId: string;
+  matched: boolean | null;
+  selected: boolean;
+};
+
+export type EvaluationTrace = {
+  rules: RuleTraceEntry[];
+  rolloutBucketPercentage?: number;
+  variantAllocationBucketPercentage?: number;
+};
+
+export type EvaluationExplanation = {
+  result: EvaluationResult;
+  trace: EvaluationTrace;
+};
+
 function isScalar(value: JsonValue): value is Scalar {
   return typeof value === "string" || typeof value === "number" || typeof value === "boolean";
 }

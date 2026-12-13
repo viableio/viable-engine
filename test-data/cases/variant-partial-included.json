@@ -62,5 +62,27 @@
     "payload": {
       "theme": "green"
     }
+  },
+  "expectedExplanation": {
+    "result": {
+      "featureId": "flag",
+      "enabled": true,
+      "reason": "VARIANT_MATCH",
+      "variantKey": "c",
+      "payload": {
+        "theme": "green"
+      }
+    },
+    "trace": {
+      "rules": [
+        {
+          "ruleId": "00000000-0000-4000-8000-000000000001",
+          "matched": true,
+          "selected": true
+        }
+      ],
+      "rolloutBucketPercentage": 23.83736894818611,
+      "variantAllocationBucketPercentage": 92.39177485073817
+    }
   }
 }

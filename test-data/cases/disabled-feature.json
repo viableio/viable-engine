@@ -40,5 +40,21 @@
     "featureId": "flag",
     "enabled": false,
     "reason": "FEATURE_DISABLED"
+  },
+  "expectedExplanation": {
+    "result": {
+      "featureId": "flag",
+      "enabled": false,
+      "reason": "FEATURE_DISABLED"
+    },
+    "trace": {
+      "rules": [
+        {
+          "ruleId": "00000000-0000-4000-8000-000000000001",
+          "matched": true,
+          "selected": false
+        }
+      ]
+    }
   }
 }

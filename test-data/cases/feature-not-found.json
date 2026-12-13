@@ -13,5 +13,15 @@
     "featureId": "missing",
     "enabled": false,
     "reason": "FEATURE_NOT_FOUND"
+  },
+  "expectedExplanation": {
+    "result": {
+      "featureId": "missing",
+      "enabled": false,
+      "reason": "FEATURE_NOT_FOUND"
+    },
+    "trace": {
+      "rules": []
+    }
   }
 }
