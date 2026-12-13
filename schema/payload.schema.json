@@ -160,14 +160,14 @@
       }
     },
     "variant": {
-      "description": "A variant payload overrides the feature payload. Variant ids are unique among that feature's variants.",
+      "description": "An object variant payload overrides the feature payload. An omitted or null variant payload uses the feature payload. Variant ids are unique among that feature's variants.",
       "type": "object",
       "additionalProperties": false,
       "required": ["id", "allocationPercentage"],
       "properties": {
         "id": { "type": "string", "minLength": 1 },
         "allocationPercentage": { "$ref": "#/$defs/percentage" },
-        "payload": { "type": "object" }
+        "payload": { "type": ["object", "null"] }
       }
     },
     "feature": {

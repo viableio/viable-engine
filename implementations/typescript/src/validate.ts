@@ -1,3 +1,4 @@
+import { FULL_ALLOCATION_HUNDREDTHS, HUNDREDTHS_PER_PERCENT } from "./rollout.ts";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -9,8 +10,6 @@ const addFormats = createRequire(import.meta.url)("ajv-formats") as typeof impor
 const here = path.dirname(fileURLToPath(import.meta.url));
 const schemaPath = path.resolve(here, "../../../schema/payload.schema.json");
 const MULTIPLE_OF_PRECISION = 12;
-const HUNDREDTHS_PER_PERCENT = 100;
-const FULL_ALLOCATION_HUNDREDTHS = 100 * HUNDREDTHS_PER_PERCENT;
 
 const ajv = new Ajv2020({
   allErrors: true,

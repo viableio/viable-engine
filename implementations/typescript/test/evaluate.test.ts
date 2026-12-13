@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import variantCase from "../../../test-data/cases/variant-partial-included.json" with { type: "json" };
 import { test } from "node:test";
 import disabledCase from "../../../test-data/cases/disabled-feature.json" with { type: "json" };
 import orderedCase from "../../../test-data/cases/first-matching-rule.json" with { type: "json" };
@@ -201,6 +202,16 @@ test("evaluation tries rules in order and stops at the first match", () => {
 
 test("repeated evaluations return independent copies of the feature payload", () => {
   const { payload, featureId, context, expected } = orderedCase;
+  const engine = createEngine(payload);
+  const first = engine.evaluate(featureId, context);
+  assert.deepEqual(first, expected);
+  assert.ok(first.payload);
+  first.payload.theme = "changed";
+  assert.deepEqual(engine.evaluate(featureId, context), expected);
+});
+
+test("repeated evaluations return independent copies of the variant payload", () => {
+  const { payload, featureId, context, expected } = variantCase;
   const engine = createEngine(payload);
   const first = engine.evaluate(featureId, context);
   assert.deepEqual(first, expected);
