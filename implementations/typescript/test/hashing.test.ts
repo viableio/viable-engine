@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { attributeToString, hashFraction } from "../src/hash.ts";
-import { isInRollout } from "../src/rollout.ts";
+import { isInRollout, selectVariant } from "../src/rollout.ts";
 import type { Scalar } from "../src/payload.ts";
 
 type Vector = {
@@ -33,4 +33,16 @@ test("shared hash vectors", async () => {
 test("numeric conversion normalizes negative zero and rejects non-finite numbers", () => {
   assert.equal(attributeToString(-0), "0");
   for (const value of [NaN, Infinity, -Infinity]) assert.throws(() => attributeToString(value), RangeError);
+});
+
+test("variant allocation boundaries are exclusive and skip zero-width allocations", () => {
+  const variants = [
+    { id: "a", allocationPercentage: 24.99 },
+    { id: "b", allocationPercentage: 0.01 },
+    { id: "c", allocationPercentage: 0 },
+    { id: "d", allocationPercentage: 75 },
+  ];
+
+  assert.equal(selectVariant(variants, 0.25 - 2 ** -48)?.id, "b");
+  assert.equal(selectVariant(variants, 0.25)?.id, "d");
 });

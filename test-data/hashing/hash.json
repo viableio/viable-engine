@@ -158,5 +158,25 @@
     "sha1": "93403dc0b05efa8f24fe099e0e03cc599ab6947a",
     "prefix": 161904123228254,
     "fraction": 0.5751989932472199
+  },
+  {
+    "featureId": "flag",
+    "salt": "salt",
+    "value": "ben",
+    "purpose": "rollout",
+    "input": "flag:salt:ben:rollout",
+    "sha1": "3d060ee08d2cc570d48affc50eb9da63cbda9904",
+    "prefix": 67096228695340,
+    "fraction": 0.2383736894818611
+  },
+  {
+    "featureId": "flag",
+    "salt": "salt",
+    "value": "ben",
+    "purpose": "variant",
+    "input": "flag:salt:ben:variant",
+    "sha1": "ec85dfa2087d91b68c30be51ecc1ba3b77a69a6c",
+    "prefix": 260059726743677,
+    "fraction": 0.9239177485073817
   }
 ]

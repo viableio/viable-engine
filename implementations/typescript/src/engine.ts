@@ -1,5 +1,5 @@
-import type { RulesDocument } from "./payload.ts";
-import { isInRollout } from "./rollout.ts";
+import type { Feature, RulesDocument, Scalar, Variant } from "./payload.ts";
+import { isInRollout, selectVariant } from "./rollout.ts";
 import { hashFraction, HashPurpose } from "./hash.ts";
 import { isValidPayload, schemaErrors } from "./validate.ts";
 import {
@@ -14,6 +14,18 @@ const DEFAULT_CONTEXT_TYPE = "user";
 const DEFAULT_ATTRIBUTE = "id";
 const FULL_ROLLOUT = 100;
 const NO_ROLLOUT = 0;
+
+function getBucketValue(feature: Feature, context: EvaluationContext): Scalar | undefined {
+  const contextType = feature.bucket?.contextType || DEFAULT_CONTEXT_TYPE;
+  const attribute = feature.bucket?.attribute || DEFAULT_ATTRIBUTE;
+  if (!Object.hasOwn(context, contextType)) return undefined;
+
+  const attributes = context[contextType];
+  const value = attributes && Object.hasOwn(attributes, attribute) ? attributes[attribute] : undefined;
+  return typeof value === "string" || typeof value === "number" || typeof value === "boolean"
+    ? value
+    : undefined;
+}
 
 export class EvaluationEngine {
   readonly document: RulesDocument;
@@ -49,22 +61,37 @@ export class EvaluationEngine {
       if (matched.rolloutPercentage === NO_ROLLOUT) {
         return { featureId, enabled: false, reason: EvaluationReason.ROLLOUT_EXCLUDED };
       }
-      if (matched.rolloutPercentage !== FULL_ROLLOUT) {
-        const contextType = feature.bucket?.contextType || DEFAULT_CONTEXT_TYPE;
-        const attribute = feature.bucket?.attribute || DEFAULT_ATTRIBUTE;
-        const attributes = Object.hasOwn(context, contextType) ? context[contextType] : undefined;
-        const value = attributes && Object.hasOwn(attributes, attribute) ? attributes[attribute] : undefined;
-        if (typeof value !== "string" && typeof value !== "number" && typeof value !== "boolean") {
+      const variants = feature.variants ?? [];
+      const isPartialRollout = matched.rolloutPercentage !== FULL_ROLLOUT;
+      const bucketValue = isPartialRollout || variants.length > 0
+        ? getBucketValue(feature, context)
+        : undefined;
+      const salt = feature.salt ?? null;
+
+      if (isPartialRollout) {
+        if (bucketValue === undefined) {
           return { featureId, enabled: false, reason: EvaluationReason.BUCKET_VALUE_INVALID };
         }
-        if (!isInRollout(hashFraction(featureId, feature.salt ?? null, value, HashPurpose.ROLLOUT), matched.rolloutPercentage)) {
+        const fraction = hashFraction(featureId, salt, bucketValue, HashPurpose.ROLLOUT);
+        if (!isInRollout(fraction, matched.rolloutPercentage)) {
           return { featureId, enabled: false, reason: EvaluationReason.ROLLOUT_EXCLUDED };
         }
       }
 
       const result: EvaluationResult = { featureId, enabled: true, reason: EvaluationReason.RULE_MATCH };
-      if (feature.payload !== undefined) {
-        result.payload = structuredClone(feature.payload);
+      let variant: Variant | undefined;
+      if (bucketValue !== undefined && variants.length > 0) {
+        variant = selectVariant(variants, hashFraction(featureId, salt, bucketValue, HashPurpose.VARIANT));
+      } else if (variants.length === 1 && variants[0].allocationPercentage === FULL_ROLLOUT) {
+        variant = variants[0];
+      }
+      if (variant !== undefined) {
+        result.variantKey = variant.id;
+        result.reason = EvaluationReason.VARIANT_MATCH;
+      }
+      const payload = variant?.payload ?? feature.payload;
+      if (payload !== undefined) {
+        result.payload = structuredClone(payload);
       }
       return result;
     } catch {

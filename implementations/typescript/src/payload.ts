@@ -87,7 +87,7 @@ export type FeatureRule = {
 export type Variant = {
   id: string;
   allocationPercentage: number;
-  payload?: JsonObject;
+  payload?: JsonObject | null;
 };
 
 export type Feature = {

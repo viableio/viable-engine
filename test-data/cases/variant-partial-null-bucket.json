@@ -1,0 +1,43 @@
+{
+  "payload": {
+    "environmentId": "prod",
+    "schemaVersion": 1,
+    "revision": 1,
+    "revisionDate": "2026-12-11T05:00:00Z",
+    "segments": [],
+    "features": [
+      {
+        "id": "flag",
+        "enabled": true,
+        "rules": [
+          {
+            "segments": [],
+            "conditions": [],
+            "rolloutPercentage": 40,
+            "id": "00000000-0000-4000-8000-000000000001"
+          }
+        ],
+        "payload": {
+          "theme": "blue"
+        },
+        "variants": [
+          {
+            "id": "a",
+            "allocationPercentage": 100
+          }
+        ]
+      }
+    ]
+  },
+  "featureId": "flag",
+  "context": {
+    "user": {
+      "id": null
+    }
+  },
+  "expected": {
+    "featureId": "flag",
+    "enabled": false,
+    "reason": "BUCKET_VALUE_INVALID"
+  }
+}
