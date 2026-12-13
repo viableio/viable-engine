@@ -46,5 +46,19 @@
     "enabled": true,
     "reason": "VARIANT_MATCH",
     "variantKey": "a"
+  },
+  "expectedExplanation": {
+    "featureId": "flag",
+    "enabled": true,
+    "reason": "VARIANT_MATCH",
+    "variantKey": "a",
+    "rules": [
+      {
+        "ruleId": "00000000-0000-4000-8000-000000000001",
+        "matched": true,
+        "selected": true
+      }
+    ],
+    "variantAllocationBucketPercentage": 19.646911867521766
   }
 }

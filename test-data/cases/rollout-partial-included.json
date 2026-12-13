@@ -36,5 +36,21 @@
     "payload": {
       "theme": "blue"
     }
+  },
+  "expectedExplanation": {
+    "featureId": "flag",
+    "enabled": true,
+    "reason": "RULE_MATCH",
+    "payload": {
+      "theme": "blue"
+    },
+    "rules": [
+      {
+        "ruleId": "00000000-0000-4000-8000-000000000001",
+        "matched": true,
+        "selected": true
+      }
+    ],
+    "rolloutBucketPercentage": 97.18993251388497
   }
 }

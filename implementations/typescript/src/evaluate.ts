@@ -52,6 +52,12 @@ export type EvaluationResult = {
   variantKey?: string;
 };
 
+export type EvaluationExplanation = EvaluationResult & {
+  rules: { ruleId: string; matched: boolean | null; selected: boolean }[];
+  rolloutBucketPercentage?: number;
+  variantAllocationBucketPercentage?: number;
+};
+
 function isScalar(value: JsonValue): value is Scalar {
   return typeof value === "string" || typeof value === "number" || typeof value === "boolean";
 }

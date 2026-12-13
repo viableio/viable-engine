@@ -50,5 +50,22 @@
     "featureId": "flag",
     "enabled": true,
     "reason": "RULE_MATCH"
+  },
+  "expectedExplanation": {
+    "featureId": "flag",
+    "enabled": true,
+    "reason": "RULE_MATCH",
+    "rules": [
+      {
+        "ruleId": "00000000-0000-4000-8000-000000000001",
+        "matched": false,
+        "selected": false
+      },
+      {
+        "ruleId": "00000000-0000-4000-8000-000000000002",
+        "matched": true,
+        "selected": true
+      }
+    ]
   }
 }

@@ -35,5 +35,17 @@
     "featureId": "flag",
     "enabled": false,
     "reason": "ROLLOUT_EXCLUDED"
+  },
+  "expectedExplanation": {
+    "featureId": "flag",
+    "enabled": false,
+    "reason": "ROLLOUT_EXCLUDED",
+    "rules": [
+      {
+        "ruleId": "00000000-0000-4000-8000-000000000001",
+        "matched": true,
+        "selected": true
+      }
+    ]
   }
 }

@@ -68,5 +68,11 @@
     "featureId": "flag",
     "enabled": false,
     "reason": "ERROR"
+  },
+  "expectedExplanation": {
+    "featureId": "flag",
+    "enabled": false,
+    "reason": "ERROR",
+    "rules": []
   }
 }

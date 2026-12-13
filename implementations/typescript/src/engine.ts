@@ -7,8 +7,15 @@ import {
   isValidContext,
   EvaluationReason,
   type EvaluationContext,
+  type EvaluationExplanation,
   type EvaluationResult,
 } from "./evaluate.ts";
+
+type DecisionTrace = {
+  buckets: Pick<EvaluationExplanation, "rolloutBucketPercentage" | "variantAllocationBucketPercentage">;
+  feature?: Feature;
+  rules: EvaluationExplanation["rules"];
+};
 
 const DEFAULT_CONTEXT_TYPE = "user";
 const DEFAULT_ATTRIBUTE = "id";
@@ -38,6 +45,28 @@ export class EvaluationEngine {
     featureId: string,
     context: EvaluationContext,
   ): EvaluationResult {
+    return this.#decide(featureId, context);
+  }
+
+  explain(featureId: string, context: EvaluationContext): EvaluationExplanation {
+    const trace: DecisionTrace = { rules: [], buckets: {} };
+    const decision = this.#decide(featureId, context, trace);
+    const remainingRules = trace.feature?.rules.slice(trace.rules.length) ?? [];
+
+    for (const rule of remainingRules) {
+      let matched: boolean | null = null;
+      try {
+        matched = featureRuleMatches(rule, this.document.segments, context);
+      } catch {
+        // Keep the decision and continue tracing the remaining rules.
+      }
+      trace.rules.push({ ruleId: rule.id, matched, selected: false });
+    }
+
+    return { ...decision, rules: trace.rules, ...trace.buckets };
+  }
+
+  #decide(featureId: string, context: EvaluationContext, trace?: DecisionTrace): EvaluationResult {
     try {
       if (!isValidContext(context)) {
         return { featureId, enabled: false, reason: EvaluationReason.ERROR };
@@ -47,13 +76,25 @@ export class EvaluationEngine {
         return { featureId, enabled: false, reason: EvaluationReason.FEATURE_NOT_FOUND };
       }
 
+      if (trace !== undefined) trace.feature = feature;
+
       if (!feature.enabled) {
         return { featureId, enabled: false, reason: EvaluationReason.FEATURE_DISABLED };
       }
 
-      const matched = feature.rules.find((rule) =>
-        featureRuleMatches(rule, this.document.segments, context),
-      );
+      const matched = feature.rules.find((rule) => {
+        if (trace === undefined) return featureRuleMatches(rule, this.document.segments, context);
+
+        const entry: EvaluationExplanation["rules"][number] = {
+          ruleId: rule.id,
+          matched: null,
+          selected: false,
+        };
+        trace.rules.push(entry);
+        entry.matched = featureRuleMatches(rule, this.document.segments, context);
+        entry.selected = entry.matched;
+        return entry.matched;
+      });
       if (matched === undefined) {
         return { featureId, enabled: false, reason: EvaluationReason.NO_RULE_MATCH };
       }
@@ -73,6 +114,7 @@ export class EvaluationEngine {
           return { featureId, enabled: false, reason: EvaluationReason.BUCKET_VALUE_INVALID };
         }
         const fraction = hashFraction(featureId, salt, bucketValue, HashPurpose.ROLLOUT);
+        if (trace !== undefined) trace.buckets.rolloutBucketPercentage = fraction * FULL_ROLLOUT;
         if (!isInRollout(fraction, matched.rolloutPercentage)) {
           return { featureId, enabled: false, reason: EvaluationReason.ROLLOUT_EXCLUDED };
         }
@@ -81,7 +123,9 @@ export class EvaluationEngine {
       const result: EvaluationResult = { featureId, enabled: true, reason: EvaluationReason.RULE_MATCH };
       let variant: Variant | undefined;
       if (bucketValue !== undefined && variants.length > 0) {
-        variant = selectVariant(variants, hashFraction(featureId, salt, bucketValue, HashPurpose.VARIANT));
+        const fraction = hashFraction(featureId, salt, bucketValue, HashPurpose.VARIANT);
+        if (trace !== undefined) trace.buckets.variantAllocationBucketPercentage = fraction * FULL_ROLLOUT;
+        variant = selectVariant(variants, fraction);
       } else if (variants.length === 1 && variants[0].allocationPercentage === FULL_ROLLOUT) {
         variant = variants[0];
       }
