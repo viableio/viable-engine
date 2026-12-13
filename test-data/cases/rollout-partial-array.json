@@ -32,6 +32,6 @@
   "expected": {
     "featureId": "flag",
     "enabled": false,
-    "reason": "BUCKET_VALUE_INVALID"
+    "reason": "ERROR"
   }
 }

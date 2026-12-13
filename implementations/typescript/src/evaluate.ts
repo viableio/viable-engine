@@ -8,13 +8,10 @@ import {
   type Segment,
 } from "./payload.ts";
 
-export type ContextAttribute = Scalar | null | ContextAttribute[];
+export type ContextAttribute = Scalar | null;
 export type EvaluationContext = Record<string, Record<string, ContextAttribute>>;
 
 function isContextAttribute(value: unknown): value is ContextAttribute {
-  if (Array.isArray(value)) {
-    return value.every(isContextAttribute);
-  }
   return value === null || typeof value === "string" || typeof value === "boolean" ||
     (typeof value === "number" && Number.isFinite(value));
 }

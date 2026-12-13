@@ -21,8 +21,6 @@ const jsonAttributeValues: EvaluationContext = {
     seats: 3,
     active: true,
     note: null,
-    tags: ["beta"],
-    nested: [["us"]],
   },
 };
 
@@ -53,6 +51,8 @@ const booleanContext: EvaluationContext = { user: true };
 const arrayContext: EvaluationContext = { user: ["a"] };
 // @ts-expect-error a context type value must be an attribute object
 const nullContext: EvaluationContext = { user: null };
+// @ts-expect-error context attributes cannot be arrays
+const arrayAttribute: EvaluationContext = { user: { tags: ["beta"] } };
 
 const result: EvaluationResult = { featureId: "new-checkout", enabled: true, reason: EvaluationReason.RULE_MATCH };
 
@@ -134,6 +134,7 @@ void numberContext;
 void booleanContext;
 void arrayContext;
 void nullContext;
+void arrayAttribute;
 void result;
 void resultWithPayloadAndVariant;
 void stringPayload;

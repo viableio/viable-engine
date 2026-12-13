@@ -8,7 +8,7 @@
     "features": [
       {
         "id": "flag",
-        "enabled": true,
+        "enabled": false,
         "rules": [
           {
             "segments": [],
@@ -16,25 +16,29 @@
               {
                 "contextType": "user",
                 "attribute": "value",
-                "operator": "notExists"
+                "operator": "eq",
+                "value": true
               }
             ],
             "rolloutPercentage": 100,
             "id": "00000000-0000-4000-8000-000000000001"
           }
-        ]
+        ],
+        "payload": {
+          "theme": "blue"
+        }
       }
     ]
   },
   "featureId": "flag",
   "context": {
     "user": {
-      "value": []
+      "unused": []
     }
   },
   "expected": {
     "featureId": "flag",
     "enabled": false,
-    "reason": "NO_RULE_MATCH"
+    "reason": "ERROR"
   }
 }

@@ -18,18 +18,18 @@ Evaluation MUST be invoked on a loaded payload. The invocation MUST take two inp
 - **THEN** evaluation cannot be invoked
 
 ### Requirement: Context is a map of context types
-An evaluation context MUST map each key to one attribute object. Each attribute value MUST be a string, number, boolean, null, or an array containing only these values or other such arrays. Object values are invalid at any depth within an attribute. Evaluation of an invalid context MUST return `enabled: false` and `ERROR`. A key that starts with `_` MUST be accepted.
+An evaluation context MUST map each key to one attribute object. Each attribute value MUST be a string, number, boolean, or null. Arrays and objects are invalid attribute values. Evaluation of an invalid context MUST return `enabled: false` and `ERROR`. A key that starts with `_` MUST be accepted.
 
 #### Scenario: Two context types
 - **WHEN** the context maps `user` and `company` to attribute objects
 - **THEN** the context is valid
 
 #### Scenario: JSON attribute values
-- **WHEN** an attribute object contains a string, a number, a boolean, null, and an array of supported values
+- **WHEN** an attribute object contains a string, a number, a boolean, and null
 - **THEN** the context is valid
 
 #### Scenario: Object attribute value
-- **WHEN** an attribute is an object or an array contains an object at any depth
+- **WHEN** an attribute is an object or an array, including an empty array
 - **THEN** the context is invalid and evaluation returns `enabled: false` and `ERROR`
 
 #### Scenario: Empty attribute object
@@ -236,7 +236,7 @@ For a matching rule, 100 percent MUST enable and 0 percent MUST disable without 
 - **THEN** the feature is enabled
 
 #### Scenario: Missing or ineligible attribute at partial rollout
-- **WHEN** the matching rule has partial rollout and the bucket attribute is absent, null, or an array
+- **WHEN** the matching rule has partial rollout and the bucket attribute is absent or null
 - **THEN** the feature is disabled with reason `BUCKET_VALUE_INVALID` and no valid hash is produced
 
 #### Scenario: Zero rollout without a bucket value

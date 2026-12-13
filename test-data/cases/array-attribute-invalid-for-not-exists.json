@@ -16,10 +16,7 @@
               {
                 "contextType": "user",
                 "attribute": "value",
-                "operator": "notIn",
-                "value": [
-                  "gold"
-                ]
+                "operator": "notExists"
               }
             ],
             "rolloutPercentage": 100,
@@ -32,14 +29,12 @@
   "featureId": "flag",
   "context": {
     "user": {
-      "value": [
-        "gold"
-      ]
+      "value": []
     }
   },
   "expected": {
     "featureId": "flag",
     "enabled": false,
-    "reason": "NO_RULE_MATCH"
+    "reason": "ERROR"
   }
 }
