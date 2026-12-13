@@ -110,8 +110,9 @@
       "description": "Conditions in one rule are AND. Every condition has to match for the rule to match. An empty conditions array matches.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["conditions"],
+      "required": ["id", "conditions"],
       "properties": {
+        "id": { "type": "string", "minLength": 1 },
         "conditions": {
           "type": "array",
           "items": { "$ref": "#/$defs/condition" }
@@ -135,8 +136,9 @@
       "description": "A feature rule matches when every condition matches and either its segments array is empty or at least one referenced segment applies. An empty conditions array matches.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["segments", "conditions", "rolloutPercentage"],
+      "required": ["id", "segments", "conditions", "rolloutPercentage"],
       "properties": {
+        "id": { "type": "string", "minLength": 1 },
         "segments": {
           "type": "array",
           "items": { "type": "string", "minLength": 1 }
@@ -156,10 +158,10 @@
       "description": "A variant payload overrides the feature payload. Variant ids are unique among that feature's variants.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "rolloutPercentage"],
+      "required": ["id", "allocationPercentage"],
       "properties": {
         "id": { "type": "string", "minLength": 1 },
-        "rolloutPercentage": {
+        "allocationPercentage": {
           "type": "number",
           "minimum": 0,
           "maximum": 100
@@ -168,7 +170,7 @@
       }
     },
     "feature": {
-      "description": "A feature is on when enabled and any rule matches. An empty rules array means the feature is off. Feature ids are unique among features. When variants is present, the array is non-empty and the rollout percentages sum to exactly 100.",
+      "description": "A feature is on when enabled and any rule matches. An empty rules array means the feature is off. Feature ids are unique among features. When variants is present, the array is non-empty and the allocation percentages sum to exactly 100.",
       "type": "object",
       "additionalProperties": false,
       "required": ["id", "enabled", "rules"],

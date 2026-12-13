@@ -9,7 +9,8 @@
         "id": "yes",
         "rules": [
           {
-            "conditions": []
+            "conditions": [],
+            "id": "00000000-0000-4000-8000-000000000001"
           }
         ]
       },
@@ -28,7 +29,8 @@
               "missing"
             ],
             "conditions": [],
-            "rolloutPercentage": 100
+            "rolloutPercentage": 100,
+            "id": "00000000-0000-4000-8000-000000000001"
           }
         ]
       }

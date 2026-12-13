@@ -67,6 +67,7 @@ export type JsonValue =
   | JsonObject;
 
 export type SegmentRule = {
+  id: string;
   conditions: Condition[];
 };
 
@@ -76,6 +77,7 @@ export type Segment = {
 };
 
 export type FeatureRule = {
+  id: string;
   segments: string[];
   conditions: Condition[];
   rolloutPercentage: number;
@@ -83,7 +85,7 @@ export type FeatureRule = {
 
 export type Variant = {
   id: string;
-  rolloutPercentage: number;
+  allocationPercentage: number;
   payload?: JsonObject;
 };
 

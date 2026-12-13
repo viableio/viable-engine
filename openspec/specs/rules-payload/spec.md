@@ -95,14 +95,14 @@ Each segment MUST have a non-empty string `id` and a `rules` array, and no other
 - **THEN** the schema accepts the document
 
 ### Requirement: Segment rule is a conjunction
-Each segment rule MUST have a `conditions` array and no other properties. Every condition in that array has to match for the rule to match. The schema MUST accept a rule whose `conditions` array is empty. An empty `conditions` array means that rule matches.
+Each segment rule MUST have a non-empty string `id` and a `conditions` array and no other properties. Every condition in that array has to match for the rule to match. The schema MUST accept a rule whose `conditions` array is empty. An empty `conditions` array means that rule matches.
 
 #### Scenario: Several conditions in one rule
-- **WHEN** a segment rule contains two conditions and no other fields
+- **WHEN** a segment rule contains an `id` and two conditions
 - **THEN** the schema accepts the rule as one conjunction
 
 #### Scenario: Extra property on a segment rule
-- **WHEN** a segment rule includes a property other than `conditions`
+- **WHEN** a segment rule includes a property other than `id` and `conditions`
 - **THEN** the schema rejects the document
 
 #### Scenario: Rule with no conditions
@@ -198,10 +198,10 @@ Each feature MUST have a non-empty string `id` a boolean `enabled`, and a `rules
 - **THEN** the schema accepts the feature
 
 ### Requirement: Feature rule fields
-Each feature rule MUST include `segments` as an array of non-empty strings, `conditions` as an array of conditions, and `rolloutPercentage` as a number from 0 through 100 inclusive. The schema MUST reject a missing field, a rollout outside that range, a non-numeric rollout, an empty segment id, or any other property.
+Each feature rule MUST include a non-empty string `id`, `segments` as an array of non-empty strings, `conditions` as an array of conditions, and `rolloutPercentage` as a number from 0 through 100 inclusive. The schema MUST reject a missing field, a rollout outside that range, a non-numeric rollout, an empty segment id, or any other property.
 
 #### Scenario: Rule in range
-- **WHEN** a feature rule has `segments`, `conditions`, and a `rolloutPercentage` of 0, 12.5, or 100
+- **WHEN** a feature rule has an `id`, `segments`, `conditions`, and a `rolloutPercentage` of 0, 12.5, or 100
 - **THEN** the schema accepts the rule
 
 #### Scenario: Rollout above 100
@@ -255,37 +255,37 @@ A feature's `payload` is optional additional configuration, applied when the fea
 - **THEN** the schema rejects the document
 
 ### Requirement: Variants
-A feature's `variants` array is optional. Each variant MUST have a non-empty string `id` and a `rolloutPercentage` from 0 through 100 inclusive, and no properties other than `id`, `rolloutPercentage`, and `payload`. A variant `payload`, when present, MUST be a JSON object and overrides the feature payload. The schema MUST accept a feature that omits `variants` and a variant that omits `payload`.
+A feature's `variants` array is optional. Each variant MUST have a non-empty string `id` and an `allocationPercentage` from 0 through 100 inclusive, and no properties other than `id`, `allocationPercentage`, and `payload`. A variant `payload`, when present, MUST be a JSON object and overrides the feature payload. The schema MUST accept a feature that omits `variants` and a variant that omits `payload`.
 
 #### Scenario: Variant with payload
-- **WHEN** a variant has an id, a rollout percentage in range, and an object `payload`
+- **WHEN** a variant has an id, an allocation percentage in range, and an object `payload`
 - **THEN** the schema accepts the variant
 
 #### Scenario: Variant without payload
-- **WHEN** a variant has an id and a rollout percentage in range, and omits `payload`
+- **WHEN** a variant has an id and an allocation percentage in range, and omits `payload`
 - **THEN** the schema accepts the variant
 
 #### Scenario: Variants omitted
 - **WHEN** a feature omits `variants`
 - **THEN** the schema accepts the feature
 
-#### Scenario: Variant rollout out of range
-- **WHEN** a variant `rolloutPercentage` is outside 0 through 100
+#### Scenario: Variant allocation out of range
+- **WHEN** a variant `allocationPercentage` is outside 0 through 100
 - **THEN** the schema rejects the document
 
 #### Scenario: Extra property on a variant
-- **WHEN** a variant includes a property other than `id`, `rolloutPercentage`, and `payload`
+- **WHEN** a variant includes a property other than `id`, `allocationPercentage`, and `payload`
 - **THEN** the schema rejects the document
 
 ### Requirement: Variant percentages sum to 100
-When a feature includes `variants`, that array MUST be non-empty and its `rolloutPercentage` values MUST sum to exactly 100. Payload validation MUST accept a feature that omits `variants`. It MUST reject a feature whose `variants` array is empty or whose percentages do not sum to 100.
+When a feature includes `variants`, that array MUST be non-empty and its `allocationPercentage` values MUST sum to exactly 100. Payload validation MUST accept a feature that omits `variants`. It MUST reject a feature whose `variants` array is empty or whose percentages do not sum to 100.
 
 #### Scenario: Percentages sum to 100
-- **WHEN** a feature's variant rollout percentages sum to 100
+- **WHEN** a feature's variant allocation percentages sum to 100
 - **THEN** payload validation accepts the document
 
 #### Scenario: Percentages do not sum to 100
-- **WHEN** a feature's variant rollout percentages sum to a number other than 100
+- **WHEN** a feature's variant allocation percentages sum to a number other than 100
 - **THEN** payload validation rejects the document
 
 #### Scenario: Empty variants array

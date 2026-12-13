@@ -12,7 +12,7 @@
       "variants": [
         {
           "id": "",
-          "rolloutPercentage": 100
+          "allocationPercentage": 100
         }
       ]
     }

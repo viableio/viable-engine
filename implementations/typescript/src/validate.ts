@@ -17,7 +17,7 @@ const validateSchema = ajv.compile(schema);
 
 type Identified = { id: string };
 
-type VariantShape = Identified & { rolloutPercentage: number };
+type VariantShape = Identified & { allocationPercentage: number };
 
 type FeatureShape = Identified & { variants?: VariantShape[] };
 
@@ -45,7 +45,7 @@ function variantsPass(variants: VariantShape[] | undefined): boolean {
     return false;
   }
   const total = variants.reduce(
-    (sum, variant) => sum + variant.rolloutPercentage,
+    (sum, variant) => sum + variant.allocationPercentage,
     0,
   );
   return total === 100;
@@ -70,7 +70,7 @@ export function schemaErrors(document: unknown): string {
     return ajv.errorsText(validateSchema.errors);
   }
   if (!collectionRulesPass(document as PayloadShape)) {
-    return "id uniqueness or variant rollout total failed";
+    return "id uniqueness or variant allocation total failed";
   }
   return "";
 }

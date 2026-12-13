@@ -22,7 +22,8 @@
                 "operator": "eq",
                 "value": true
               }
-            ]
+            ],
+            "id": "00000000-0000-4000-8000-000000000001"
           },
           {
             "conditions": [
@@ -32,7 +33,8 @@
                 "operator": "eq",
                 "value": "free"
               }
-            ]
+            ],
+            "id": "00000000-0000-4000-8000-000000000002"
           }
         ]
       }
@@ -47,7 +49,8 @@
               "audience"
             ],
             "conditions": [],
-            "rolloutPercentage": 100
+            "rolloutPercentage": 100,
+            "id": "00000000-0000-4000-8000-000000000001"
           }
         ]
       }
