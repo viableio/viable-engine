@@ -6,12 +6,7 @@
   "segments": [
     {
       "id": "segment",
-      "rules": [
-        {
-          "id": "segment-rule",
-          "conditions": []
-        }
-      ]
+      "conditions": []
     }
   ],
   "features": [

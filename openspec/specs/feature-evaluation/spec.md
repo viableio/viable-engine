@@ -182,28 +182,20 @@ A feature rule MUST match exactly when every condition in its `conditions` array
 - **WHEN** an earlier feature rule fails its segment filter and a later feature rule matches
 - **THEN** evaluation applies the later rule's rollout
 
-### Requirement: Segment rules determine membership
-A segment MUST apply when at least one of its rules matches. A segment rule MUST match when all of its conditions match using the same condition semantics as feature rules. A segment with no rules MUST NOT apply, and a segment rule with no conditions MUST match.
+### Requirement: Segment conditions determine membership
+A segment MUST apply exactly when all conditions in its `conditions` array match, using the same condition semantics as feature rules. A segment with an empty conditions array MUST apply.
 
-#### Scenario: No rules
-- **WHEN** a segment has no rules
-- **THEN** the segment does not apply
-
-#### Scenario: Any rule matches
-- **WHEN** a segment has multiple rules and at least one rule has all conditions match
+#### Scenario: All conditions match
+- **WHEN** a segment has multiple conditions and each condition matches
 - **THEN** the segment applies
 
-#### Scenario: No rule matches
-- **WHEN** every segment rule has at least one failing condition
+#### Scenario: One condition fails
+- **WHEN** any condition fails
 - **THEN** the segment does not apply
 
 #### Scenario: Empty conditions
-- **WHEN** a segment has a rule with no conditions
-- **THEN** that rule matches and the segment applies
-
-#### Scenario: Missing or mismatched attribute
-- **WHEN** a segment rule condition names a missing attribute or fails under the existing condition semantics
-- **THEN** that rule does not match
+- **WHEN** a segment has an empty conditions array
+- **THEN** the segment applies
 
 ### Requirement: Conditions match context attributes
 Conditions MUST look up the named context type and attribute by exact own key. If either is missing, only `notExists` MUST match. For any present JSON value, including null, `exists` MUST match and `notExists` MUST fail. Equality and membership MUST compare scalars by type and value. Text operators MUST match strings case-sensitively. Ordering MUST compare numbers. Text and ordering operators MUST fail for attributes of other types.

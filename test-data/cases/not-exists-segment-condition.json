@@ -6,8 +6,14 @@
     "revisionDate": "2026-12-11T05:00:00Z",
     "segments": [
       {
-        "id": "audience",
-        "rules": []
+        "id": "segment",
+        "conditions": [
+          {
+            "contextType": "user",
+            "attribute": "value",
+            "operator": "notExists"
+          }
+        ]
       }
     ],
     "features": [
@@ -17,7 +23,7 @@
         "rules": [
           {
             "segments": [
-              "audience"
+              "segment"
             ],
             "conditions": [],
             "rolloutWeight": 10000,
@@ -34,10 +40,13 @@
     ]
   },
   "featureId": "flag",
-  "context": {},
+  "context": {
+    "user": {}
+  },
   "expected": {
     "featureId": "flag",
-    "enabled": false,
-    "reason": "NO_RULE_MATCH"
+    "enabled": true,
+    "reason": "RULE_MATCH",
+    "variantKey": null
   }
 }

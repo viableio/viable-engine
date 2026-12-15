@@ -6,16 +6,11 @@
   "segments": [
     {
       "id": "beta-users",
-      "rules": [
+      "conditions": [
         {
-          "conditions": [
-            {
-              "contextType": "user",
-              "attribute": "country",
-              "operator": "eq"
-            }
-          ],
-          "id": "00000000-0000-4000-8000-000000000001"
+          "contextType": "user",
+          "attribute": "country",
+          "operator": "eq"
         }
       ]
     }

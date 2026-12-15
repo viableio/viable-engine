@@ -6,131 +6,117 @@
   "segments": [
     {
       "id": "beta-users",
-      "rules": [
+      "conditions": [
         {
-          "conditions": [
-            {
-              "contextType": "user",
-              "attribute": "country",
-              "operator": "eq",
-              "value": "AU"
-            },
-            {
-              "contextType": "user",
-              "attribute": "nickname",
-              "operator": "neq",
-              "value": "guest"
-            },
-            {
-              "contextType": "user",
-              "attribute": "age",
-              "operator": "eq",
-              "value": 21
-            },
-            {
-              "contextType": "user",
-              "attribute": "score",
-              "operator": "neq",
-              "value": 0
-            },
-            {
-              "contextType": "device",
-              "attribute": "mobile",
-              "operator": "eq",
-              "value": true
-            },
-            {
-              "contextType": "user",
-              "attribute": "blocked",
-              "operator": "neq",
-              "value": false
-            },
-            {
-              "contextType": "user",
-              "attribute": "tier",
-              "operator": "in",
-              "value": [
-                "gold",
-                1,
-                true
-              ]
-            },
-            {
-              "contextType": "user",
-              "attribute": "role",
-              "operator": "notIn",
-              "value": [
-                "banned"
-              ]
-            },
-            {
-              "contextType": "user",
-              "attribute": "email",
-              "operator": "contains",
-              "value": "@"
-            },
-            {
-              "contextType": "user",
-              "attribute": "name",
-              "operator": "startsWith",
-              "value": "A"
-            },
-            {
-              "contextType": "user",
-              "attribute": "email",
-              "operator": "endsWith",
-              "value": "@example.com"
-            },
-            {
-              "contextType": "user",
-              "attribute": "score",
-              "operator": "gt",
-              "value": 1
-            },
-            {
-              "contextType": "user",
-              "attribute": "score",
-              "operator": "gte",
-              "value": 1
-            },
-            {
-              "contextType": "user",
-              "attribute": "score",
-              "operator": "lt",
-              "value": 100
-            },
-            {
-              "contextType": "user",
-              "attribute": "score",
-              "operator": "lte",
-              "value": 100
-            },
-            {
-              "contextType": "user",
-              "attribute": "email",
-              "operator": "exists"
-            }
-          ],
-          "id": "00000000-0000-4000-8000-000000000001"
+          "contextType": "user",
+          "attribute": "country",
+          "operator": "eq",
+          "value": "AU"
         },
         {
-          "conditions": [],
-          "id": "00000000-0000-4000-8000-000000000002"
+          "contextType": "user",
+          "attribute": "nickname",
+          "operator": "neq",
+          "value": "guest"
+        },
+        {
+          "contextType": "user",
+          "attribute": "age",
+          "operator": "eq",
+          "value": 21
+        },
+        {
+          "contextType": "user",
+          "attribute": "score",
+          "operator": "neq",
+          "value": 0
+        },
+        {
+          "contextType": "device",
+          "attribute": "mobile",
+          "operator": "eq",
+          "value": true
+        },
+        {
+          "contextType": "user",
+          "attribute": "blocked",
+          "operator": "neq",
+          "value": false
+        },
+        {
+          "contextType": "user",
+          "attribute": "tier",
+          "operator": "in",
+          "value": [
+            "gold",
+            1,
+            true
+          ]
+        },
+        {
+          "contextType": "user",
+          "attribute": "role",
+          "operator": "notIn",
+          "value": [
+            "banned"
+          ]
+        },
+        {
+          "contextType": "user",
+          "attribute": "email",
+          "operator": "contains",
+          "value": "@"
+        },
+        {
+          "contextType": "user",
+          "attribute": "name",
+          "operator": "startsWith",
+          "value": "A"
+        },
+        {
+          "contextType": "user",
+          "attribute": "email",
+          "operator": "endsWith",
+          "value": "@example.com"
+        },
+        {
+          "contextType": "user",
+          "attribute": "score",
+          "operator": "gt",
+          "value": 1
+        },
+        {
+          "contextType": "user",
+          "attribute": "score",
+          "operator": "gte",
+          "value": 1
+        },
+        {
+          "contextType": "user",
+          "attribute": "score",
+          "operator": "lt",
+          "value": 100
+        },
+        {
+          "contextType": "user",
+          "attribute": "score",
+          "operator": "lte",
+          "value": 100
+        },
+        {
+          "contextType": "user",
+          "attribute": "email",
+          "operator": "exists"
         }
       ]
     },
     {
-      "id": "empty-rules",
-      "rules": []
+      "id": "empty-conditions",
+      "conditions": []
     },
     {
       "id": "new-checkout",
-      "rules": [
-        {
-          "conditions": [],
-          "id": "00000000-0000-4000-8000-000000000001"
-        }
-      ]
+      "conditions": []
     }
   ],
   "features": [

@@ -113,8 +113,8 @@
         }
       ]
     },
-    "segmentRule": {
-      "description": "Conditions in one rule are AND. Every condition has to match for the rule to match. An empty conditions array matches.",
+    "segment": {
+      "description": "A segment applies when all of its conditions match. An empty conditions array matches. Segment ids are unique among segments.",
       "type": "object",
       "additionalProperties": false,
       "required": ["id", "conditions"],
@@ -123,19 +123,6 @@
         "conditions": {
           "type": "array",
           "items": { "$ref": "#/$defs/condition" }
-        }
-      }
-    },
-    "segment": {
-      "description": "Segment rules are OR. The segment applies when any rule matches. An empty rules array means the segment does not apply. Segment ids are unique among segments.",
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["id", "rules"],
-      "properties": {
-        "id": { "type": "string", "minLength": 1 },
-        "rules": {
-          "type": "array",
-          "items": { "$ref": "#/$defs/segmentRule" }
         }
       }
     },

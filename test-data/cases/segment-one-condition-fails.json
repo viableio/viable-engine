@@ -7,23 +7,18 @@
     "segments": [
       {
         "id": "audience",
-        "rules": [
+        "conditions": [
           {
-            "conditions": [
-              {
-                "contextType": "user",
-                "attribute": "tier",
-                "operator": "eq",
-                "value": "pro"
-              },
-              {
-                "contextType": "user",
-                "attribute": "active",
-                "operator": "eq",
-                "value": true
-              }
-            ],
-            "id": "00000000-0000-4000-8000-000000000001"
+            "contextType": "user",
+            "attribute": "tier",
+            "operator": "eq",
+            "value": "pro"
+          },
+          {
+            "contextType": "user",
+            "attribute": "active",
+            "operator": "eq",
+            "value": true
           }
         ]
       }

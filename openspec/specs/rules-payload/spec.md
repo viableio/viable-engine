@@ -76,49 +76,31 @@ The payload MUST include `schemaVersion` as an integer from 1 through 9007199254
 - **THEN** the schema rejects the document
 
 ### Requirement: Segment shape
-Each segment MUST have a non-empty string `id` and a `rules` array, and no other properties. The schema MUST accept an empty `segments` array and a segment whose `rules` array is empty. An empty `rules` array means the segment does not apply.
+Each segment MUST contain exactly two properties, a non-empty string `id` and a `conditions` array of conditions. The schema MUST accept an empty `segments` array and an empty `conditions` array.
 
 #### Scenario: Valid segment
-- **WHEN** a segment has id "beta-users" and a `rules` array
+- **WHEN** a segment has id "beta-users" and a `conditions` array containing valid conditions
 - **THEN** the schema accepts the segment
 
-#### Scenario: Segment missing an id
-- **WHEN** a segment has `rules` and no `id`
+#### Scenario: Empty conditions
+- **WHEN** a segment has a valid id and an empty `conditions` array
+- **THEN** the schema accepts the segment
+
+#### Scenario: Missing segment field
+- **WHEN** a segment omits either `id` or `conditions`
 - **THEN** the schema rejects the document
 
 #### Scenario: Empty segment id
 - **WHEN** a segment id is an empty string
 - **THEN** the schema rejects the document
 
+#### Scenario: Legacy rules or a combiner
+- **WHEN** a segment includes a `rules` property or a combiner property
+- **THEN** the schema rejects the document
+
 #### Scenario: No segments configured
 - **WHEN** `segments` is an empty array and the rest of the document is valid
 - **THEN** the schema accepts the document
-
-### Requirement: Segment rule is a conjunction
-Each segment rule MUST have a non-empty string `id` and a `conditions` array and no other properties. Every condition in that array has to match for the rule to match. The schema MUST accept a rule whose `conditions` array is empty. An empty `conditions` array means that rule matches.
-
-#### Scenario: Several conditions in one rule
-- **WHEN** a segment rule contains an `id` and two conditions
-- **THEN** the schema accepts the rule as one conjunction
-
-#### Scenario: Extra property on a segment rule
-- **WHEN** a segment rule includes a property other than `id` and `conditions`
-- **THEN** the schema rejects the document
-
-#### Scenario: Rule with no conditions
-- **WHEN** a segment rule has an empty `conditions` array
-- **THEN** the schema accepts the rule
-
-### Requirement: Segment matches any rule
-A segment applies when at least one of its rules matches. The schema MUST represent that as the segment's `rules` array and MUST reject a combiner property on the segment.
-
-#### Scenario: Several rules on one segment
-- **WHEN** a segment has two rules
-- **THEN** the schema accepts the segment as a disjunction of those rules
-
-#### Scenario: Combiner on a segment
-- **WHEN** a segment includes a property other than `id` and `rules`
-- **THEN** the schema rejects the document
 
 ### Requirement: Condition identity
 Each condition MUST include a non-empty string `contextType`, a non-empty string `attribute`, and an `operator`. `contextType` and `attribute` are caller-defined. The operator MUST be one of `eq`, `neq`, `in`, `notIn`, `contains`, `startsWith`, `endsWith`, `gt`, `gte`, `lt`, `lte`, `exists`, and `notExists`. The schema MUST reject any other operator, an empty `contextType` or `attribute`, or any property other than `contextType`, `attribute`, `operator`, and `value`.

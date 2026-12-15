@@ -134,15 +134,6 @@ function allConditionsMatch(
   return true;
 }
 
-function segmentMatches(segment: Segment, context: EvaluationContext): boolean {
-  for (const rule of segment.rules) {
-    if (allConditionsMatch(rule.conditions, context)) {
-      return true;
-    }
-  }
-  return false;
-}
-
 export function featureRuleMatches(
   rule: FeatureRule,
   segments: Segment[],
@@ -156,7 +147,7 @@ export function featureRuleMatches(
   }
   for (const segmentId of rule.segments) {
     const segment = segments.find((item) => item.id === segmentId);
-    if (segment !== undefined && segmentMatches(segment, context)) {
+    if (segment !== undefined && allConditionsMatch(segment.conditions, context)) {
       return true;
     }
   }

@@ -67,14 +67,9 @@ export type JsonValue =
   | JsonValue[]
   | JsonObject;
 
-export type SegmentRule = {
-  id: string;
-  conditions: Condition[];
-};
-
 export type Segment = {
   id: string;
-  rules: SegmentRule[];
+  conditions: Condition[];
 };
 
 export type FeatureRule = {
