@@ -60,8 +60,8 @@ export type RuleTraceEntry = {
 
 export type EvaluationTrace = {
   rules: RuleTraceEntry[];
-  rolloutBucketPercentage?: number;
-  variantAllocationBucketPercentage?: number;
+  rolloutBucket?: number;
+  variantAllocationBucket?: number;
 };
 
 export type EvaluationExplanation = {

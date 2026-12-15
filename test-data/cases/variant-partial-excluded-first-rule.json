@@ -13,14 +13,14 @@
           {
             "segments": [],
             "conditions": [],
-            "rolloutPercentage": 40,
+            "rolloutWeight": 4000,
             "id": "00000000-0000-4000-8000-000000000001"
           },
           {
             "id": "second",
             "segments": [],
             "conditions": [],
-            "rolloutPercentage": 100
+            "rolloutWeight": 10000
           }
         ],
         "payload": {
@@ -29,15 +29,15 @@
         "variants": [
           {
             "id": "a",
-            "allocationPercentage": 20
+            "weight": 2000
           },
           {
             "id": "b",
-            "allocationPercentage": 50
+            "weight": 5000
           },
           {
             "id": "c",
-            "allocationPercentage": 30
+            "weight": 3000
           }
         ],
         "salt": "salt",
@@ -81,7 +81,7 @@
           "selected": false
         }
       ],
-      "rolloutBucketPercentage": 86.47488618326236
+      "rolloutBucket": 8647
     }
   }
 }

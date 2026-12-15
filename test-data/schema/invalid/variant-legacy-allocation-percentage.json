@@ -1,0 +1,36 @@
+{
+  "environmentId": "prod",
+  "schemaVersion": 1,
+  "revision": 1,
+  "revisionDate": "2026-12-11T05:00:00Z",
+  "segments": [],
+  "features": [
+    {
+      "id": "flag",
+      "enabled": true,
+      "rules": [
+        {
+          "id": "rule",
+          "segments": [],
+          "conditions": [],
+          "rolloutWeight": 29
+        }
+      ],
+      "variants": [
+        {
+          "id": "a",
+          "weight": 29,
+          "allocationPercentage": 0.29
+        },
+        {
+          "id": "b",
+          "weight": 7
+        },
+        {
+          "id": "c",
+          "weight": 9964
+        }
+      ]
+    }
+  ]
+}

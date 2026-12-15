@@ -13,7 +13,7 @@
           {
             "segments": [],
             "conditions": [],
-            "rolloutPercentage": 40,
+            "rolloutWeight": 4000,
             "id": "00000000-0000-4000-8000-000000000001"
           }
         ],
@@ -23,15 +23,15 @@
         "variants": [
           {
             "id": "a",
-            "allocationPercentage": 20
+            "weight": 2000
           },
           {
             "id": "b",
-            "allocationPercentage": 50
+            "weight": 5000
           },
           {
             "id": "c",
-            "allocationPercentage": 30,
+            "weight": 3000,
             "payload": {
               "theme": "green"
             }
@@ -81,8 +81,8 @@
           "selected": true
         }
       ],
-      "rolloutBucketPercentage": 23.83736894818611,
-      "variantAllocationBucketPercentage": 92.39177485073817
+      "rolloutBucket": 2383,
+      "variantAllocationBucket": 9239
     }
   }
 }

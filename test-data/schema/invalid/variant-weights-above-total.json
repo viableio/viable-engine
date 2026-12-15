@@ -12,11 +12,11 @@
       "variants": [
         {
           "id": "control",
-          "allocationPercentage": 40
+          "weight": 6000
         },
         {
           "id": "treatment",
-          "allocationPercentage": 40
+          "weight": 6000
         }
       ]
     }

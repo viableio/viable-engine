@@ -151,7 +151,7 @@
               "value": "pro"
             }
           ],
-          "rolloutPercentage": 12.5,
+          "rolloutWeight": 1250,
           "id": "00000000-0000-4000-8000-000000000001"
         },
         {
@@ -163,7 +163,7 @@
               "operator": "exists"
             }
           ],
-          "rolloutPercentage": 0,
+          "rolloutWeight": 0,
           "id": "00000000-0000-4000-8000-000000000002"
         },
         {
@@ -171,7 +171,7 @@
             "beta-users"
           ],
           "conditions": [],
-          "rolloutPercentage": 100,
+          "rolloutWeight": 10000,
           "id": "00000000-0000-4000-8000-000000000003"
         }
       ],
@@ -185,11 +185,11 @@
           "payload": {
             "theme": "red"
           },
-          "allocationPercentage": 12.5
+          "weight": 1250
         },
         {
           "id": "treatment",
-          "allocationPercentage": 87.5
+          "weight": 8750
         }
       ],
       "salt": "feature-specific-salt"
@@ -206,7 +206,7 @@
       "variants": [
         {
           "id": "control",
-          "allocationPercentage": 100
+          "weight": 10000
         }
       ]
     }

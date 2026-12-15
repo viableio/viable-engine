@@ -1,7 +1,8 @@
 import type { Feature, RulesDocument, Scalar, Variant } from "./payload.ts";
 import { isInRollout, selectVariant } from "./rollout.ts";
-import { hashFraction, HashPurpose } from "./hash.ts";
+import { hashBucket, HashPurpose } from "./hash.ts";
 import { isValidPayload, schemaErrors } from "./validate.ts";
+import { MAX_WEIGHT } from "./weights.ts";
 import {
   featureRuleMatches,
   isValidContext,
@@ -20,7 +21,6 @@ type DecisionTrace = {
 
 const DEFAULT_CONTEXT_TYPE = "user";
 const DEFAULT_ATTRIBUTE = "id";
-const FULL_ROLLOUT = 100;
 const NO_ROLLOUT = 0;
 
 function getBucketValue(feature: Feature, context: EvaluationContext): Scalar | undefined {
@@ -101,11 +101,11 @@ export class EvaluationEngine {
         return { featureId, enabled: false, reason: EvaluationReason.NO_RULE_MATCH };
       }
 
-      if (matched.rolloutPercentage === NO_ROLLOUT) {
+      if (matched.rolloutWeight === NO_ROLLOUT) {
         return { featureId, enabled: false, reason: EvaluationReason.ROLLOUT_EXCLUDED };
       }
       const variants = feature.variants ?? [];
-      const isPartialRollout = matched.rolloutPercentage !== FULL_ROLLOUT;
+      const isPartialRollout = matched.rolloutWeight !== MAX_WEIGHT;
       const bucketValue = isPartialRollout || variants.length > 0
         ? getBucketValue(feature, context)
         : undefined;
@@ -115,9 +115,9 @@ export class EvaluationEngine {
         if (bucketValue === undefined) {
           return { featureId, enabled: false, reason: EvaluationReason.BUCKET_VALUE_INVALID };
         }
-        const fraction = hashFraction(featureId, salt, bucketValue, HashPurpose.ROLLOUT);
-        if (diagnostics !== undefined) diagnostics.trace.rolloutBucketPercentage = fraction * FULL_ROLLOUT;
-        if (!isInRollout(fraction, matched.rolloutPercentage)) {
+        const bucket = hashBucket(featureId, salt, bucketValue, HashPurpose.ROLLOUT);
+        if (diagnostics !== undefined) diagnostics.trace.rolloutBucket = bucket;
+        if (!isInRollout(bucket, matched.rolloutWeight)) {
           return { featureId, enabled: false, reason: EvaluationReason.ROLLOUT_EXCLUDED };
         }
       }
@@ -125,10 +125,10 @@ export class EvaluationEngine {
       const result: EvaluationResult = { featureId, enabled: true, reason: EvaluationReason.RULE_MATCH };
       let variant: Variant | undefined;
       if (bucketValue !== undefined && variants.length > 0) {
-        const fraction = hashFraction(featureId, salt, bucketValue, HashPurpose.VARIANT);
-        if (diagnostics !== undefined) diagnostics.trace.variantAllocationBucketPercentage = fraction * FULL_ROLLOUT;
-        variant = selectVariant(variants, fraction);
-      } else if (variants.length === 1 && variants[0].allocationPercentage === FULL_ROLLOUT) {
+        const bucket = hashBucket(featureId, salt, bucketValue, HashPurpose.VARIANT);
+        if (diagnostics !== undefined) diagnostics.trace.variantAllocationBucket = bucket;
+        variant = selectVariant(variants, bucket);
+      } else if (variants.length === 1 && variants[0].weight === MAX_WEIGHT) {
         variant = variants[0];
       }
       if (variant !== undefined) {

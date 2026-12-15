@@ -81,12 +81,12 @@ export type FeatureRule = {
   id: string;
   segments: string[];
   conditions: Condition[];
-  rolloutPercentage: number;
+  rolloutWeight: number;
 };
 
 export type Variant = {
   id: string;
-  allocationPercentage: number;
+  weight: number;
   payload?: JsonObject | null;
 };
 

@@ -13,7 +13,7 @@
           {
             "segments": [],
             "conditions": [],
-            "rolloutPercentage": 98,
+            "rolloutWeight": 9800,
             "id": "00000000-0000-4000-8000-000000000001"
           }
         ],
@@ -54,7 +54,7 @@
           "selected": true
         }
       ],
-      "rolloutBucketPercentage": 97.18993251388497
+      "rolloutBucket": 9718
     }
   }
 }
