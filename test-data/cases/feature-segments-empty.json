@@ -27,9 +27,9 @@
         "enabled": true,
         "rules": [
           {
-            "segments": [],
             "conditions": [
               {
+                "type": "CONTEXT",
                 "contextType": "user",
                 "attribute": "active",
                 "operator": "eq",

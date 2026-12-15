@@ -10,10 +10,15 @@
       "enabled": true,
       "rules": [
         {
-          "segments": [
-            1
+          "conditions": [
+            {
+              "type": "SEGMENT",
+              "operator": "in",
+              "value": [
+                1
+              ]
+            }
           ],
-          "conditions": [],
           "rolloutWeight": 10000,
           "id": "00000000-0000-4000-8000-000000000001"
         }

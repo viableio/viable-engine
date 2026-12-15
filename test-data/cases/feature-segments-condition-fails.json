@@ -27,15 +27,20 @@
         "enabled": true,
         "rules": [
           {
-            "segments": [
-              "yes"
-            ],
             "conditions": [
               {
+                "type": "CONTEXT",
                 "contextType": "user",
                 "attribute": "active",
                 "operator": "eq",
                 "value": true
+              },
+              {
+                "type": "SEGMENT",
+                "operator": "in",
+                "value": [
+                  "yes"
+                ]
               }
             ],
             "rolloutWeight": 10000,

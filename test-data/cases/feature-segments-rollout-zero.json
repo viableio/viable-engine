@@ -27,15 +27,19 @@
         "enabled": true,
         "rules": [
           {
-            "segments": [
-              "yes"
+            "conditions": [
+              {
+                "type": "SEGMENT",
+                "operator": "in",
+                "value": [
+                  "yes"
+                ]
+              }
             ],
-            "conditions": [],
             "rolloutWeight": 0,
             "id": "00000000-0000-4000-8000-000000000001"
           },
           {
-            "segments": [],
             "conditions": [],
             "rolloutWeight": 10000,
             "id": "00000000-0000-4000-8000-000000000002"

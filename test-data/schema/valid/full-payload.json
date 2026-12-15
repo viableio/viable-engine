@@ -125,25 +125,30 @@
       "enabled": true,
       "rules": [
         {
-          "segments": [
-            "beta-users",
-            "missing-segment"
-          ],
           "conditions": [
             {
+              "type": "CONTEXT",
               "contextType": "org",
               "attribute": "plan",
               "operator": "eq",
               "value": "pro"
+            },
+            {
+              "type": "SEGMENT",
+              "operator": "in",
+              "value": [
+                "beta-users",
+                "missing-segment"
+              ]
             }
           ],
           "rolloutWeight": 1250,
           "id": "00000000-0000-4000-8000-000000000001"
         },
         {
-          "segments": [],
           "conditions": [
             {
+              "type": "CONTEXT",
               "contextType": "user",
               "attribute": "id",
               "operator": "exists"
@@ -153,10 +158,15 @@
           "id": "00000000-0000-4000-8000-000000000002"
         },
         {
-          "segments": [
-            "beta-users"
+          "conditions": [
+            {
+              "type": "SEGMENT",
+              "operator": "in",
+              "value": [
+                "beta-users"
+              ]
+            }
           ],
-          "conditions": [],
           "rolloutWeight": 10000,
           "id": "00000000-0000-4000-8000-000000000003"
         }

@@ -10,7 +10,6 @@
       "enabled": true,
       "rules": [
         {
-          "segments": [],
           "conditions": [],
           "rolloutWeight": -100,
           "id": "00000000-0000-4000-8000-000000000001"

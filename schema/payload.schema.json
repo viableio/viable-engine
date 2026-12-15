@@ -52,26 +52,24 @@
       "minimum": 0,
       "maximum": 10000
     },
-    "condition": {
+    "contextCondition": {
+      "type": "object",
+      "required": ["contextType", "attribute", "operator"],
+      "properties": {
+        "contextType": { "type": "string", "minLength": 1 },
+        "attribute": { "type": "string", "minLength": 1 }
+      },
       "oneOf": [
         {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["contextType", "attribute", "operator", "value"],
+          "required": ["value"],
           "properties": {
-            "contextType": { "type": "string", "minLength": 1 },
-            "attribute": { "type": "string", "minLength": 1 },
             "operator": { "enum": ["eq", "neq"] },
             "value": { "type": ["string", "number", "boolean"] }
           }
         },
         {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["contextType", "attribute", "operator", "value"],
+          "required": ["value"],
           "properties": {
-            "contextType": { "type": "string", "minLength": 1 },
-            "attribute": { "type": "string", "minLength": 1 },
             "operator": { "enum": ["in", "notIn"] },
             "value": {
               "type": "array",
@@ -80,37 +78,60 @@
           }
         },
         {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["contextType", "attribute", "operator", "value"],
+          "required": ["value"],
           "properties": {
-            "contextType": { "type": "string", "minLength": 1 },
-            "attribute": { "type": "string", "minLength": 1 },
             "operator": { "enum": ["contains", "startsWith", "endsWith"] },
             "value": { "type": "string" }
           }
         },
         {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["contextType", "attribute", "operator", "value"],
+          "required": ["value"],
           "properties": {
-            "contextType": { "type": "string", "minLength": 1 },
-            "attribute": { "type": "string", "minLength": 1 },
             "operator": { "enum": ["gt", "gte", "lt", "lte"] },
             "value": { "type": "number" }
           }
         },
         {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["contextType", "attribute", "operator"],
           "properties": {
-            "contextType": { "type": "string", "minLength": 1 },
-            "attribute": { "type": "string", "minLength": 1 },
-            "operator": { "enum": ["exists", "notExists"] }
+            "operator": { "enum": ["exists", "notExists"] },
+            "value": false
           }
         }
+      ]
+    },
+    "segmentContextCondition": {
+      "type": "object",
+      "$ref": "#/$defs/contextCondition",
+      "unevaluatedProperties": false
+    },
+    "featureContextCondition": {
+      "type": "object",
+      "$ref": "#/$defs/contextCondition",
+      "required": ["type"],
+      "properties": {
+        "type": { "const": "CONTEXT" }
+      },
+      "unevaluatedProperties": false
+    },
+    "segmentCondition": {
+      "description": "An inclusion condition matches when any listed segment applies. An exclusion condition matches when none applies.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "operator", "value"],
+      "properties": {
+        "type": { "const": "SEGMENT" },
+        "operator": { "enum": ["in", "notIn"] },
+        "value": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "featureRuleCondition": {
+      "oneOf": [
+        { "$ref": "#/$defs/featureContextCondition" },
+        { "$ref": "#/$defs/segmentCondition" }
       ]
     },
     "segment": {
@@ -122,25 +143,20 @@
         "id": { "type": "string", "minLength": 1 },
         "conditions": {
           "type": "array",
-          "items": { "$ref": "#/$defs/condition" }
+          "items": { "$ref": "#/$defs/segmentContextCondition" }
         }
       }
     },
     "featureRule": {
-      "description": "A feature rule matches when every condition matches and either its segments array is empty or at least one referenced segment applies. An empty conditions array matches.",
+      "description": "A feature rule matches when every condition matches. An empty conditions array matches.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "segments", "conditions", "rolloutWeight"],
+      "required": ["id", "conditions", "rolloutWeight"],
       "properties": {
         "id": { "type": "string", "minLength": 1 },
-        "segments": {
-          "type": "array",
-          "uniqueItems": true,
-          "items": { "type": "string", "minLength": 1 }
-        },
         "conditions": {
           "type": "array",
-          "items": { "$ref": "#/$defs/condition" }
+          "items": { "$ref": "#/$defs/featureRuleCondition" }
         },
         "rolloutWeight": { "$ref": "#/$defs/weight" }
       }

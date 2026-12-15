@@ -11,9 +11,9 @@
         "enabled": false,
         "rules": [
           {
-            "segments": [],
             "conditions": [
               {
+                "type": "CONTEXT",
                 "contextType": "user",
                 "attribute": "value",
                 "operator": "eq",

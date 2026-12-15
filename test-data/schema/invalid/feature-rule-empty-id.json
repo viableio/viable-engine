@@ -16,7 +16,6 @@
       "rules": [
         {
           "id": "",
-          "segments": [],
           "conditions": [],
           "rolloutWeight": 10000
         }

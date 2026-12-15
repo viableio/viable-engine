@@ -11,9 +11,9 @@
         "enabled": true,
         "rules": [
           {
-            "segments": [],
             "conditions": [
               {
+                "type": "CONTEXT",
                 "contextType": "constructor",
                 "attribute": "name",
                 "operator": "exists"
