@@ -175,10 +175,10 @@ For `eq` and `neq`, `value` MUST be a string, number, or boolean. For `in` and `
 - **THEN** the schema rejects the document
 
 ### Requirement: Feature shape
-Each feature MUST have a non-empty string `id` a boolean `enabled`, and a `rules` array. The only optional properties are `payload`, `variants`, `bucket`, and `salt`. The schema MUST accept an empty `features` array and a feature whose `rules` array is empty. The schema MUST reject a missing or non-boolean `enabled`.
+Each feature MUST have a non-empty string `id`, a boolean `enabled`, a `rules` array, and a non-empty `variants` array. The only optional properties are `bucket` and `salt`. The schema MUST accept an empty `features` array and a feature whose `rules` array is empty. The schema MUST reject a missing or non-boolean `enabled`.
 
 #### Scenario: Valid feature
-- **WHEN** a feature has id "new-checkout", either boolean value for `enabled`, and a `rules` array
+- **WHEN** a feature has id "new-checkout", either boolean value for `enabled`, a `rules` array, and a valid `variants` array
 - **THEN** the schema accepts the feature
 
 #### Scenario: Features omitted
@@ -196,6 +196,10 @@ Each feature MUST have a non-empty string `id` a boolean `enabled`, and a `rules
 #### Scenario: Feature with no rules
 - **WHEN** a feature's `rules` array is empty
 - **THEN** the schema accepts the feature
+
+#### Scenario: Feature-level payload
+- **WHEN** an otherwise valid feature includes a feature-level `payload`
+- **THEN** the schema rejects the document
 
 ### Requirement: Feature rule fields
 Each feature rule MUST include a non-empty string `id`, `segments` as an array of non-empty strings, `conditions` as an array of conditions, and `rolloutWeight` as an integer from 0 through 10000 inclusive. The schema MUST reject a missing field, a rollout outside that range or with a fractional value, a non-numeric rollout, an empty segment id, or any other property.
@@ -251,23 +255,8 @@ The schema MUST accept a rule with either array empty, and MUST accept a segment
 - **WHEN** a feature rule lists a numeric segment id
 - **THEN** the schema rejects the document
 
-### Requirement: Feature payload
-A feature's `payload` is optional additional configuration, applied when the feature is on. When present it MUST be a JSON object. The schema MUST accept a feature that omits `payload`, and MUST reject a payload that is a string, number, boolean, array, or null.
-
-#### Scenario: Object payload
-- **WHEN** a feature `payload` is a JSON object
-- **THEN** the schema accepts the feature
-
-#### Scenario: Payload omitted
-- **WHEN** a feature omits `payload`
-- **THEN** the schema accepts the feature
-
-#### Scenario: Payload is not an object
-- **WHEN** a feature `payload` is a string, number, boolean, array, or null
-- **THEN** the schema rejects the document
-
 ### Requirement: Variants
-The schema MUST accept omitted `variants`. Each variant MUST have a non-empty string `id` and a required integer `weight` from 0 through 10000 inclusive. Its only optional property is `payload`, which MUST be an object or null when present. An object overrides the feature payload. A null or omitted payload uses the feature payload if present.
+The schema MUST require a non-empty `variants` array. Each variant MUST have an `id` that is null or a non-empty string, and an integer `weight` from 0 through 10000 inclusive. Its only optional property is `payload`, which MUST be an object or null when present. A sole variant conventionally uses a null ID. Both allowed ID forms are valid for any variant count.
 
 #### Scenario: Variant with payload
 - **WHEN** a variant has an id, a weight in range, and an object `payload`
@@ -287,7 +276,7 @@ The schema MUST accept omitted `variants`. Each variant MUST have a non-empty st
 
 #### Scenario: Variants omitted
 - **WHEN** a feature omits `variants`
-- **THEN** the schema accepts the feature
+- **THEN** the schema rejects the document
 
 #### Scenario: Variant allocation out of range
 - **WHEN** a variant `weight` is outside 0 through 10000
@@ -305,8 +294,20 @@ The schema MUST accept omitted `variants`. Each variant MUST have a non-empty st
 - **WHEN** a variant contains `allocationPercentage`
 - **THEN** the schema rejects the document
 
+#### Scenario: Empty variants array
+- **WHEN** a feature includes an empty `variants` array
+- **THEN** the schema rejects the document
+
+#### Scenario: Sole variant ID
+- **WHEN** a sole variant with weight 10000 has an explicit null or non-empty string `id`
+- **THEN** the schema accepts either form
+
+#### Scenario: Invalid variant ID
+- **WHEN** a variant omits its `id` or uses an empty string or a non-string, non-null value
+- **THEN** the schema rejects the document
+
 ### Requirement: Variant percentages sum to 100
-When a feature includes a non-empty `variants` array, its `weight` values MUST sum to exactly 10000. Payload validation MUST accept a feature that omits `variants` or has an empty `variants` array; an empty array is equivalent to no variants. It MUST reject a non-empty array whose weights do not sum to 10000.
+The variant weights for each feature MUST sum to exactly 10000. Payload validation MUST reject any other total.
 
 #### Scenario: Percentages sum to 100
 - **WHEN** a feature's variant allocation weights sum to 10000
@@ -317,11 +318,15 @@ When a feature includes a non-empty `variants` array, its `weight` values MUST s
 - **THEN** payload validation rejects the document
 
 #### Scenario: Empty variants array
-- **WHEN** a feature includes an empty `variants` array
-- **THEN** payload validation accepts the document and treats the feature as having no variants
+- **WHEN** a feature has an empty variants array
+- **THEN** payload validation rejects the feature
+
+#### Scenario: Sole variant has insufficient weight
+- **WHEN** the sole variant on a feature has a weight of 9999
+- **THEN** payload validation rejects the document
 
 ### Requirement: Ids are unique within each collection
-Segment ids MUST be unique among segments. Feature ids MUST be unique among features. Variant ids MUST be unique among that feature's variants. Uniqueness is exact string equality. Payload validation MUST reject a document that repeats an id inside one of those collections.
+Segment ids MUST be unique among segments. Feature ids MUST be unique among features. Variant ids MUST be unique among that feature's variants. String IDs use exact string equality, and a feature can have at most one null variant ID. Payload validation MUST reject a document that repeats an id inside one of those collections.
 
 #### Scenario: Duplicate segment ids
 - **WHEN** two segments share an id
@@ -342,6 +347,10 @@ Segment ids MUST be unique among segments. Feature ids MUST be unique among feat
 #### Scenario: Same variant id on two features
 - **WHEN** two features each include a variant with the same id
 - **THEN** payload validation accepts the document
+
+#### Scenario: Duplicate null variant IDs on one feature
+- **WHEN** two variants on the same feature both have a null ID
+- **THEN** payload validation rejects the document
 
 ### Requirement: Feature salt
 A feature MAY include `salt` as a string, including an empty string. The schema MUST reject a non-string salt. The salt is reserved for future hashing behavior and does not affect evaluation yet.
