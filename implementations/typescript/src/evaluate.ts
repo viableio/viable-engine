@@ -1,11 +1,13 @@
 import {
   ConditionOperator,
+  ConditionType,
   type Condition,
   type FeatureRule,
   type JsonObject,
   type JsonValue,
   type Scalar,
   type Segment,
+  type SegmentCondition,
 } from "./payload.ts";
 
 export type ContextAttribute = Scalar | null;
@@ -134,13 +136,17 @@ function allConditionsMatch(
   return true;
 }
 
-function segmentMatches(segment: Segment, context: EvaluationContext): boolean {
-  for (const rule of segment.rules) {
-    if (allConditionsMatch(rule.conditions, context)) {
-      return true;
-    }
-  }
-  return false;
+function matchesSegmentCondition(
+  condition: SegmentCondition,
+  segments: Segment[],
+  context: EvaluationContext,
+): boolean {
+  const anySegmentApplies = condition.value.some((segmentId) => {
+    const segment = segments.find((item) => item.id === segmentId);
+    return segment !== undefined && allConditionsMatch(segment.conditions, context);
+  });
+
+  return condition.operator === ConditionOperator.IN ? anySegmentApplies : !anySegmentApplies;
 }
 
 export function featureRuleMatches(
@@ -148,17 +154,9 @@ export function featureRuleMatches(
   segments: Segment[],
   context: EvaluationContext,
 ): boolean {
-  if (!allConditionsMatch(rule.conditions, context)) {
-    return false;
-  }
-  if (rule.segments.length === 0) {
-    return true;
-  }
-  for (const segmentId of rule.segments) {
-    const segment = segments.find((item) => item.id === segmentId);
-    if (segment !== undefined && segmentMatches(segment, context)) {
-      return true;
-    }
-  }
-  return false;
+  return rule.conditions.every((condition) =>
+    condition.type === ConditionType.CONTEXT
+      ? matchesCondition(condition, context)
+      : matchesSegmentCondition(condition, segments, context)
+  );
 }

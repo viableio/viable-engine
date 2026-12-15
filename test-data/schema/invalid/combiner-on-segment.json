@@ -6,7 +6,7 @@
   "segments": [
     {
       "id": "beta-users",
-      "rules": [],
+      "conditions": [],
       "match": "any"
     }
   ],

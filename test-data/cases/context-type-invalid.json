@@ -11,9 +11,9 @@
         "enabled": true,
         "rules": [
           {
-            "segments": [],
             "conditions": [
               {
+                "type": "CONTEXT",
                 "contextType": "user",
                 "attribute": "first",
                 "operator": "eq",
@@ -24,9 +24,9 @@
             "id": "00000000-0000-4000-8000-000000000001"
           },
           {
-            "segments": [],
             "conditions": [
               {
+                "type": "CONTEXT",
                 "contextType": "user",
                 "attribute": "second",
                 "operator": "eq",
@@ -37,9 +37,9 @@
             "id": "00000000-0000-4000-8000-000000000002"
           },
           {
-            "segments": [],
             "conditions": [
               {
+                "type": "CONTEXT",
                 "contextType": "user",
                 "attribute": "third",
                 "operator": "eq",

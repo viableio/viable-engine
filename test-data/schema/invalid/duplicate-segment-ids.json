@@ -6,16 +6,11 @@
   "segments": [
     {
       "id": "beta-users",
-      "rules": []
+      "conditions": []
     },
     {
       "id": "beta-users",
-      "rules": [
-        {
-          "conditions": [],
-          "id": "00000000-0000-4000-8000-000000000001"
-        }
-      ]
+      "conditions": []
     }
   ],
   "features": []

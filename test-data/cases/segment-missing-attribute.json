@@ -7,17 +7,12 @@
     "segments": [
       {
         "id": "audience",
-        "rules": [
+        "conditions": [
           {
-            "conditions": [
-              {
-                "contextType": "user",
-                "attribute": "tier",
-                "operator": "eq",
-                "value": "pro"
-              }
-            ],
-            "id": "00000000-0000-4000-8000-000000000001"
+            "contextType": "user",
+            "attribute": "tier",
+            "operator": "eq",
+            "value": "pro"
           }
         ]
       }
@@ -28,10 +23,15 @@
         "enabled": true,
         "rules": [
           {
-            "segments": [
-              "audience"
+            "conditions": [
+              {
+                "type": "SEGMENT",
+                "operator": "in",
+                "value": [
+                  "audience"
+                ]
+              }
             ],
-            "conditions": [],
             "rolloutWeight": 10000,
             "id": "00000000-0000-4000-8000-000000000001"
           }

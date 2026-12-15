@@ -11,15 +11,16 @@
         "enabled": true,
         "rules": [
           {
-            "segments": [],
             "conditions": [
               {
+                "type": "CONTEXT",
                 "contextType": "user",
                 "attribute": "tier",
                 "operator": "eq",
                 "value": "gold"
               },
               {
+                "type": "CONTEXT",
                 "contextType": "org",
                 "attribute": "plan",
                 "operator": "eq",

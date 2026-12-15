@@ -1,3 +1,8 @@
+export const ConditionType = {
+  CONTEXT: "CONTEXT",
+  SEGMENT: "SEGMENT",
+} as const;
+
 export const ConditionOperator = {
   EQ: "eq",
   NEQ: "neq",
@@ -57,6 +62,20 @@ export type Condition =
   | OrderCondition
   | ExistsCondition;
 
+type ContextConditionType = {
+  type: typeof ConditionType.CONTEXT;
+};
+
+export type FeatureContextCondition = Condition & ContextConditionType;
+
+export type SegmentCondition = {
+  type: typeof ConditionType.SEGMENT;
+  operator: typeof ConditionOperator.IN | typeof ConditionOperator.NOT_IN;
+  value: string[];
+};
+
+export type FeatureRuleCondition = FeatureContextCondition | SegmentCondition;
+
 export type JsonObject = { [key: string]: JsonValue };
 
 export type JsonValue =
@@ -67,20 +86,14 @@ export type JsonValue =
   | JsonValue[]
   | JsonObject;
 
-export type SegmentRule = {
-  id: string;
-  conditions: Condition[];
-};
-
 export type Segment = {
   id: string;
-  rules: SegmentRule[];
+  conditions: Condition[];
 };
 
 export type FeatureRule = {
   id: string;
-  segments: string[];
-  conditions: Condition[];
+  conditions: FeatureRuleCondition[];
   rolloutWeight: number;
 };
 

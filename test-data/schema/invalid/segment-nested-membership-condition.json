@@ -5,13 +5,18 @@
   "revisionDate": "2026-12-11T05:00:00Z",
   "segments": [
     {
-      "id": "segment",
-      "rules": [
+      "id": "yes",
+      "conditions": [
         {
-          "id": "",
-          "conditions": []
+          "type": "SEGMENT",
+          "operator": "notIn",
+          "value": []
         }
       ]
+    },
+    {
+      "id": "no",
+      "conditions": []
     }
   ],
   "features": [
@@ -20,15 +25,14 @@
       "enabled": true,
       "rules": [
         {
-          "id": "feature-rule",
-          "segments": [],
           "conditions": [],
-          "rolloutWeight": 10000
+          "rolloutWeight": 10000,
+          "id": "00000000-0000-4000-8000-000000000001"
         }
       ],
       "variants": [
         {
-          "id": "control",
+          "id": null,
           "weight": 10000
         }
       ]

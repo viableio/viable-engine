@@ -6,17 +6,17 @@
     "revisionDate": "2026-12-11T05:00:00Z",
     "segments": [
       {
-        "id": "segment",
-        "rules": [
+        "id": "yes",
+        "conditions": []
+      },
+      {
+        "id": "no",
+        "conditions": [
           {
-            "id": "segment-rule",
-            "conditions": [
-              {
-                "contextType": "user",
-                "attribute": "value",
-                "operator": "notExists"
-              }
-            ]
+            "contextType": "user",
+            "attribute": "active",
+            "operator": "eq",
+            "value": true
           }
         ]
       }
@@ -27,10 +27,16 @@
         "enabled": true,
         "rules": [
           {
-            "segments": [
-              "segment"
+            "conditions": [
+              {
+                "type": "SEGMENT",
+                "operator": "notIn",
+                "value": [
+                  "missing",
+                  "no"
+                ]
+              }
             ],
-            "conditions": [],
             "rolloutWeight": 10000,
             "id": "00000000-0000-4000-8000-000000000001"
           }
@@ -45,9 +51,7 @@
     ]
   },
   "featureId": "flag",
-  "context": {
-    "user": {}
-  },
+  "context": {},
   "expected": {
     "featureId": "flag",
     "enabled": true,

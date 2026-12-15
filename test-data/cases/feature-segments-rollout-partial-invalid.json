@@ -7,16 +7,18 @@
     "segments": [
       {
         "id": "yes",
-        "rules": [
-          {
-            "conditions": [],
-            "id": "00000000-0000-4000-8000-000000000001"
-          }
-        ]
+        "conditions": []
       },
       {
         "id": "no",
-        "rules": []
+        "conditions": [
+          {
+            "contextType": "user",
+            "attribute": "active",
+            "operator": "eq",
+            "value": true
+          }
+        ]
       }
     ],
     "features": [
@@ -25,10 +27,15 @@
         "enabled": true,
         "rules": [
           {
-            "segments": [
-              "yes"
+            "conditions": [
+              {
+                "type": "SEGMENT",
+                "operator": "in",
+                "value": [
+                  "yes"
+                ]
+              }
             ],
-            "conditions": [],
             "rolloutWeight": 5000,
             "id": "00000000-0000-4000-8000-000000000001"
           }

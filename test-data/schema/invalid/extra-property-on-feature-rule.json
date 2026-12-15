@@ -10,7 +10,6 @@
       "enabled": true,
       "rules": [
         {
-          "segments": [],
           "conditions": [],
           "rolloutWeight": 10000,
           "extra": true,

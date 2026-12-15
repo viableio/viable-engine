@@ -6,12 +6,7 @@
   "segments": [
     {
       "id": "segment",
-      "rules": [
-        {
-          "id": "segment-rule",
-          "conditions": []
-        }
-      ]
+      "conditions": []
     }
   ],
   "features": [
@@ -20,7 +15,6 @@
       "enabled": true,
       "rules": [
         {
-          "segments": [],
           "conditions": [],
           "rolloutWeight": 10000
         }

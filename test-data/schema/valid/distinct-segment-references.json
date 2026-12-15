@@ -6,16 +6,11 @@
   "segments": [
     {
       "id": "yes",
-      "rules": [
-        {
-          "conditions": [],
-          "id": "00000000-0000-4000-8000-000000000001"
-        }
-      ]
+      "conditions": []
     },
     {
       "id": "no",
-      "rules": []
+      "conditions": []
     }
   ],
   "features": [
@@ -24,19 +19,29 @@
       "enabled": true,
       "rules": [
         {
-          "segments": [
-            "yes",
-            "Yes"
+          "conditions": [
+            {
+              "type": "SEGMENT",
+              "operator": "in",
+              "value": [
+                "yes",
+                "Yes"
+              ]
+            }
           ],
-          "conditions": [],
           "rolloutWeight": 10000,
           "id": "00000000-0000-4000-8000-000000000001"
         },
         {
-          "segments": [
-            "yes"
+          "conditions": [
+            {
+              "type": "SEGMENT",
+              "operator": "in",
+              "value": [
+                "yes"
+              ]
+            }
           ],
-          "conditions": [],
           "rolloutWeight": 10000,
           "id": "second-rule"
         }
