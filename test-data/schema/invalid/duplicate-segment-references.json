@@ -40,6 +40,12 @@
           "rolloutWeight": 10000,
           "id": "second-rule"
         }
+      ],
+      "variants": [
+        {
+          "id": null,
+          "weight": 10000
+        }
       ]
     }
   ]

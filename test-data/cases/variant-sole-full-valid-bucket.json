@@ -1,0 +1,58 @@
+{
+  "payload": {
+    "environmentId": "prod",
+    "schemaVersion": 1,
+    "revision": 1,
+    "revisionDate": "2026-12-11T05:00:00Z",
+    "segments": [],
+    "features": [
+      {
+        "id": "flag",
+        "enabled": true,
+        "rules": [
+          {
+            "segments": [],
+            "conditions": [],
+            "rolloutWeight": 10000,
+            "id": "00000000-0000-4000-8000-000000000001"
+          }
+        ],
+        "variants": [
+          {
+            "id": null,
+            "weight": 10000
+          }
+        ]
+      }
+    ]
+  },
+  "featureId": "flag",
+  "context": {
+    "user": {
+      "id": "ada"
+    }
+  },
+  "expected": {
+    "featureId": "flag",
+    "enabled": true,
+    "reason": "RULE_MATCH",
+    "variantKey": null
+  },
+  "expectedExplanation": {
+    "result": {
+      "featureId": "flag",
+      "enabled": true,
+      "reason": "RULE_MATCH",
+      "variantKey": null
+    },
+    "trace": {
+      "rules": [
+        {
+          "ruleId": "00000000-0000-4000-8000-000000000001",
+          "matched": true,
+          "selected": true
+        }
+      ]
+    }
+  }
+}

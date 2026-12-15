@@ -16,15 +16,20 @@ function isContextAttribute(value: unknown): value is ContextAttribute {
     (typeof value === "number" && Number.isFinite(value));
 }
 
-export function isValidContext(context: unknown): context is EvaluationContext {
+export type BucketAttribute = { contextType: string; attribute: string };
+
+export function isValidContext(context: unknown): context is EvaluationContext;
+export function isValidContext(context: unknown, bucketAttribute: BucketAttribute): boolean;
+export function isValidContext(context: unknown, bucketAttribute?: BucketAttribute): boolean {
   if (typeof context !== "object" || context === null || Array.isArray(context)) {
     return false;
   }
-  return Object.values(Object.getOwnPropertyDescriptors(context)).every((entry) => {
+  return Object.entries(Object.getOwnPropertyDescriptors(context)).every(([contextType, entry]) => {
     if (!("value" in entry)) return true;
     const attributes: unknown = entry.value;
     if (typeof attributes !== "object" || attributes === null || Array.isArray(attributes)) return false;
-    return Object.values(Object.getOwnPropertyDescriptors(attributes)).every((attribute) =>
+    return Object.entries(Object.getOwnPropertyDescriptors(attributes)).every(([name, attribute]) =>
+      (bucketAttribute?.contextType === contextType && bucketAttribute.attribute === name) ||
       !("value" in attribute) || isContextAttribute(attribute.value)
     );
   });
@@ -35,7 +40,6 @@ export const EvaluationReason = {
   FEATURE_DISABLED: "FEATURE_DISABLED",
   FEATURE_ENABLED: "FEATURE_ENABLED",
   RULE_MATCH: "RULE_MATCH",
-  VARIANT_MATCH: "VARIANT_MATCH",
   NO_RULE_MATCH: "NO_RULE_MATCH",
   ROLLOUT_EXCLUDED: "ROLLOUT_EXCLUDED",
   BUCKET_VALUE_INVALID: "BUCKET_VALUE_INVALID",
@@ -49,7 +53,7 @@ export type EvaluationResult = {
   enabled: boolean;
   reason: EvaluationReason;
   payload?: JsonObject;
-  variantKey?: string;
+  variantKey?: string | null;
 };
 
 export type RuleTraceEntry = {

@@ -11,7 +11,13 @@
       "rules": [],
       "bucket": {
         "extra": "x"
-      }
+      },
+      "variants": [
+        {
+          "id": null,
+          "weight": 10000
+        }
+      ]
     }
   ]
 }

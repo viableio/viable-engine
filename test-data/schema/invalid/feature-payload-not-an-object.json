@@ -9,7 +9,13 @@
       "id": "new-checkout",
       "enabled": true,
       "rules": [],
-      "payload": "nope"
+      "payload": "nope",
+      "variants": [
+        {
+          "id": null,
+          "weight": 10000
+        }
+      ]
     }
   ]
 }

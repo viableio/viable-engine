@@ -10,9 +10,15 @@
         "id": "flag",
         "enabled": true,
         "rules": [],
-        "payload": {
-          "theme": "blue"
-        }
+        "variants": [
+          {
+            "id": null,
+            "weight": 10000,
+            "payload": {
+              "theme": "blue"
+            }
+          }
+        ]
       }
     ]
   },

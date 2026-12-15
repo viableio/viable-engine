@@ -17,21 +17,27 @@
             "id": "00000000-0000-4000-8000-000000000001"
           }
         ],
-        "payload": {
-          "theme": "blue"
-        },
         "variants": [
           {
             "id": "a",
-            "weight": 2000
+            "weight": 2000,
+            "payload": {
+              "theme": "blue"
+            }
           },
           {
             "id": "b",
-            "weight": 5000
+            "weight": 5000,
+            "payload": {
+              "theme": "blue"
+            }
           },
           {
             "id": "c",
-            "weight": 3000
+            "weight": 3000,
+            "payload": {
+              "theme": "blue"
+            }
           }
         ]
       }
@@ -46,7 +52,7 @@
   "expected": {
     "featureId": "flag",
     "enabled": true,
-    "reason": "VARIANT_MATCH",
+    "reason": "RULE_MATCH",
     "variantKey": "b",
     "payload": {
       "theme": "blue"

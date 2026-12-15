@@ -12,7 +12,13 @@
       "bucket": {
         "contextType": "org",
         "attribute": "key"
-      }
+      },
+      "variants": [
+        {
+          "id": null,
+          "weight": 10000
+        }
+      ]
     }
   ]
 }

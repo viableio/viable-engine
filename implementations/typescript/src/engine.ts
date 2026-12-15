@@ -7,6 +7,7 @@ import {
   featureRuleMatches,
   isValidContext,
   EvaluationReason,
+  type BucketAttribute,
   type EvaluationContext,
   type EvaluationExplanation,
   type EvaluationResult,
@@ -23,14 +24,20 @@ const DEFAULT_CONTEXT_TYPE = "user";
 const DEFAULT_ATTRIBUTE = "id";
 const NO_ROLLOUT = 0;
 
-function getBucketValue(feature: Feature, context: EvaluationContext): Scalar | undefined {
-  const contextType = feature.bucket?.contextType || DEFAULT_CONTEXT_TYPE;
-  const attribute = feature.bucket?.attribute || DEFAULT_ATTRIBUTE;
+function getBucketAttribute(feature: Feature): BucketAttribute {
+  return {
+    contextType: feature.bucket?.contextType || DEFAULT_CONTEXT_TYPE,
+    attribute: feature.bucket?.attribute || DEFAULT_ATTRIBUTE,
+  };
+}
+
+function getBucketValue({ contextType, attribute }: BucketAttribute, context: EvaluationContext): Scalar | undefined {
   if (!Object.hasOwn(context, contextType)) return undefined;
 
   const attributes = context[contextType];
   const value = attributes && Object.hasOwn(attributes, attribute) ? attributes[attribute] : undefined;
-  return typeof value === "string" || typeof value === "number" || typeof value === "boolean"
+  return typeof value === "string" || typeof value === "boolean" ||
+    (typeof value === "number" && Number.isFinite(value))
     ? value
     : undefined;
 }
@@ -70,10 +77,15 @@ export class EvaluationEngine {
 
   #decide(featureId: string, context: EvaluationContext, diagnostics?: DecisionTrace): EvaluationResult {
     try {
-      if (!isValidContext(context)) {
+      const contextValid = isValidContext(context);
+      const feature = this.document.features.find((item) => item.id === featureId);
+      // A full rollout can report an invalid allocation attribute separately from invalid context.
+      if (!contextValid && (
+        !feature?.enabled || feature.variants.length < 2 ||
+        !isValidContext(context, getBucketAttribute(feature))
+      )) {
         return { featureId, enabled: false, reason: EvaluationReason.ERROR };
       }
-      const feature = this.document.features.find((item) => item.id === featureId);
       if (feature === undefined) {
         return { featureId, enabled: false, reason: EvaluationReason.FEATURE_NOT_FOUND };
       }
@@ -97,6 +109,9 @@ export class EvaluationEngine {
         entry.selected = entry.matched;
         return entry.matched;
       });
+      if (!contextValid && matched?.rolloutWeight !== MAX_WEIGHT) {
+        return { featureId, enabled: false, reason: EvaluationReason.ERROR };
+      }
       if (matched === undefined) {
         return { featureId, enabled: false, reason: EvaluationReason.NO_RULE_MATCH };
       }
@@ -104,17 +119,18 @@ export class EvaluationEngine {
       if (matched.rolloutWeight === NO_ROLLOUT) {
         return { featureId, enabled: false, reason: EvaluationReason.ROLLOUT_EXCLUDED };
       }
-      const variants = feature.variants ?? [];
+      const { variants } = feature;
       const isPartialRollout = matched.rolloutWeight !== MAX_WEIGHT;
-      const bucketValue = isPartialRollout || variants.length > 0
-        ? getBucketValue(feature, context)
+      const needsVariantBucket = variants.length > 1;
+      const bucketValue = isPartialRollout || needsVariantBucket
+        ? getBucketValue(getBucketAttribute(feature), context)
         : undefined;
       const salt = feature.salt ?? null;
 
-      if (isPartialRollout) {
-        if (bucketValue === undefined) {
-          return { featureId, enabled: false, reason: EvaluationReason.BUCKET_VALUE_INVALID };
-        }
+      if ((isPartialRollout || needsVariantBucket) && bucketValue === undefined) {
+        return { featureId, enabled: false, reason: EvaluationReason.BUCKET_VALUE_INVALID };
+      }
+      if (isPartialRollout && bucketValue !== undefined) {
         const bucket = hashBucket(featureId, salt, bucketValue, HashPurpose.ROLLOUT);
         if (diagnostics !== undefined) diagnostics.trace.rolloutBucket = bucket;
         if (!isInRollout(bucket, matched.rolloutWeight)) {
@@ -122,22 +138,23 @@ export class EvaluationEngine {
         }
       }
 
-      const result: EvaluationResult = { featureId, enabled: true, reason: EvaluationReason.RULE_MATCH };
-      let variant: Variant | undefined;
-      if (bucketValue !== undefined && variants.length > 0) {
+      let variant: Variant | undefined = variants[0];
+      if (needsVariantBucket && bucketValue !== undefined) {
         const bucket = hashBucket(featureId, salt, bucketValue, HashPurpose.VARIANT);
         if (diagnostics !== undefined) diagnostics.trace.variantAllocationBucket = bucket;
         variant = selectVariant(variants, bucket);
-      } else if (variants.length === 1 && variants[0].weight === MAX_WEIGHT) {
-        variant = variants[0];
       }
-      if (variant !== undefined) {
-        result.variantKey = variant.id;
-        result.reason = EvaluationReason.VARIANT_MATCH;
+      if (variant === undefined) {
+        return { featureId, enabled: false, reason: EvaluationReason.ERROR };
       }
-      const payload = variant?.payload ?? feature.payload;
-      if (payload !== undefined) {
-        result.payload = structuredClone(payload);
+      const result: EvaluationResult = {
+        featureId,
+        enabled: true,
+        reason: EvaluationReason.RULE_MATCH,
+        variantKey: variant.id,
+      };
+      if (variant.payload != null) {
+        result.payload = structuredClone(variant.payload);
       }
       return result;
     } catch {

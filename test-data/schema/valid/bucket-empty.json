@@ -9,7 +9,13 @@
       "id": "flag",
       "enabled": true,
       "rules": [],
-      "bucket": {}
+      "bucket": {},
+      "variants": [
+        {
+          "id": null,
+          "weight": 10000
+        }
+      ]
     }
   ]
 }

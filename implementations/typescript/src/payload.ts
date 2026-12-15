@@ -85,7 +85,7 @@ export type FeatureRule = {
 };
 
 export type Variant = {
-  id: string;
+  id: string | null;
   weight: number;
   payload?: JsonObject | null;
 };
@@ -96,8 +96,7 @@ export type Feature = {
   salt?: string;
   bucket?: { contextType?: string; attribute?: string };
   rules: FeatureRule[];
-  payload?: JsonObject;
-  variants?: Variant[];
+  variants: Variant[];
 };
 
 export type RulesDocument = {

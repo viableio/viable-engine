@@ -20,11 +20,11 @@ addFormats(ajv);
 const schema: object = JSON.parse(readFileSync(schemaPath, "utf8"));
 const validateSchema = ajv.compile(schema);
 
-type Identified = { id: string };
+type Identified = { id: string | null };
 
 type VariantShape = Identified & { weight: number };
 
-type FeatureShape = Identified & { variants?: VariantShape[] };
+type FeatureShape = Identified & { variants: VariantShape[] };
 
 type PayloadShape = {
   segments: Identified[];
@@ -32,7 +32,7 @@ type PayloadShape = {
 };
 
 function hasDuplicateIds(items: Identified[]): boolean {
-  const seen = new Set<string>();
+  const seen = new Set<Identified["id"]>();
   for (const item of items) {
     if (seen.has(item.id)) {
       return true;
@@ -42,10 +42,7 @@ function hasDuplicateIds(items: Identified[]): boolean {
   return false;
 }
 
-function variantsPass(variants: VariantShape[] | undefined): boolean {
-  if (variants === undefined || variants.length === 0) {
-    return true;
-  }
+function variantsPass(variants: VariantShape[]): boolean {
   if (hasDuplicateIds(variants)) {
     return false;
   }
