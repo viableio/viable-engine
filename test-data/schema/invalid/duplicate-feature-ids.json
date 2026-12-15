@@ -8,12 +8,24 @@
     {
       "id": "new-checkout",
       "enabled": true,
-      "rules": []
+      "rules": [],
+      "variants": [
+        {
+          "id": null,
+          "weight": 10000
+        }
+      ]
     },
     {
       "id": "new-checkout",
       "enabled": true,
-      "rules": []
+      "rules": [],
+      "variants": [
+        {
+          "id": null,
+          "weight": 10000
+        }
+      ]
     }
   ]
 }

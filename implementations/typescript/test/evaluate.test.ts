@@ -105,21 +105,21 @@ const numberVariant: EvaluationResult = {
   featureId: "new-checkout",
   enabled: true,
   reason: EvaluationReason.RULE_MATCH,
-  // @ts-expect-error variantKey must be a string
+  // @ts-expect-error variantKey must be a string or null
   variantKey: 1,
 };
 const booleanVariant: EvaluationResult = {
   featureId: "new-checkout",
   enabled: true,
   reason: EvaluationReason.RULE_MATCH,
-  // @ts-expect-error variantKey must be a string
+  // @ts-expect-error variantKey must be a string or null
   variantKey: true,
 };
 const objectVariant: EvaluationResult = {
   featureId: "new-checkout",
   enabled: true,
   reason: EvaluationReason.RULE_MATCH,
-  // @ts-expect-error variantKey must be a string
+  // @ts-expect-error variantKey must be a string or null
   variantKey: { id: "control" },
 };
 
@@ -200,7 +200,7 @@ test("evaluation tries rules in order and stops at the first match", () => {
   assert.deepEqual(reads, ["first", "second"]);
 });
 
-test("repeated evaluations return independent copies of the feature payload", () => {
+test("repeated evaluations return independent copies of the sole variant payload", () => {
   const { payload, featureId, context, expected } = orderedCase;
   const engine = createEngine(payload);
   const first = engine.evaluate(featureId, context);

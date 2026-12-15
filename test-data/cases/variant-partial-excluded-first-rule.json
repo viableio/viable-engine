@@ -23,21 +23,27 @@
             "rolloutWeight": 10000
           }
         ],
-        "payload": {
-          "theme": "blue"
-        },
         "variants": [
           {
             "id": "a",
-            "weight": 2000
+            "weight": 2000,
+            "payload": {
+              "theme": "blue"
+            }
           },
           {
             "id": "b",
-            "weight": 5000
+            "weight": 5000,
+            "payload": {
+              "theme": "blue"
+            }
           },
           {
             "id": "c",
-            "weight": 3000
+            "weight": 3000,
+            "payload": {
+              "theme": "blue"
+            }
           }
         ],
         "salt": "salt",

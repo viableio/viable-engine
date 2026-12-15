@@ -17,10 +17,16 @@
             "id": "00000000-0000-4000-8000-000000000001"
           }
         ],
-        "payload": {
-          "theme": "blue"
-        },
-        "salt": "future-hash-salt"
+        "salt": "future-hash-salt",
+        "variants": [
+          {
+            "id": null,
+            "weight": 10000,
+            "payload": {
+              "theme": "blue"
+            }
+          }
+        ]
       }
     ]
   },
@@ -36,6 +42,7 @@
     "reason": "RULE_MATCH",
     "payload": {
       "theme": "blue"
-    }
+    },
+    "variantKey": null
   }
 }

@@ -7,7 +7,13 @@
   "features": [
     {
       "id": "new-checkout",
-      "rules": []
+      "rules": [],
+      "variants": [
+        {
+          "id": null,
+          "weight": 10000
+        }
+      ]
     }
   ]
 }

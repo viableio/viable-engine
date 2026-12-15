@@ -11,7 +11,13 @@
       "rules": [],
       "bucket": {
         "attribute": 1
-      }
+      },
+      "variants": [
+        {
+          "id": null,
+          "weight": 10000
+        }
+      ]
     }
   ]
 }

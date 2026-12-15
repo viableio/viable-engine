@@ -9,7 +9,13 @@
       "id": "flag",
       "enabled": true,
       "rules": [],
-      "salt": null
+      "salt": null,
+      "variants": [
+        {
+          "id": null,
+          "weight": 10000
+        }
+      ]
     }
   ]
 }

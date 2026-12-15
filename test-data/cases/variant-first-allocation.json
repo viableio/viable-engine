@@ -44,14 +44,14 @@
   "expected": {
     "featureId": "flag",
     "enabled": true,
-    "reason": "VARIANT_MATCH",
+    "reason": "RULE_MATCH",
     "variantKey": "a"
   },
   "expectedExplanation": {
     "result": {
       "featureId": "flag",
       "enabled": true,
-      "reason": "VARIANT_MATCH",
+      "reason": "RULE_MATCH",
       "variantKey": "a"
     },
     "trace": {
