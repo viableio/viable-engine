@@ -23,13 +23,13 @@
           "id": 123,
           "segments": [],
           "conditions": [],
-          "rolloutPercentage": 100
+          "rolloutWeight": 10000
         }
       ],
       "variants": [
         {
           "id": "control",
-          "allocationPercentage": 100
+          "weight": 10000
         }
       ]
     }

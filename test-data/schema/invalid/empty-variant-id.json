@@ -12,7 +12,7 @@
       "variants": [
         {
           "id": "",
-          "allocationPercentage": 100
+          "weight": 10000
         }
       ]
     }

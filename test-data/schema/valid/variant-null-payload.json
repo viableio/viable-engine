@@ -12,7 +12,7 @@
         {
           "segments": [],
           "conditions": [],
-          "rolloutPercentage": 98,
+          "rolloutWeight": 9800,
           "id": "00000000-0000-4000-8000-000000000001"
         }
       ],
@@ -22,7 +22,7 @@
       "variants": [
         {
           "id": "a",
-          "allocationPercentage": 100,
+          "weight": 10000,
           "payload": null
         }
       ]

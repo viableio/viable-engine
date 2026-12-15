@@ -12,22 +12,21 @@
         {
           "id": "rule",
           "segments": [],
-          "conditions": [],
-          "rolloutPercentage": 0.29
+          "conditions": []
         }
       ],
       "variants": [
         {
           "id": "a",
-          "allocationPercentage": 0.291
+          "weight": 29
         },
         {
           "id": "b",
-          "allocationPercentage": 0.07
+          "weight": 7
         },
         {
           "id": "c",
-          "allocationPercentage": 99.639
+          "weight": 9964
         }
       ]
     }

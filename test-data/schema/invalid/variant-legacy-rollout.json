@@ -23,13 +23,13 @@
           "id": "feature-rule",
           "segments": [],
           "conditions": [],
-          "rolloutPercentage": 100
+          "rolloutWeight": 10000
         }
       ],
       "variants": [
         {
           "id": "control",
-          "rolloutPercentage": 100
+          "rolloutWeight": 10000
         }
       ]
     }

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { attributeToString, hashFraction } from "../src/hash.ts";
+import { attributeToString, bucketFromPrefix, hashBucket } from "../src/hash.ts";
 import { isInRollout, selectVariant } from "../src/rollout.ts";
 import type { Scalar } from "../src/payload.ts";
 
@@ -14,7 +14,7 @@ type Vector = {
   input: string;
   sha1: string;
   prefix: number;
-  fraction: number;
+  bucket: number;
 };
 
 test("shared hash vectors", async () => {
@@ -25,9 +25,13 @@ test("shared hash vectors", async () => {
     const digest = createHash("sha1").update(vector.input, "utf8").digest();
     assert.equal(digest.toString("hex"), vector.sha1);
     assert.equal(digest.readUIntBE(0, 6), vector.prefix);
-    assert.equal(hashFraction(vector.featureId, vector.salt, vector.value, vector.purpose), vector.fraction);
-    assert.equal(isInRollout(vector.fraction, vector.fraction * 100), false);
+    assert.equal(hashBucket(vector.featureId, vector.salt, vector.value, vector.purpose), vector.bucket);
   }
+});
+
+test("digest prefix endpoints map to the first and last buckets", () => {
+  assert.equal(bucketFromPrefix(0), 0);
+  assert.equal(bucketFromPrefix(2 ** 48 - 1), 9999);
 });
 
 test("numeric conversion normalizes negative zero and rejects non-finite numbers", () => {
@@ -35,14 +39,21 @@ test("numeric conversion normalizes negative zero and rejects non-finite numbers
   for (const value of [NaN, Infinity, -Infinity]) assert.throws(() => attributeToString(value), RangeError);
 });
 
+test("rollout compares integer buckets with an exclusive upper bound", () => {
+  assert.equal(isInRollout(2499, 2500), true);
+  assert.equal(isInRollout(2500, 2500), false);
+  assert.equal(isInRollout(9999, 10000), true);
+  assert.equal(isInRollout(0, 0), false);
+});
+
 test("variant allocation boundaries are exclusive and skip zero-width allocations", () => {
   const variants = [
-    { id: "a", allocationPercentage: 24.99 },
-    { id: "b", allocationPercentage: 0.01 },
-    { id: "c", allocationPercentage: 0 },
-    { id: "d", allocationPercentage: 75 },
+    { id: "a", weight: 2499 },
+    { id: "b", weight: 1 },
+    { id: "c", weight: 0 },
+    { id: "d", weight: 7500 },
   ];
 
-  assert.equal(selectVariant(variants, 0.25 - 2 ** -48)?.id, "b");
-  assert.equal(selectVariant(variants, 0.25)?.id, "d");
+  assert.equal(selectVariant(variants, 2499)?.id, "b");
+  assert.equal(selectVariant(variants, 2500)?.id, "d");
 });

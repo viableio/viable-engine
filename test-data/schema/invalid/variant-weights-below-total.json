@@ -8,12 +8,15 @@
     {
       "id": "new-checkout",
       "enabled": true,
-      "rules": [
+      "rules": [],
+      "variants": [
         {
-          "segments": [],
-          "conditions": [],
-          "rolloutPercentage": 101,
-          "id": "00000000-0000-4000-8000-000000000001"
+          "id": "control",
+          "weight": 4000
+        },
+        {
+          "id": "treatment",
+          "weight": 4000
         }
       ]
     }

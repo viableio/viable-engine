@@ -1,8 +1,9 @@
 import { createHash } from "node:crypto";
 import type { Scalar } from "./payload.ts";
+import { MAX_WEIGHT } from "./weights.ts";
 
 const HASH_PREFIX_BYTES = 6;
-const HASH_RANGE = 2 ** 48;
+const HASH_RANGE = 1n << BigInt(HASH_PREFIX_BYTES * 8);
 const FRACTION_BITS = 52n;
 const EXPONENT_MASK = 0x7ffn;
 const FRACTION_MASK = (1n << FRACTION_BITS) - 1n;
@@ -36,8 +37,12 @@ export function attributeToString(value: Scalar): string {
   return value < 0 ? `-${decimal}` : decimal;
 }
 
-export function hashFraction(featureId: string, salt: string | null, value: Scalar, purpose: string): number {
+export function hashBucket(featureId: string, salt: string | null, value: Scalar, purpose: string): number {
   const input = [featureId, salt ?? "", attributeToString(value), purpose].join(":");
   const digest = createHash("sha1").update(input, "utf8").digest();
-  return digest.readUIntBE(0, HASH_PREFIX_BYTES) / HASH_RANGE;
+  return bucketFromPrefix(digest.readUIntBE(0, HASH_PREFIX_BYTES));
+}
+
+export function bucketFromPrefix(prefix: number): number {
+  return Number(BigInt(prefix) * BigInt(MAX_WEIGHT) / HASH_RANGE);
 }

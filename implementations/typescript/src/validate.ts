@@ -1,21 +1,19 @@
-import { FULL_ALLOCATION_HUNDREDTHS, HUNDREDTHS_PER_PERCENT } from "./rollout.ts";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Ajv2020 } from "ajv/dist/2020.js";
+import { MAX_WEIGHT } from "./weights.ts";
 
 const addFormats = createRequire(import.meta.url)("ajv-formats") as typeof import("ajv-formats").default;
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const schemaPath = path.resolve(here, "../../../schema/payload.schema.json");
-const MULTIPLE_OF_PRECISION = 12;
 
 const ajv = new Ajv2020({
   allErrors: true,
   strict: true,
   allowUnionTypes: true,
-  multipleOfPrecision: MULTIPLE_OF_PRECISION,
 });
 addFormats(ajv);
 
@@ -24,7 +22,7 @@ const validateSchema = ajv.compile(schema);
 
 type Identified = { id: string };
 
-type VariantShape = Identified & { allocationPercentage: number };
+type VariantShape = Identified & { weight: number };
 
 type FeatureShape = Identified & { variants?: VariantShape[] };
 
@@ -52,10 +50,10 @@ function variantsPass(variants: VariantShape[] | undefined): boolean {
     return false;
   }
   const total = variants.reduce(
-    (sum, variant) => sum + Math.round(variant.allocationPercentage * HUNDREDTHS_PER_PERCENT),
+    (sum, variant) => sum + variant.weight,
     0,
   );
-  return total === FULL_ALLOCATION_HUNDREDTHS;
+  return total === MAX_WEIGHT;
 }
 
 function collectionRulesPass(document: PayloadShape): boolean {

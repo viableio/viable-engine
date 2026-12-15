@@ -13,7 +13,7 @@
         {
           "id": "control",
           "payload": "red",
-          "allocationPercentage": 100
+          "weight": 10000
         }
       ]
     }
