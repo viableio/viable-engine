@@ -69,6 +69,7 @@
       "maximum": 10000
     },
     "contextCondition": {
+      "description": "Payload loading resolves field to identifier or a declared context field and checks operator and operand compatibility with its type.",
       "type": "object",
       "required": ["field", "operator"],
       "properties": {
@@ -134,7 +135,7 @@
       "unevaluatedProperties": false
     },
     "segmentCondition": {
-      "description": "An inclusion condition matches when any listed segment applies. An exclusion condition matches when none applies.",
+      "description": "An inclusion condition matches when any listed segment applies. An exclusion condition matches when none applies. Payload loading requires every listed ID to resolve to a segment in this document.",
       "type": "object",
       "additionalProperties": false,
       "required": ["type", "operator", "value"],

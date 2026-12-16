@@ -15,7 +15,7 @@
               {
                 "type": "CONTEXT",
                 "operator": "neq",
-                "value": 2,
+                "value": "02",
                 "field": "value"
               }
             ],

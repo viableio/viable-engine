@@ -16,7 +16,7 @@
                 "type": "CONTEXT",
                 "operator": "notIn",
                 "value": [
-                  2
+                  "02"
                 ],
                 "field": "value"
               }

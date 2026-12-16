@@ -75,6 +75,14 @@
       {
         "id": "seats",
         "type": "number"
+      },
+      {
+        "id": "second",
+        "type": "boolean"
+      },
+      {
+        "id": "third",
+        "type": "boolean"
       }
     ]
   },

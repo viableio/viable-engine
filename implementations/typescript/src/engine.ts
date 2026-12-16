@@ -1,7 +1,7 @@
 import type { ContextFieldType, Feature, RulesDocument, Variant } from "./payload.ts";
 import { isInRollout, selectVariant } from "./rollout.ts";
 import { hashBucket, HashPurpose } from "./hash.ts";
-import { isValidPayload, schemaErrors } from "./validate.ts";
+import { schemaErrors } from "./validate.ts";
 import { MAX_WEIGHT } from "./weights.ts";
 import {
   featureRuleMatches,
@@ -150,8 +150,9 @@ export class EvaluationEngine {
 }
 
 export function createEngine(document: unknown): EvaluationEngine {
-  if (isValidPayload(document) !== true) {
-    throw new Error(schemaErrors(document));
+  const error = schemaErrors(document);
+  if (error !== "") {
+    throw new Error(error);
   }
 
   return new EvaluationEngine(structuredClone(document) as RulesDocument);

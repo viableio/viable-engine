@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Ajv2020 } from "ajv/dist/2020.js";
-import { ConditionOperator, ConditionType, ContextFieldType, type Condition, type ContextField, type RulesDocument } from "./payload.ts";
+import { ConditionOperator, ConditionType, ContextFieldType, type Condition, type RulesDocument, type Scalar } from "./payload.ts";
 import { ContextKey } from "./evaluate.ts";
 import { parseSemVer } from "./semver.ts";
 import { MAX_WEIGHT } from "./weights.ts";
@@ -66,42 +66,88 @@ function variantPinsPass(document: RulesDocument): boolean {
   );
 }
 
-function fieldConditionIsValid(condition: Condition, fieldType: ContextField["type"] | undefined): boolean {
-  const isVersion = fieldType === ContextFieldType.SEMVER;
-  const isDatetime = fieldType === ContextFieldType.DATETIME;
+function operandMatches(value: Scalar, fieldType: ContextFieldType): boolean {
+  switch (fieldType) {
+    case ContextFieldType.SEMVER:
+      return parseSemVer(value) !== undefined;
+    case ContextFieldType.DATETIME:
+      return Number.isSafeInteger(value);
+    default:
+      return typeof value === fieldType;
+  }
+}
+
+function fieldConditionError(condition: Condition, fieldTypes: ReadonlyMap<string, ContextFieldType>): string | undefined {
+  const fieldType = fieldTypes.get(condition.field);
+  const field = JSON.stringify(condition.field);
+  if (fieldType === undefined) return `unknown context field ${field}`;
+
+  const operatorError = `operator ${condition.operator} is incompatible with ${fieldType} field ${field}`;
+  const operandError = `operator ${condition.operator} requires a ${fieldType} operand for field ${field}`;
   switch (condition.operator) {
     case ConditionOperator.EXISTS:
     case ConditionOperator.NOT_EXISTS:
-      return true;
-    case ConditionOperator.EQ:
-    case ConditionOperator.NEQ:
-      if (isDatetime) return Number.isSafeInteger(condition.value);
-      return !isVersion || parseSemVer(condition.value) !== undefined;
-    case ConditionOperator.IN:
-    case ConditionOperator.NOT_IN:
-      return !isDatetime && (!isVersion || condition.value.every((value) => parseSemVer(value) !== undefined));
+      return undefined;
+    case ConditionOperator.CONTAINS:
+    case ConditionOperator.STARTS_WITH:
+    case ConditionOperator.ENDS_WITH:
+      return fieldType === ContextFieldType.STRING ? undefined : operatorError;
     case ConditionOperator.GT:
     case ConditionOperator.GTE:
     case ConditionOperator.LT:
     case ConditionOperator.LTE:
-      if (isDatetime) return Number.isSafeInteger(condition.value);
-      return isVersion ? parseSemVer(condition.value) !== undefined : typeof condition.value === "number";
-    case ConditionOperator.CONTAINS:
-    case ConditionOperator.STARTS_WITH:
-    case ConditionOperator.ENDS_WITH:
-      return !isVersion && !isDatetime;
+      if (fieldType === ContextFieldType.STRING || fieldType === ContextFieldType.BOOLEAN) return operatorError;
+      return operandMatches(condition.value, fieldType) ? undefined : operandError;
+    case ConditionOperator.EQ:
+    case ConditionOperator.NEQ:
+      return operandMatches(condition.value, fieldType) ? undefined : operandError;
+    case ConditionOperator.IN:
+    case ConditionOperator.NOT_IN: {
+      if (fieldType === ContextFieldType.DATETIME) return operatorError;
+      const index = condition.value.findIndex((value) => !operandMatches(value, fieldType));
+      return index === -1 ? undefined : `${operandError} at value[${index}]`;
+    }
   }
 }
 
-function fieldConditionsPass(document: RulesDocument): boolean {
+function conditionLocation(owner: string, index: number): string {
+  return `${owner} condition[${index}]`;
+}
+
+function featureRuleLocation(feature: string, rule: string): string {
+  return `feature ${JSON.stringify(feature)} rule ${JSON.stringify(rule)}`;
+}
+
+function conditionError(document: RulesDocument): string | undefined {
   const fieldTypes = new Map(document.contextFields.map(({ id, type }) => [id, type]));
-  return document.segments.every(({ conditions }) =>
-    conditions.every((condition) => fieldConditionIsValid(condition, fieldTypes.get(condition.field)))
-  ) && document.features.every(({ rules }) =>
-    rules.every(({ conditions }) => conditions.every((condition) =>
-      condition.type === ConditionType.SEGMENT || fieldConditionIsValid(condition, fieldTypes.get(condition.field))
-    ))
-  );
+  fieldTypes.set(ContextKey.IDENTIFIER, ContextFieldType.STRING);
+  const segmentIds = new Set(document.segments.map(({ id }) => id));
+
+  for (const segment of document.segments) {
+    for (const [index, condition] of segment.conditions.entries()) {
+      const error = fieldConditionError(condition, fieldTypes);
+      if (error !== undefined) {
+        return `${conditionLocation(`segment ${JSON.stringify(segment.id)}`, index)}: ${error}`;
+      }
+    }
+  }
+  for (const feature of document.features) {
+    for (const rule of feature.rules) {
+      for (const [index, condition] of rule.conditions.entries()) {
+        let error: string | undefined;
+        if (condition.type === ConditionType.SEGMENT) {
+          const missing = condition.value.find((id) => !segmentIds.has(id));
+          if (missing !== undefined) error = `unknown segment ID ${JSON.stringify(missing)}`;
+        } else {
+          error = fieldConditionError(condition, fieldTypes);
+        }
+        if (error !== undefined) {
+          return `${conditionLocation(featureRuleLocation(feature.id, rule.id), index)}: ${error}`;
+        }
+      }
+    }
+  }
+  return undefined;
 }
 
 function bucketFieldsPass(document: RulesDocument): boolean {
@@ -115,16 +161,45 @@ function bucketFieldsPass(document: RulesDocument): boolean {
 }
 
 export function isValidPayload(document: unknown): boolean {
-  if (validateSchema(document) !== true) {
-    return false;
+  return schemaErrors(document) === "";
+}
+
+function structuralErrors(document: unknown): string {
+  const errors = validateSchema.errors ?? [];
+  const payload = document as Partial<RulesDocument> | null;
+  for (const { instancePath } of errors) {
+    const match = /^(?:\/segments\/(\d+)|\/features\/(\d+)\/rules\/(\d+))\/conditions\/(\d+)(?:\/|$)/.exec(instancePath);
+    if (match === null) continue;
+    const [path, segmentIndex, featureIndex, ruleIndex, conditionIndex] = match;
+    const index = Number(conditionIndex);
+    const segment = payload?.segments?.[Number(segmentIndex)];
+    const feature = payload?.features?.[Number(featureIndex)];
+    const rule = feature?.rules?.[Number(ruleIndex)];
+    const condition = (segmentIndex === undefined ? rule : segment)?.conditions?.[index];
+    const owner = segmentIndex === undefined
+      ? featureRuleLocation(
+          typeof feature?.id === "string" ? feature.id : `[${featureIndex}]`,
+          typeof rule?.id === "string" ? rule.id : `[${ruleIndex}]`,
+        )
+      : `segment ${JSON.stringify(typeof segment?.id === "string" ? segment.id : `[${segmentIndex}]`)}`;
+    const location = conditionLocation(owner, index);
+    if (typeof condition === "object" && condition !== null &&
+      (condition.operator === ConditionOperator.EXISTS || condition.operator === ConditionOperator.NOT_EXISTS) &&
+      "value" in condition) {
+      return `${location}: presence operator must omit value`;
+    }
+    const conditionPath = path.endsWith("/") ? path.slice(0, -1) : path;
+    const conditionErrors = errors.filter(({ instancePath: errorPath }) =>
+      errorPath === conditionPath || errorPath.startsWith(`${conditionPath}/`)
+    );
+    return `${location}: ${ajv.errorsText(conditionErrors)}`;
   }
-  const payload = document as RulesDocument;
-  return collectionRulesPass(payload) && variantPinsPass(payload) && bucketFieldsPass(payload) && fieldConditionsPass(payload);
+  return ajv.errorsText(errors);
 }
 
 export function schemaErrors(document: unknown): string {
   if (validateSchema(document) !== true) {
-    return ajv.errorsText(validateSchema.errors);
+    return structuralErrors(document);
   }
   const payload = document as RulesDocument;
   if (!collectionRulesPass(payload)) {
@@ -136,8 +211,5 @@ export function schemaErrors(document: unknown): string {
   if (!bucketFieldsPass(payload)) {
     return "bucket.field must select identifier or a declared string field";
   }
-  if (!fieldConditionsPass(payload)) {
-    return "condition operator or operand is incompatible with its field type";
-  }
-  return "";
+  return conditionError(payload) ?? "";
 }

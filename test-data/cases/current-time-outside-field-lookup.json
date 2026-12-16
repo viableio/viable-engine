@@ -30,7 +30,12 @@
         ]
       }
     ],
-    "contextFields": []
+    "contextFields": [
+      {
+        "id": "currentTime",
+        "type": "number"
+      }
+    ]
   },
   "featureId": "flag",
   "context": {

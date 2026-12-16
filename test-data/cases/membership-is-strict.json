@@ -16,7 +16,7 @@
                 "type": "CONTEXT",
                 "operator": "in",
                 "value": [
-                  2
+                  "02"
                 ],
                 "field": "value"
               }
