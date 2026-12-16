@@ -1,0 +1,77 @@
+{
+  "payload": {
+    "environmentId": "prod",
+    "schemaVersion": 1,
+    "revision": 1,
+    "revisionDate": "2026-12-11T05:00:00Z",
+    "contextFields": [
+      {
+        "id": "appVersion",
+        "type": "semver"
+      }
+    ],
+    "segments": [
+      {
+        "id": "versions",
+        "conditions": [
+          {
+            "field": "appVersion",
+            "operator": "lt",
+            "value": "2.1.0-rc.10"
+          },
+          {
+            "field": "appVersion",
+            "operator": "lt",
+            "value": "2.1.0"
+          },
+          {
+            "field": "appVersion",
+            "operator": "in",
+            "value": [
+              "2.1.0-rc.2+other"
+            ]
+          }
+        ]
+      }
+    ],
+    "features": [
+      {
+        "id": "version-targeting",
+        "enabled": true,
+        "rules": [
+          {
+            "id": "version-rule",
+            "conditions": [
+              {
+                "type": "SEGMENT",
+                "operator": "in",
+                "value": [
+                  "versions"
+                ]
+              }
+            ],
+            "rolloutWeight": 10000
+          }
+        ],
+        "variants": [
+          {
+            "id": null,
+            "weight": 10000
+          }
+        ]
+      }
+    ]
+  },
+  "featureId": "version-targeting",
+  "context": {
+    "properties": {
+      "appVersion": "2.1.0-rc.2"
+    }
+  },
+  "expected": {
+    "featureId": "version-targeting",
+    "enabled": true,
+    "reason": "RULE_MATCH",
+    "variantKey": null
+  }
+}
