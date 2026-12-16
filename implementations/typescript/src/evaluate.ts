@@ -9,6 +9,7 @@ import {
   type Segment,
   type SegmentCondition,
 } from "./payload.ts";
+import { compareSemVer, parseSemVer, type SemVer } from "./semver.ts";
 
 export const ContextKey = {
   IDENTIFIER: "identifier",
@@ -22,7 +23,13 @@ export type EvaluationContext = {
   properties?: Record<string, Scalar>;
 };
 
-export type NormalizedContext = EvaluationContext & { currentTime: number };
+type ParsedVersionFields = {
+  versions?: ReadonlyMap<string, SemVer>;
+};
+
+export type NormalizedContext = EvaluationContext & ParsedVersionFields & { currentTime: number };
+
+const MINOR_VERSION = /^(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?![\s\S])/;
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -53,18 +60,27 @@ export function normalizeContext(
   if (Object.hasOwn(context, ContextKey.PROPERTIES)) {
     const properties = context[ContextKey.PROPERTIES];
     if (!isObject(properties)) return undefined;
+    const versions = new Map<string, SemVer>();
     for (const key of Reflect.ownKeys(properties)) {
       if (typeof key !== "string") return undefined;
       const type = fields.get(key);
       // Validate data properties without triggering a field read during rule matching.
       const descriptor = Object.getOwnPropertyDescriptor(properties, key);
       const value: unknown = descriptor && "value" in descriptor ? descriptor.value : properties[key];
+      if (type === ContextFieldType.SEMVER) {
+        if (typeof value !== "string") return undefined;
+        const version = parseSemVer(MINOR_VERSION.test(value) ? value + ".0" : value);
+        if (version === undefined) return undefined;
+        versions.set(key, version);
+        continue;
+      }
       if (type === undefined || typeof value !== type ||
         (type === ContextFieldType.NUMBER && !Number.isFinite(value))) {
         return undefined;
       }
     }
     normalized.properties = properties as Record<string, Scalar>;
+    if (versions.size > 0) normalized.versions = versions;
   }
   return normalized;
 }
@@ -115,10 +131,45 @@ export type EvaluationExplanation = {
   trace: EvaluationTrace;
 };
 
-export function matchesCondition(
-  condition: Condition,
-  context: EvaluationContext,
-): boolean {
+function matchesVersionCondition(condition: Condition, version: SemVer): boolean {
+  const compare = (operand: Scalar): number => {
+    const other = parseSemVer(operand);
+    return other === undefined ? NaN : compareSemVer(version, other);
+  };
+
+  switch (condition.operator) {
+    case ConditionOperator.EXISTS:
+      return true;
+    case ConditionOperator.NOT_EXISTS:
+    case ConditionOperator.CONTAINS:
+    case ConditionOperator.STARTS_WITH:
+    case ConditionOperator.ENDS_WITH:
+      return false;
+    case ConditionOperator.EQ:
+      return compare(condition.value) === 0;
+    case ConditionOperator.NEQ:
+      return Math.abs(compare(condition.value)) > 0;
+    case ConditionOperator.IN:
+      return condition.value.some((operand) => compare(operand) === 0);
+    case ConditionOperator.NOT_IN:
+      return condition.value.every((operand) => Math.abs(compare(operand)) > 0);
+    case ConditionOperator.GT:
+      return compare(condition.value) > 0;
+    case ConditionOperator.GTE:
+      return compare(condition.value) >= 0;
+    case ConditionOperator.LT:
+      return compare(condition.value) < 0;
+    case ConditionOperator.LTE:
+      return compare(condition.value) <= 0;
+  }
+}
+
+type ConditionContext = EvaluationContext & ParsedVersionFields;
+
+export function matchesCondition(condition: Condition, context: ConditionContext): boolean {
+  const version = context.versions?.get(condition.field);
+  if (version !== undefined) return matchesVersionCondition(condition, version);
+
   const value = getContextField(context, condition.field);
   if (value === undefined) return condition.operator === ConditionOperator.NOT_EXISTS;
 
@@ -142,19 +193,19 @@ export function matchesCondition(
     case ConditionOperator.ENDS_WITH:
       return typeof value === "string" && value.endsWith(condition.value);
     case ConditionOperator.GT:
-      return typeof value === "number" && value > condition.value;
+      return typeof value === "number" && typeof condition.value === "number" && value > condition.value;
     case ConditionOperator.GTE:
-      return typeof value === "number" && value >= condition.value;
+      return typeof value === "number" && typeof condition.value === "number" && value >= condition.value;
     case ConditionOperator.LT:
-      return typeof value === "number" && value < condition.value;
+      return typeof value === "number" && typeof condition.value === "number" && value < condition.value;
     case ConditionOperator.LTE:
-      return typeof value === "number" && value <= condition.value;
+      return typeof value === "number" && typeof condition.value === "number" && value <= condition.value;
   }
 }
 
 function allConditionsMatch(
   conditions: Condition[],
-  context: EvaluationContext,
+  context: ConditionContext,
 ): boolean {
   for (const condition of conditions) {
     if (!matchesCondition(condition, context)) {
@@ -167,7 +218,7 @@ function allConditionsMatch(
 function matchesSegmentCondition(
   condition: SegmentCondition,
   segments: Segment[],
-  context: EvaluationContext,
+  context: ConditionContext,
 ): boolean {
   const anySegmentApplies = condition.value.some((segmentId) => {
     const segment = segments.find((item) => item.id === segmentId);

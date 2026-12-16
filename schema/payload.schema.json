@@ -60,7 +60,7 @@
       "required": ["id", "type"],
       "properties": {
         "id": { "type": "string", "minLength": 1, "not": { "const": "identifier" } },
-        "type": { "enum": ["string", "number", "boolean"] }
+        "type": { "enum": ["string", "number", "boolean", "semver"] }
       }
     },
     "weight": {
@@ -103,7 +103,12 @@
           "required": ["value"],
           "properties": {
             "operator": { "enum": ["gt", "gte", "lt", "lte"] },
-            "value": { "type": "number" }
+            "value": {
+              "anyOf": [
+                { "type": "number" },
+                { "type": "string", "pattern": "^(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)(?:-(?:(?:0|[1-9][0-9]*)|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\\.(?:(?:0|[1-9][0-9]*)|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?(?![\\s\\S])" }
+              ]
+            }
           }
         },
         {

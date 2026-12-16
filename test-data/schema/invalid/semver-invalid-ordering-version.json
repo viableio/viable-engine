@@ -1,0 +1,25 @@
+{
+  "environmentId": "prod",
+  "schemaVersion": 1,
+  "revision": 1,
+  "revisionDate": "2026-12-11T05:00:00Z",
+  "segments": [
+    {
+      "id": "version-segment",
+      "conditions": [
+        {
+          "field": "appVersion",
+          "operator": "lt",
+          "value": "2.1.0\n"
+        }
+      ]
+    }
+  ],
+  "features": [],
+  "contextFields": [
+    {
+      "id": "appVersion",
+      "type": "semver"
+    }
+  ]
+}

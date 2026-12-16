@@ -134,7 +134,7 @@ A context condition MUST have a non-empty string `field`. Its `operator` MUST be
 - **THEN** the schema rejects the document
 
 ### Requirement: Condition value matches the operator
-For context conditions using `eq` and `neq`, `value` MUST be a string, number, or boolean. For `in` and `notIn`, `value` MUST be an array of strings, numbers, or booleans. For `contains`, `startsWith`, and `endsWith`, `value` MUST be a string. For `gt`, `gte`, `lt`, and `lte`, `value` MUST be a number. For `exists` and `notExists`, the condition MUST omit `value`. The schema MUST reject null, invalid types, and a missing required value.
+For context conditions using `eq` and `neq`, `value` MUST be a string, number, or boolean. For `in` and `notIn`, `value` MUST be an array of strings, numbers, or booleans. For `contains`, `startsWith`, and `endsWith`, `value` MUST be a string. For `gt`, `gte`, `lt`, and `lte`, `value` MUST be a number or a full SemVer 2.0.0 string. For `exists` and `notExists`, the condition MUST omit `value`. The schema MUST reject null, invalid types, and a missing required value.
 
 #### Scenario: Equality value
 - **WHEN** an `eq` or `neq` condition has a string, number, or boolean `value`
@@ -161,7 +161,7 @@ For context conditions using `eq` and `neq`, `value` MUST be a string, number, o
 - **THEN** the schema rejects the document
 
 #### Scenario: Ordering value is a string
-- **WHEN** a `gte` condition has a string `value`
+- **WHEN** a `gte` condition has a string `value` that is not a full SemVer 2.0.0 version
 - **THEN** the schema rejects the document
 
 #### Scenario: Equality omits value
@@ -411,14 +411,14 @@ A segment condition MUST have exactly `type: "SEGMENT"`, an `operator` of `"in"`
 - **WHEN** a segment condition contains an unsupported operator, an extra property, a missing or non-array value, a non-string or empty ID, or an exact duplicate ID
 - **THEN** the schema rejects the document
 ### Requirement: Custom context field declarations
-The schema MUST require `contextFields` as an array of objects containing exactly a non-empty string `id` and a `type` of `string`, `number`, or `boolean`. The id `identifier` MUST be reserved for the built-in field.
+The schema MUST require `contextFields` as an array of objects containing exactly a non-empty string `id` and a `type` of `string`, `number`, `boolean`, or `semver`. The id `identifier` MUST be reserved for the built-in field.
 
 #### Scenario: No custom fields
 - **WHEN** a valid document includes an empty `contextFields` array
 - **THEN** the schema accepts it
 
 #### Scenario: Supported field types
-- **WHEN** a document declares distinct custom fields using the three supported types
+- **WHEN** a document declares distinct custom fields using the four supported types
 - **THEN** the schema accepts the declarations
 
 #### Scenario: Invalid registry
@@ -430,4 +430,23 @@ Payload validation MUST reject repeated custom field ids using exact string equa
 
 #### Scenario: Duplicate ids with different types
 - **WHEN** two `contextFields` entries share an id and declare different types
+- **THEN** payload validation rejects the document
+
+### Requirement: Version condition operands follow the declared field type
+For feature rule and segment context conditions on a declared `semver` field, payload validation MUST allow only `eq`, `neq`, `gt`, `gte`, `lt`, `lte`, `in`, `notIn`, `exists`, and `notExists`. Every comparison operand and membership list entry MUST be a full SemVer 2.0.0 string. Payload validation MUST reject string ordering operands for any other field.
+
+#### Scenario: Version conditions load for rules and segments
+- **WHEN** a feature rule orders a declared `semver` field against `"2.1.0"` and a segment checks that field against a list of full versions
+- **THEN** payload validation accepts both conditions
+
+#### Scenario: Invalid version operand
+- **WHEN** a comparison operand or membership entry for a `semver` field is `"2.1"`, `"2"`, `"02.1.0"`, `"v2.1.0"`, or a JSON number
+- **THEN** payload validation rejects the document
+
+#### Scenario: Text operator on a version field
+- **WHEN** a context condition on a `semver` field uses `contains`, `startsWith`, or `endsWith`
+- **THEN** payload validation rejects the document
+
+#### Scenario: Version ordering operand on another field
+- **WHEN** a context condition uses `gte` with `"2.1.0"` on a non-`semver` field, the identifier, or an undeclared field
 - **THEN** payload validation rejects the document

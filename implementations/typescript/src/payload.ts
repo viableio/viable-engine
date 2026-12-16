@@ -42,7 +42,7 @@ export type TextCondition = {
 export type OrderCondition = {
   field: string;
   operator: typeof ConditionOperator.GT | typeof ConditionOperator.GTE | typeof ConditionOperator.LT | typeof ConditionOperator.LTE;
-  value: number;
+  value: number | string;
 };
 
 export type ExistsCondition = {
@@ -104,6 +104,7 @@ export const ContextFieldType = {
   STRING: "string",
   NUMBER: "number",
   BOOLEAN: "boolean",
+  SEMVER: "semver",
 } as const;
 
 export type ContextFieldType = (typeof ContextFieldType)[keyof typeof ContextFieldType];

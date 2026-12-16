@@ -178,5 +178,45 @@
     "sha1": "ec85dfa2087d91b68c30be51ecc1ba3b77a69a6c",
     "prefix": 260059726743677,
     "bucket": 9239
+  },
+  {
+    "featureId": "version-targeting",
+    "salt": null,
+    "value": "2.1",
+    "purpose": "rollout",
+    "input": "version-targeting::2.1:rollout",
+    "sha1": "3f023e5f0a0b51757d327f0146005fbe376ab41e",
+    "prefix": 69278868900363,
+    "bucket": 2461
+  },
+  {
+    "featureId": "version-targeting",
+    "salt": null,
+    "value": "2.1",
+    "purpose": "variant",
+    "input": "version-targeting::2.1:variant",
+    "sha1": "11b6bfaa61442acc98876a9bb88aa83d29939115",
+    "prefix": 19476597334340,
+    "bucket": 691
+  },
+  {
+    "featureId": "version-targeting",
+    "salt": null,
+    "value": "2.1.0+007",
+    "purpose": "rollout",
+    "input": "version-targeting::2.1.0+007:rollout",
+    "sha1": "c2d9c0bbb40cae73035e0f3c2a25bea995e4c3dc",
+    "prefix": 214240497218572,
+    "bucket": 7611
+  },
+  {
+    "featureId": "version-targeting",
+    "salt": null,
+    "value": "2.1.0+007",
+    "purpose": "variant",
+    "input": "version-targeting::2.1.0+007:variant",
+    "sha1": "fa437d306419fdf7ed59add1c2743378d8b47299",
+    "prefix": 275167770076185,
+    "bucket": 9775
   }
 ]

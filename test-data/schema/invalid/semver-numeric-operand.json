@@ -1,0 +1,39 @@
+{
+  "environmentId": "prod",
+  "schemaVersion": 1,
+  "revision": 1,
+  "revisionDate": "2026-12-11T05:00:00Z",
+  "segments": [],
+  "features": [
+    {
+      "id": "version-targeting",
+      "enabled": true,
+      "rules": [
+        {
+          "id": "version-rule",
+          "conditions": [
+            {
+              "type": "CONTEXT",
+              "field": "appVersion",
+              "operator": "gt",
+              "value": 2
+            }
+          ],
+          "rolloutWeight": 10000
+        }
+      ],
+      "variants": [
+        {
+          "id": null,
+          "weight": 10000
+        }
+      ]
+    }
+  ],
+  "contextFields": [
+    {
+      "id": "appVersion",
+      "type": "semver"
+    }
+  ]
+}
