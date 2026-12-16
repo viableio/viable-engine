@@ -105,6 +105,7 @@ export const ContextFieldType = {
   NUMBER: "number",
   BOOLEAN: "boolean",
   SEMVER: "semver",
+  DATETIME: "datetime",
 } as const;
 
 export type ContextFieldType = (typeof ContextFieldType)[keyof typeof ContextFieldType];

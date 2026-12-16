@@ -60,7 +60,7 @@
       "required": ["id", "type"],
       "properties": {
         "id": { "type": "string", "minLength": 1, "not": { "const": "identifier" } },
-        "type": { "enum": ["string", "number", "boolean", "semver"] }
+        "type": { "enum": ["string", "number", "boolean", "semver", "datetime"] }
       }
     },
     "weight": {

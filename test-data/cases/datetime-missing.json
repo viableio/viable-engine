@@ -1,0 +1,67 @@
+{
+  "payload": {
+    "environmentId": "prod",
+    "schemaVersion": 1,
+    "revision": 0,
+    "revisionDate": "2026-12-11T05:00:00Z",
+    "segments": [
+      {
+        "id": "signup",
+        "conditions": [
+          {
+            "field": "signedUpAt",
+            "operator": "notExists"
+          }
+        ]
+      }
+    ],
+    "features": [
+      {
+        "id": "flag",
+        "enabled": true,
+        "rules": [
+          {
+            "id": "signup-rule",
+            "conditions": [
+              {
+                "type": "CONTEXT",
+                "field": "signedUpAt",
+                "operator": "notExists"
+              },
+              {
+                "type": "SEGMENT",
+                "operator": "in",
+                "value": [
+                  "signup"
+                ]
+              }
+            ],
+            "rolloutWeight": 10000
+          }
+        ],
+        "variants": [
+          {
+            "id": null,
+            "weight": 10000
+          }
+        ]
+      }
+    ],
+    "contextFields": [
+      {
+        "id": "signedUpAt",
+        "type": "datetime"
+      }
+    ]
+  },
+  "featureId": "flag",
+  "context": {
+    "properties": {}
+  },
+  "expected": {
+    "featureId": "flag",
+    "enabled": true,
+    "reason": "RULE_MATCH",
+    "variantKey": null
+  }
+}

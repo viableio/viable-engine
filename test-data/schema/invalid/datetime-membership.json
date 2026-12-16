@@ -1,0 +1,27 @@
+{
+  "environmentId": "prod",
+  "schemaVersion": 1,
+  "revision": 0,
+  "revisionDate": "2026-12-11T05:00:00Z",
+  "segments": [
+    {
+      "id": "signed-up",
+      "conditions": [
+        {
+          "field": "signedUpAt",
+          "operator": "in",
+          "value": [
+            0
+          ]
+        }
+      ]
+    }
+  ],
+  "features": [],
+  "contextFields": [
+    {
+      "id": "signedUpAt",
+      "type": "datetime"
+    }
+  ]
+}
