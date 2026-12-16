@@ -163,7 +163,7 @@
       }
     },
     "featureRule": {
-      "description": "A feature rule matches when every condition matches. An empty conditions array matches.",
+      "description": "A feature rule matches within its active window when every condition matches. An empty conditions array satisfies the condition check.",
       "type": "object",
       "additionalProperties": false,
       "required": ["id", "conditions", "rolloutWeight"],
@@ -173,7 +173,9 @@
           "type": "array",
           "items": { "$ref": "#/$defs/featureRuleCondition" }
         },
-        "rolloutWeight": { "$ref": "#/$defs/weight" }
+        "rolloutWeight": { "$ref": "#/$defs/weight" },
+        "startTime": { "type": "integer", "description": "Inclusive start in Unix epoch milliseconds." },
+        "endTime": { "type": "integer", "description": "Exclusive end in Unix epoch milliseconds." }
       }
     },
     "variant": {

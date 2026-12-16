@@ -18,11 +18,11 @@ export const ContextKey = {
 
 export type EvaluationContext = {
   identifier?: string;
-  currentTime?: number;
+  currentTime?: number | null | undefined;
   properties?: Record<string, Scalar>;
 };
 
-type NormalizedContext = EvaluationContext & { currentTime: number };
+export type NormalizedContext = EvaluationContext & { currentTime: number };
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -38,9 +38,10 @@ export function normalizeContext(
     return undefined;
   }
 
-  const currentTime = Object.hasOwn(context, ContextKey.CURRENT_TIME)
+  const suppliedTime = Object.hasOwn(context, ContextKey.CURRENT_TIME)
     ? context[ContextKey.CURRENT_TIME]
-    : Date.now();
+    : undefined;
+  const currentTime = suppliedTime ?? Date.now();
   if (typeof currentTime !== "number" || !Number.isInteger(currentTime)) return undefined;
 
   const normalized: NormalizedContext = { currentTime };
@@ -179,8 +180,12 @@ function matchesSegmentCondition(
 export function featureRuleMatches(
   rule: FeatureRule,
   segments: Segment[],
-  context: EvaluationContext,
+  context: NormalizedContext,
 ): boolean {
+  const { currentTime } = context;
+  if (rule.startTime !== undefined && currentTime < rule.startTime) return false;
+  if (rule.endTime !== undefined && currentTime >= rule.endTime) return false;
+
   return rule.conditions.every((condition) =>
     condition.type === ConditionType.CONTEXT
       ? matchesCondition(condition, context)

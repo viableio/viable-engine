@@ -206,18 +206,39 @@ test("an unreadable diagnostic rule preserves the decision and the remaining tra
 });
 
 
-test("evaluation and explanation read the clock once only when currentTime is omitted", (t) => {
-  const now = t.mock.method(Date, "now", () => 1720000000000);
-  const engine = createEngine(orderedCase.payload);
+test("evaluation and explanation share one clock read for each nullish request time", (t) => {
+  const now = t.mock.method(Date, "now", () => 10);
+  const payload = structuredClone(orderedCase.payload);
+  const [first, second, third] = payload.features[0].rules;
+  Object.assign(first, { startTime: 11 });
+  Object.assign(second, { startTime: 10, endTime: 11 });
+  Object.assign(third, { endTime: 10 });
+  const engine = createEngine(payload);
   const { featureId, context, expected } = orderedCase;
 
-  assert.deepEqual(engine.evaluate(featureId, { ...context, currentTime: 0 }), expected);
-  assert.deepEqual(engine.explain(featureId, { ...context, currentTime: 0 }).result, expected);
-  assert.deepEqual(engine.evaluate(featureId, { ...context, currentTime: -1 }), expected);
+  for (const currentTime of [0, -1, "10", 10.5, Infinity, NaN]) {
+    const input = { ...context, currentTime } as EvaluationContext;
+    const reason = Number.isInteger(currentTime)
+      ? EvaluationReason.RULE_MATCH
+      : EvaluationReason.ERROR;
+    assert.equal(engine.evaluate(featureId, input).reason, reason);
+    assert.equal(engine.explain(featureId, input).result.reason, reason);
+  }
   assert.equal(now.mock.callCount(), 0);
 
   assert.deepEqual(engine.evaluate(featureId, context), expected);
   assert.equal(now.mock.callCount(), 1);
-  assert.deepEqual(engine.explain(featureId, context).result, expected);
+  assert.deepEqual(engine.evaluate(featureId, { ...context, currentTime: null }), expected);
   assert.equal(now.mock.callCount(), 2);
+  assert.deepEqual(engine.explain(featureId, { ...context, currentTime: undefined }), {
+    result: expected,
+    trace: {
+      rules: [
+        { ruleId: first.id, matched: false, selected: false },
+        { ruleId: second.id, matched: true, selected: true },
+        { ruleId: third.id, matched: false, selected: false },
+      ],
+    },
+  });
+  assert.equal(now.mock.callCount(), 3);
 });

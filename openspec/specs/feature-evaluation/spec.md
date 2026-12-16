@@ -105,7 +105,7 @@ Every evaluation result MUST include a `reason` from `FEATURE_NOT_FOUND`, `FEATU
 - **THEN** evaluation returns `enabled: false` and `BUCKET_VALUE_INVALID`
 
 ### Requirement: Feature rules match all conditions
-A feature rule MUST match exactly when every condition in its `conditions` array matches. Both context and segment conditions contribute to the conjunction. An empty conditions array MUST match.
+A feature rule MUST match exactly when it is within its active window and every condition in its `conditions` array matches. Both context and segment conditions contribute to the conjunction. An empty conditions array MUST satisfy the condition check.
 
 #### Scenario: One condition fails
 - **WHEN** one condition matches and another fails in the same rule
@@ -140,12 +140,20 @@ A feature rule MUST match exactly when every condition in its `conditions` array
 - **THEN** the rule does not match
 
 #### Scenario: No conditions or segment references
-- **WHEN** a feature rule has an empty `conditions` array
+- **WHEN** a feature rule has an empty `conditions` array and is within its active window
 - **THEN** the rule matches
 
 #### Scenario: Later feature rule matches
 - **WHEN** an earlier feature rule fails a segment condition and a later feature rule matches
 - **THEN** evaluation applies the later rule's rollout
+
+#### Scenario: Later rule follows an inactive rule
+- **WHEN** an earlier rule is outside its active window and a later rule matches
+- **THEN** evaluation applies the later rule's rollout
+
+#### Scenario: All rules are inactive
+- **WHEN** an enabled feature has rules and every rule is outside its active window
+- **THEN** evaluation returns `enabled: false` and `NO_RULE_MATCH`
 
 ### Requirement: Segment conditions determine membership
 A segment MUST apply exactly when all conditions in its `conditions` array match, using the same condition semantics as feature rules. A segment with an empty conditions array MUST apply.
@@ -315,7 +323,7 @@ On a loaded payload, `explain` MUST accept the same feature id and context as `e
 
 ### Requirement: Explanation reports feature rules in payload order
 
-For a known feature and valid context, `trace.rules` MUST contain one entry per feature rule in payload order. Each entry MUST include `ruleId`, `matched` using the existing conditions and segment semantics, and boolean `selected`. Only the rule that controls rollout MUST have `selected: true`. An unreadable rule match MUST be represented as `matched: null`.
+For a known feature and valid context, `trace.rules` MUST contain one entry per feature rule in payload order. Each entry MUST include `ruleId`, `matched` using the rule’s active window and conditions, and boolean `selected`. Only the rule that controls rollout MUST have `selected: true`. An unreadable rule match MUST be represented as `matched: null`.
 
 #### Scenario: A later rule also matches
 
@@ -331,6 +339,10 @@ For a known feature and valid context, `trace.rules` MUST contain one entry per 
 
 - **WHEN** reading a context attribute throws while checking a rule outside the decision path
 - **THEN** that rule reports `matched: null` and `selected: false`, and the evaluation decision is preserved
+
+#### Scenario: Explanation includes inactive rules
+- **WHEN** a rule outside its active window precedes or follows the selected rule
+- **THEN** its trace entry reports `matched: false` and `selected: false`
 
 ### Requirement: Explanation reports the rollout bucket used
 
@@ -375,7 +387,7 @@ A segment condition MUST resolve segment IDs by exact string equality. An undefi
 - **WHEN** a segment condition has an empty `value` array
 - **THEN** `in` fails and `notIn` matches
 ### Requirement: Evaluation context carries request fields
-An evaluation context MUST be an object with optional `identifier` (string), `currentTime` (integer Unix epoch milliseconds), and `properties` (object of custom field values). Evaluation MUST reject an invalid context with `enabled: false` and `ERROR`.
+An evaluation context MUST be an object with optional `identifier` (string), `currentTime` (integer Unix epoch milliseconds, null, or undefined), and `properties` (object of custom field values). Evaluation MUST reject an invalid context with `enabled: false` and `ERROR`.
 
 #### Scenario: Empty context
 - **WHEN** the caller supplies an empty object or an empty `properties` object
@@ -405,12 +417,43 @@ Each supplied custom property MUST be declared in `contextFields` and its value 
 - **THEN** evaluation returns `enabled: false` and `ERROR`, even if the property is unused or selected for bucketing
 
 ### Requirement: Omitted request time uses the evaluation clock
-Evaluation MUST resolve an omitted `currentTime` from the evaluating runtime's current Unix epoch milliseconds once per invocation. A supplied valid timestamp MUST be used as-is. The timestamp MUST have no effect on condition matching or bucketing.
+Evaluation MUST resolve a null, undefined, or omitted `currentTime` from the evaluating runtime's current Unix epoch milliseconds once per invocation. A supplied valid timestamp MUST be used as-is. The same resolved timestamp MUST be used for all rule windows, including in explanation traces. Request time MUST remain outside condition field lookup and bucketing.
 
 #### Scenario: Local and remote defaults
-- **WHEN** time is omitted from a request
+- **WHEN** time is null, undefined, or omitted from a request
 - **THEN** remote evaluation uses the server clock and local evaluation uses the SDK runtime clock
 
 #### Scenario: Request metadata is outside field lookup
 - **WHEN** a condition uses `field: "currentTime"` and the request provides time but has no custom property with that id
 - **THEN** the condition treats the field as missing
+
+### Requirement: Feature rule active window
+A rule MUST be within its active window when each supplied bound is satisfied. The start bound requires `startTime <= currentTime`. The end bound requires `currentTime < endTime`. An omitted bound MUST impose no restriction.
+
+#### Scenario: Inclusive start
+- **WHEN** request time is exactly a rule's start and the rule has no end
+- **THEN** the rule is within its active window
+
+#### Scenario: Before the start
+- **WHEN** request time is one millisecond before a rule's start
+- **THEN** the rule is outside its active window
+
+#### Scenario: Immediately before the end
+- **WHEN** request time is one millisecond before a rule's end and the rule has no start
+- **THEN** the rule is within its active window
+
+#### Scenario: Exclusive end
+- **WHEN** request time is exactly a rule's end or later
+- **THEN** the rule is outside its active window
+
+#### Scenario: Two bounds
+- **WHEN** a rule supplies both bounds and request time is strictly between them
+- **THEN** the rule is within its active window
+
+#### Scenario: No bounds
+- **WHEN** a rule omits both bounds
+- **THEN** the rule is within its active window at any request time
+
+#### Scenario: Empty window
+- **WHEN** a rule's start is equal to or later than its end
+- **THEN** the rule is outside its active window at any request time

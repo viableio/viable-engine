@@ -1,0 +1,68 @@
+{
+  "payload": {
+    "environmentId": "prod",
+    "schemaVersion": 1,
+    "revision": 1,
+    "revisionDate": "2026-12-11T05:00:00Z",
+    "segments": [],
+    "features": [
+      {
+        "id": "flag",
+        "enabled": true,
+        "rules": [
+          {
+            "conditions": [
+              {
+                "type": "CONTEXT",
+                "operator": "eq",
+                "value": "gold",
+                "field": "tier"
+              },
+              {
+                "type": "CONTEXT",
+                "operator": "eq",
+                "value": "pro",
+                "field": "plan"
+              }
+            ],
+            "rolloutWeight": 10000,
+            "id": "00000000-0000-4000-8000-000000000001",
+            "startTime": 0
+          }
+        ],
+        "variants": [
+          {
+            "id": null,
+            "weight": 10000,
+            "payload": {
+              "theme": "blue"
+            }
+          }
+        ]
+      }
+    ],
+    "contextFields": [
+      {
+        "id": "plan",
+        "type": "string"
+      },
+      {
+        "id": "tier",
+        "type": "string"
+      }
+    ]
+  },
+  "featureId": "flag",
+  "context": {
+    "properties": {
+      "tier": "gold",
+      "plan": "free"
+    },
+    "currentTime": 0
+  },
+  "expected": {
+    "featureId": "flag",
+    "enabled": false,
+    "reason": "NO_RULE_MATCH"
+  }
+}
