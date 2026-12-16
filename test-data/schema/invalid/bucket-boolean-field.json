@@ -1,0 +1,53 @@
+{
+  "environmentId": "prod",
+  "schemaVersion": 1,
+  "revision": 1,
+  "revisionDate": "2026-12-11T05:00:00Z",
+  "segments": [],
+  "features": [
+    {
+      "id": "flag",
+      "enabled": true,
+      "rules": [
+        {
+          "conditions": [],
+          "rolloutWeight": 9999,
+          "id": "00000000-0000-4000-8000-000000000001"
+        }
+      ],
+      "variants": [
+        {
+          "id": "a",
+          "weight": 2000,
+          "payload": {
+            "theme": "blue"
+          }
+        },
+        {
+          "id": "b",
+          "weight": 5000,
+          "payload": {
+            "theme": "blue"
+          }
+        },
+        {
+          "id": "c",
+          "weight": 3000,
+          "payload": {
+            "theme": "green"
+          }
+        }
+      ],
+      "salt": "salt",
+      "bucket": {
+        "field": "key"
+      }
+    }
+  ],
+  "contextFields": [
+    {
+      "id": "key",
+      "type": "boolean"
+    }
+  ]
+}

@@ -60,7 +60,7 @@
       "required": ["id", "type"],
       "properties": {
         "id": { "type": "string", "minLength": 1, "not": { "const": "identifier" } },
-        "type": { "enum": ["string", "number", "boolean", "semver"] }
+        "type": { "enum": ["string", "number", "boolean", "semver", "datetime"] }
       }
     },
     "weight": {
@@ -207,7 +207,11 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "field": { "type": "string", "default": "identifier" }
+            "field": {
+              "type": "string",
+              "default": "identifier",
+              "description": "Selects identifier or a declared string context field. Payload validation checks field declarations. An empty selector uses identifier."
+            }
           }
         },
         "rules": {

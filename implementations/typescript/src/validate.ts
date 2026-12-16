@@ -3,7 +3,8 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Ajv2020 } from "ajv/dist/2020.js";
-import { ConditionOperator, ConditionType, ContextFieldType, type Condition, type RulesDocument } from "./payload.ts";
+import { ConditionOperator, ConditionType, ContextFieldType, type Condition, type ContextField, type RulesDocument } from "./payload.ts";
+import { ContextKey } from "./evaluate.ts";
 import { parseSemVer } from "./semver.ts";
 import { MAX_WEIGHT } from "./weights.ts";
 
@@ -57,41 +58,52 @@ function collectionRulesPass(document: RulesDocument): boolean {
   return document.features.every((feature) => variantsPass(feature.variants));
 }
 
-function versionConditionIsValid(condition: Condition, versionFields: ReadonlySet<string>): boolean {
-  const isVersion = versionFields.has(condition.field);
+function fieldConditionIsValid(condition: Condition, fieldType: ContextField["type"] | undefined): boolean {
+  const isVersion = fieldType === ContextFieldType.SEMVER;
+  const isDatetime = fieldType === ContextFieldType.DATETIME;
   switch (condition.operator) {
     case ConditionOperator.EXISTS:
     case ConditionOperator.NOT_EXISTS:
       return true;
     case ConditionOperator.EQ:
     case ConditionOperator.NEQ:
+      if (isDatetime) return Number.isSafeInteger(condition.value);
       return !isVersion || parseSemVer(condition.value) !== undefined;
     case ConditionOperator.IN:
     case ConditionOperator.NOT_IN:
-      return !isVersion || condition.value.every((value) => parseSemVer(value) !== undefined);
+      return !isDatetime && (!isVersion || condition.value.every((value) => parseSemVer(value) !== undefined));
     case ConditionOperator.GT:
     case ConditionOperator.GTE:
     case ConditionOperator.LT:
     case ConditionOperator.LTE:
+      if (isDatetime) return Number.isSafeInteger(condition.value);
       return isVersion ? parseSemVer(condition.value) !== undefined : typeof condition.value === "number";
     case ConditionOperator.CONTAINS:
     case ConditionOperator.STARTS_WITH:
     case ConditionOperator.ENDS_WITH:
-      return !isVersion;
+      return !isVersion && !isDatetime;
   }
 }
 
-function versionConditionsPass(document: RulesDocument): boolean {
-  const versionFields = new Set(document.contextFields
-    .filter(({ type }) => type === ContextFieldType.SEMVER)
-    .map(({ id }) => id));
+function fieldConditionsPass(document: RulesDocument): boolean {
+  const fieldTypes = new Map(document.contextFields.map(({ id, type }) => [id, type]));
   return document.segments.every(({ conditions }) =>
-    conditions.every((condition) => versionConditionIsValid(condition, versionFields))
+    conditions.every((condition) => fieldConditionIsValid(condition, fieldTypes.get(condition.field)))
   ) && document.features.every(({ rules }) =>
     rules.every(({ conditions }) => conditions.every((condition) =>
-      condition.type === ConditionType.SEGMENT || versionConditionIsValid(condition, versionFields)
+      condition.type === ConditionType.SEGMENT || fieldConditionIsValid(condition, fieldTypes.get(condition.field))
     ))
   );
+}
+
+function bucketFieldsPass(document: RulesDocument): boolean {
+  const stringFields = new Set(document.contextFields
+    .filter(({ type }) => type === ContextFieldType.STRING)
+    .map(({ id }) => id));
+  return document.features.every(({ bucket }) => {
+    const field = bucket?.field || ContextKey.IDENTIFIER;
+    return field === ContextKey.IDENTIFIER || stringFields.has(field);
+  });
 }
 
 export function isValidPayload(document: unknown): boolean {
@@ -99,7 +111,7 @@ export function isValidPayload(document: unknown): boolean {
     return false;
   }
   const payload = document as RulesDocument;
-  return collectionRulesPass(payload) && versionConditionsPass(payload);
+  return collectionRulesPass(payload) && bucketFieldsPass(payload) && fieldConditionsPass(payload);
 }
 
 export function schemaErrors(document: unknown): string {
@@ -110,7 +122,10 @@ export function schemaErrors(document: unknown): string {
   if (!collectionRulesPass(payload)) {
     return "id uniqueness or variant allocation total failed";
   }
-  if (!versionConditionsPass(payload)) {
+  if (!bucketFieldsPass(payload)) {
+    return "bucket.field must select identifier or a declared string field";
+  }
+  if (!fieldConditionsPass(payload)) {
     return "condition operator or operand is incompatible with its field type";
   }
   return "";

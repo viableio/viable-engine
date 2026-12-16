@@ -110,7 +110,7 @@ export class EvaluationEngine {
         : undefined;
       const salt = feature.salt ?? null;
 
-      if ((isPartialRollout || needsVariantBucket) && bucketValue === undefined) {
+      if ((isPartialRollout || needsVariantBucket) && typeof bucketValue !== "string") {
         return { featureId, enabled: false, reason: EvaluationReason.BUCKET_VALUE_INVALID };
       }
       if (isPartialRollout && bucketValue !== undefined) {

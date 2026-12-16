@@ -386,15 +386,19 @@ A feature MAY include `salt` as a string, including an empty string. The schema 
 - **THEN** the schema rejects the document
 
 ### Requirement: Feature bucket configuration
-A feature MAY include `bucket`, an object whose only property is optional string `field`. An omitted or empty `field` MUST default to `identifier`. The schema MUST reject unknown bucket properties and non-string field values.
+A feature MAY include `bucket`, an object whose only property is optional string `field`. An omitted or empty `field` MUST default to `identifier`. The schema MUST reject unknown bucket properties and non-string field values. Payload validation MUST reject explicit selectors other than `identifier`, the empty string, or a declared `string` context field.
 
 #### Scenario: Bucket configuration
-- **WHEN** a feature supplies a bucket with a string `field`, including the empty string, or an empty bucket object
+- **WHEN** a feature selects `identifier` or a declared `string` field, supplies an empty field selector, or supplies an empty bucket object
 - **THEN** the schema accepts the document
 
 #### Scenario: Invalid bucket configuration
 - **WHEN** `field` is non-string or the bucket contains an unknown property, including `contextType` or `attribute`
 - **THEN** the schema rejects the document
+
+#### Scenario: Ineligible bucket selector
+- **WHEN** a feature selects an undeclared context field or a field declared as `number`, `boolean`, `semver`, or `datetime`
+- **THEN** payload validation rejects the document even if evaluation would bypass hashing
 
 ### Requirement: Segment condition fields
 A segment condition MUST have exactly `type: "SEGMENT"`, an `operator` of `"in"` or `"notIn"`, and a `value` array of non-empty segment ID strings. IDs MUST be unique within each array using exact string equality. Empty arrays and IDs absent from the payload MUST be accepted.
@@ -411,14 +415,14 @@ A segment condition MUST have exactly `type: "SEGMENT"`, an `operator` of `"in"`
 - **WHEN** a segment condition contains an unsupported operator, an extra property, a missing or non-array value, a non-string or empty ID, or an exact duplicate ID
 - **THEN** the schema rejects the document
 ### Requirement: Custom context field declarations
-The schema MUST require `contextFields` as an array of objects containing exactly a non-empty string `id` and a `type` of `string`, `number`, `boolean`, or `semver`. The id `identifier` MUST be reserved for the built-in field.
+The schema MUST require `contextFields` as an array of objects containing exactly a non-empty string `id` and a `type` of `string`, `number`, `boolean`, `semver`, or `datetime`. The id `identifier` MUST be reserved for the built-in field.
 
 #### Scenario: No custom fields
 - **WHEN** a valid document includes an empty `contextFields` array
 - **THEN** the schema accepts it
 
 #### Scenario: Supported field types
-- **WHEN** a document declares distinct custom fields using the four supported types
+- **WHEN** a document declares distinct custom fields using all five supported types
 - **THEN** the schema accepts the declarations
 
 #### Scenario: Invalid registry
@@ -449,4 +453,19 @@ For feature rule and segment context conditions on a declared `semver` field, pa
 
 #### Scenario: Version ordering operand on another field
 - **WHEN** a context condition uses `gte` with `"2.1.0"` on a non-`semver` field, the identifier, or an undeclared field
+- **THEN** payload validation rejects the document
+
+### Requirement: Datetime condition operands follow the declared field type
+For feature rule and segment conditions on declared `datetime` fields, payload validation MUST allow only `eq`, `neq`, `lt`, `lte`, `gt`, `gte`, `exists`, and `notExists`. Comparison operands MUST be Unix epoch milliseconds encoded as JSON integers from −9007199254740991 through 9007199254740991, inclusive. Presence conditions MUST omit `value`.
+
+#### Scenario: Signed epoch operands
+- **WHEN** a rule compares a datetime field to zero and a segment compares it to a negative epoch timestamp
+- **THEN** payload validation accepts both operands
+
+#### Scenario: Invalid operand
+- **WHEN** a datetime comparison uses a fractional number, an integer outside the safe range, a string, a boolean, or an omitted operand
+- **THEN** payload validation rejects the document
+
+#### Scenario: Unsupported operator or presence operand
+- **WHEN** a datetime condition uses a membership or text operator, or supplies a value with a presence operator
 - **THEN** payload validation rejects the document

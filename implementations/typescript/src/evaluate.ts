@@ -67,6 +67,10 @@ export function normalizeContext(
       // Validate data properties without triggering a field read during rule matching.
       const descriptor = Object.getOwnPropertyDescriptor(properties, key);
       const value: unknown = descriptor && "value" in descriptor ? descriptor.value : properties[key];
+      if (type === ContextFieldType.DATETIME) {
+        if (!Number.isSafeInteger(value)) return undefined;
+        continue;
+      }
       if (type === ContextFieldType.SEMVER) {
         if (typeof value !== "string") return undefined;
         const version = parseSemVer(MINOR_VERSION.test(value) ? value + ".0" : value);

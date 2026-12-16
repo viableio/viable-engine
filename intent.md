@@ -20,15 +20,17 @@ A JSON Schema will verify the JSON payload.
 
 ## Current evaluation contract
 
-The payload declares custom context fields in `contextFields`, an array of field ids and their types. A request context can supply a string `identifier`, an integer `currentTime` in Unix epoch milliseconds, and a `properties` object. Each custom property must be declared and match one of four types: `string`, `number`, `boolean`, or `semver`.
+The payload declares custom context fields in `contextFields`, an array of field ids and their types. A request context can supply a string `identifier`, an integer `currentTime` in Unix epoch milliseconds, and a `properties` object. Each custom property must be declared and match one of five types: `string`, `number`, `boolean`, `semver`, or `datetime`.
 
-A `semver` context value is a full SemVer 2.0.0 string or bare `MAJOR.MINOR` shorthand that compares as `MAJOR.MINOR.0`. Version condition operands, including each membership list entry, require full SemVer 2.0.0 strings. Equality, ordering, and membership use SemVer precedence and ignore build metadata. Presence operators check whether the property was supplied. A malformed supplied version invalidates the context and returns `ERROR`. Bucketing uses the supplied version string verbatim.
+A `semver` context value is a full SemVer 2.0.0 string or bare `MAJOR.MINOR` shorthand that compares as `MAJOR.MINOR.0`. Version condition operands, including each membership list entry, require full SemVer 2.0.0 strings. Equality, ordering, and membership use SemVer precedence and ignore build metadata. Presence operators check whether the property was supplied. A malformed supplied version invalidates the context and returns `ERROR`.
+
+A `datetime` context value and its comparison operands use signed safe integers representing Unix epoch milliseconds. Feature rules and segments support `eq`, `neq`, `lt`, `lte`, `gt`, `gte`, `exists`, and `notExists`. Presence operators omit the operand. Only `notExists` matches an omitted datetime property. An invalid supplied value returns `ERROR`.
 
 If `currentTime` is null, undefined, or omitted, the evaluator reads its clock once per invocation. Remote evaluation uses the server clock, and local evaluation uses the SDK runtime clock.
 
 Feature rules can specify optional `startTime` and `endTime` bounds as integer Unix epoch milliseconds. A rule can match when `startTime <= currentTime` if the start is supplied, and `currentTime < endTime` if the end is supplied. The rule must also satisfy its conditions. An omitted bound imposes no restriction.
 
-Feature and segment conditions select the identifier or a custom property through `field`. Rollout and variant allocation use `bucket.field`, which defaults to `identifier`.
+Feature and segment conditions select the identifier or a custom property through `field`. Rollout and variant allocation use `bucket.field`, which defaults to `identifier`. Payload loading rejects any other selector unless it names a declared `string` field.
 
 ## What problem this solves
 

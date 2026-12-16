@@ -48,7 +48,7 @@
     "contextFields": [
       {
         "id": "key",
-        "type": "boolean"
+        "type": "string"
       }
     ]
   },
@@ -56,7 +56,7 @@
   "context": {
     "identifier": "other",
     "properties": {
-      "key": false
+      "key": "0"
     }
   },
   "expected": {
@@ -86,8 +86,8 @@
           "selected": true
         }
       ],
-      "rolloutBucket": 18,
-      "variantAllocationBucket": 3559
+      "rolloutBucket": 444,
+      "variantAllocationBucket": 3149
     }
   }
 }

@@ -1,0 +1,38 @@
+{
+  "environmentId": "prod",
+  "schemaVersion": 1,
+  "revision": 0,
+  "revisionDate": "2026-12-11T05:00:00Z",
+  "segments": [],
+  "features": [
+    {
+      "id": "flag",
+      "enabled": true,
+      "rules": [
+        {
+          "id": "signed-up",
+          "conditions": [
+            {
+              "type": "CONTEXT",
+              "field": "signedUpAt",
+              "operator": "lt"
+            }
+          ],
+          "rolloutWeight": 10000
+        }
+      ],
+      "variants": [
+        {
+          "id": null,
+          "weight": 10000
+        }
+      ]
+    }
+  ],
+  "contextFields": [
+    {
+      "id": "signedUpAt",
+      "type": "datetime"
+    }
+  ]
+}
