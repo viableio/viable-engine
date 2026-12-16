@@ -1,0 +1,58 @@
+{
+  "environmentId": "prod",
+  "schemaVersion": 1,
+  "revision": 1,
+  "revisionDate": "2026-12-11T05:00:00Z",
+  "contextFields": [
+    {
+      "id": "appVersion",
+      "type": "semver"
+    }
+  ],
+  "segments": [],
+  "features": [
+    {
+      "id": "version-targeting",
+      "enabled": true,
+      "rules": [
+        {
+          "id": "version-rule",
+          "conditions": [
+            {
+              "type": "CONTEXT",
+              "field": "appVersion",
+              "operator": "eq",
+              "value": "2.1.0"
+            },
+            {
+              "type": "CONTEXT",
+              "field": "appVersion",
+              "operator": "gte",
+              "value": "2.1.0"
+            },
+            {
+              "type": "CONTEXT",
+              "field": "appVersion",
+              "operator": "lte",
+              "value": "2.1.0"
+            }
+          ],
+          "rolloutWeight": 2462
+        }
+      ],
+      "variants": [
+        {
+          "id": "a",
+          "weight": 5000
+        },
+        {
+          "id": "b",
+          "weight": 5000
+        }
+      ],
+      "bucket": {
+        "field": "appVersion"
+      }
+    }
+  ]
+}

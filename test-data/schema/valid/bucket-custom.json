@@ -20,5 +20,10 @@
       ]
     }
   ],
-  "contextFields": []
+  "contextFields": [
+    {
+      "id": "key",
+      "type": "string"
+    }
+  ]
 }

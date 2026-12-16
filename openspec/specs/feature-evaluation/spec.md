@@ -296,11 +296,11 @@ When a variant is selected, evaluation MUST return `enabled: true`, reason `RULE
 - **THEN** evaluation returns `RULE_MATCH` and the selected variant's ID as `variantKey` and omits the payload
 
 ### Requirement: Bucket attribute serialization
-For bucketing, strings MUST be used verbatim and booleans MUST use `true` or `false`. Finite numbers MUST be interpreted as IEEE 754 binary64 and written as exact decimals without rounding, exponent notation, leading zeros (except before a decimal point), or trailing fractional zeros. Negative zero MUST use `0`. Non-finite numbers MUST be ineligible.
+The selected identifier or string property MUST be hashed verbatim.
 
-#### Scenario: Binary64 decimal encoding
-- **WHEN** the bucket value is the binary64 number 0.1 or 1.0
-- **THEN** the hash input uses `0.1000000000000000055511151231257827021181583404541015625` or `1`, respectively
+#### Scenario: String is used verbatim
+- **WHEN** a bucket selects the string value `"001"`
+- **THEN** the hash input uses `001` as its value component
 
 ### Requirement: Explanation returns the evaluation decision
 
@@ -459,7 +459,7 @@ A rule MUST be within its active window when each supplied bound is satisfied. T
 - **THEN** the rule is outside its active window at any request time
 
 ### Requirement: Version context values accept minor shorthand
-A supplied `semver` value MUST be a JSON string containing a full SemVer 2.0.0 version or bare `MAJOR.MINOR`. The shorthand MUST follow SemVer numeric component rules and compare as `MAJOR.MINOR.0`. A malformed supplied version MUST invalidate the context before rule matching. A bucket using a valid version field MUST hash the original string.
+A supplied `semver` value MUST be a JSON string containing a full SemVer 2.0.0 version or bare `MAJOR.MINOR`. The shorthand MUST follow SemVer numeric component rules and compare as `MAJOR.MINOR.0`. A malformed supplied version MUST invalidate the context before rule matching.
 
 #### Scenario: Minor shorthand compares with patch zero
 - **WHEN** the context supplies `"2.1"` and the condition compares it with `"2.1.0"` using `eq`
@@ -468,10 +468,6 @@ A supplied `semver` value MUST be a JSON string containing a full SemVer 2.0.0 v
 #### Scenario: Malformed supplied version
 - **WHEN** a declared version property is supplied as `"2"`, `"v2.1.0"`, `"02.1"`, `"2.01.0"`, `"2.1-rc.1"`, `"2.1.0-rc.01"`, `" 2.1.0"`, or a JSON number
 - **THEN** evaluation returns `enabled: false` and `ERROR` even if the property is unused
-
-#### Scenario: Version bucket uses the supplied string
-- **WHEN** a rollout or variant bucket selects a version property supplied as `"2.1"`
-- **THEN** the hash input uses `2.1` as its value component
 
 ### Requirement: Version conditions compare by SemVer precedence
 Feature rule and segment conditions on `semver` fields MUST use SemVer 2.0.0 precedence for ordering. Equality and membership MUST match versions with equal precedence. For a present valid value, `neq` and `notIn` MUST negate their positive counterparts.
@@ -493,7 +489,7 @@ Feature rule and segment conditions on `semver` fields MUST use SemVer 2.0.0 pre
 - **THEN** only `notExists` matches
 
 ### Requirement: Datetime context values are epoch milliseconds
-A supplied `datetime` property MUST be a number representing Unix epoch milliseconds and an integer from −9007199254740991 through 9007199254740991, inclusive. An invalid value MUST invalidate the context before rule matching. A bucket using a valid datetime field MUST use the existing numeric bucket representation.
+A supplied `datetime` property MUST be a number representing Unix epoch milliseconds and an integer from −9007199254740991 through 9007199254740991, inclusive. An invalid value MUST invalidate the context before rule matching.
 
 #### Scenario: Valid epoch timestamps
 - **WHEN** a declared datetime property is zero or a signed integer within the allowed range
@@ -502,10 +498,6 @@ A supplied `datetime` property MUST be a number representing Unix epoch millisec
 #### Scenario: Invalid supplied timestamp
 - **WHEN** a datetime property is supplied as a date string, null, a fractional number, a non-finite number, or an integer outside the safe range
 - **THEN** evaluation returns `enabled: false` with `ERROR` even if the property is unused
-
-#### Scenario: Datetime used for bucketing
-- **WHEN** a datetime field and a number field carry the same numeric value and are each used for bucketing with otherwise identical hash inputs
-- **THEN** they produce the same bucket
 
 ### Requirement: Datetime conditions compare timestamps
 Feature rule and segment conditions on datetime properties MUST use numeric equality, inequality, and ordering for comparison operators. Presence operators MUST test whether the property was supplied. When the property is omitted, only `notExists` MUST match.

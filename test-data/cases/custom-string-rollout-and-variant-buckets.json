@@ -48,7 +48,7 @@
     "contextFields": [
       {
         "id": "key",
-        "type": "datetime"
+        "type": "string"
       }
     ]
   },
@@ -56,7 +56,7 @@
   "context": {
     "identifier": "other",
     "properties": {
-      "key": 0
+      "key": "0"
     }
   },
   "expected": {

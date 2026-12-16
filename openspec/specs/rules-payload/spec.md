@@ -386,15 +386,19 @@ A feature MAY include `salt` as a string, including an empty string. The schema 
 - **THEN** the schema rejects the document
 
 ### Requirement: Feature bucket configuration
-A feature MAY include `bucket`, an object whose only property is optional string `field`. An omitted or empty `field` MUST default to `identifier`. The schema MUST reject unknown bucket properties and non-string field values.
+A feature MAY include `bucket`, an object whose only property is optional string `field`. An omitted or empty `field` MUST default to `identifier`. The schema MUST reject unknown bucket properties and non-string field values. Payload validation MUST reject explicit selectors other than `identifier`, the empty string, or a declared `string` context field.
 
 #### Scenario: Bucket configuration
-- **WHEN** a feature supplies a bucket with a string `field`, including the empty string, or an empty bucket object
+- **WHEN** a feature selects `identifier` or a declared `string` field, supplies an empty field selector, or supplies an empty bucket object
 - **THEN** the schema accepts the document
 
 #### Scenario: Invalid bucket configuration
 - **WHEN** `field` is non-string or the bucket contains an unknown property, including `contextType` or `attribute`
 - **THEN** the schema rejects the document
+
+#### Scenario: Ineligible bucket selector
+- **WHEN** a feature selects an undeclared context field or a field declared as `number`, `boolean`, `semver`, or `datetime`
+- **THEN** payload validation rejects the document even if evaluation would bypass hashing
 
 ### Requirement: Segment condition fields
 A segment condition MUST have exactly `type: "SEGMENT"`, an `operator` of `"in"` or `"notIn"`, and a `value` array of non-empty segment ID strings. IDs MUST be unique within each array using exact string equality. Empty arrays and IDs absent from the payload MUST be accepted.

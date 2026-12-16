@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { ConditionOperator, ConditionType, ContextFieldType, type Condition, type ContextField, type RulesDocument } from "./payload.ts";
+import { ContextKey } from "./evaluate.ts";
 import { parseSemVer } from "./semver.ts";
 import { MAX_WEIGHT } from "./weights.ts";
 
@@ -95,12 +96,22 @@ function fieldConditionsPass(document: RulesDocument): boolean {
   );
 }
 
+function bucketFieldsPass(document: RulesDocument): boolean {
+  const stringFields = new Set(document.contextFields
+    .filter(({ type }) => type === ContextFieldType.STRING)
+    .map(({ id }) => id));
+  return document.features.every(({ bucket }) => {
+    const field = bucket?.field || ContextKey.IDENTIFIER;
+    return field === ContextKey.IDENTIFIER || stringFields.has(field);
+  });
+}
+
 export function isValidPayload(document: unknown): boolean {
   if (validateSchema(document) !== true) {
     return false;
   }
   const payload = document as RulesDocument;
-  return collectionRulesPass(payload) && fieldConditionsPass(payload);
+  return collectionRulesPass(payload) && bucketFieldsPass(payload) && fieldConditionsPass(payload);
 }
 
 export function schemaErrors(document: unknown): string {
@@ -110,6 +121,9 @@ export function schemaErrors(document: unknown): string {
   const payload = document as RulesDocument;
   if (!collectionRulesPass(payload)) {
     return "id uniqueness or variant allocation total failed";
+  }
+  if (!bucketFieldsPass(payload)) {
+    return "bucket.field must select identifier or a declared string field";
   }
   if (!fieldConditionsPass(payload)) {
     return "condition operator or operand is incompatible with its field type";
