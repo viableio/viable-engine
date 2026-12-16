@@ -40,13 +40,12 @@
           }
         ]
       }
-    ]
+    ],
+    "contextFields": []
   },
   "featureId": "flag",
   "context": {
-    "user": {
-      "id": "hal"
-    }
+    "identifier": "hal"
   },
   "expected": {
     "featureId": "flag",

@@ -13,9 +13,8 @@
           "conditions": [
             {
               "type": "CONTEXT",
-              "contextType": "user",
-              "attribute": "value",
-              "operator": "notExists"
+              "operator": "notExists",
+              "field": "value"
             }
           ],
           "rolloutWeight": 10000,
@@ -28,6 +27,12 @@
           "weight": 10000
         }
       ]
+    }
+  ],
+  "contextFields": [
+    {
+      "id": "value",
+      "type": "string"
     }
   ]
 }

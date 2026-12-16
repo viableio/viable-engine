@@ -9,16 +9,14 @@
         "id": "audience",
         "conditions": [
           {
-            "contextType": "user",
-            "attribute": "tier",
             "operator": "eq",
-            "value": "pro"
+            "value": "pro",
+            "field": "tier"
           },
           {
-            "contextType": "user",
-            "attribute": "active",
             "operator": "eq",
-            "value": true
+            "value": true,
+            "field": "active"
           }
         ]
       }
@@ -49,11 +47,21 @@
           }
         ]
       }
+    ],
+    "contextFields": [
+      {
+        "id": "active",
+        "type": "boolean"
+      },
+      {
+        "id": "tier",
+        "type": "string"
+      }
     ]
   },
   "featureId": "flag",
   "context": {
-    "user": {
+    "properties": {
       "tier": "pro",
       "active": false
     }

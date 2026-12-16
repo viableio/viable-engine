@@ -8,9 +8,8 @@
       "id": "yes",
       "conditions": [
         {
-          "contextType": "user",
-          "attribute": "active",
-          "operator": "exists"
+          "operator": "exists",
+          "field": "active"
         }
       ]
     },
@@ -37,6 +36,12 @@
           "weight": 10000
         }
       ]
+    }
+  ],
+  "contextFields": [
+    {
+      "id": "active",
+      "type": "string"
     }
   ]
 }

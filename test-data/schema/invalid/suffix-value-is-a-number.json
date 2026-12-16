@@ -13,10 +13,9 @@
           "conditions": [
             {
               "type": "CONTEXT",
-              "contextType": "user",
-              "attribute": "email",
               "operator": "endsWith",
-              "value": 42
+              "value": 42,
+              "field": "email"
             }
           ],
           "rolloutWeight": 10000,
@@ -29,6 +28,12 @@
           "weight": 10000
         }
       ]
+    }
+  ],
+  "contextFields": [
+    {
+      "id": "email",
+      "type": "number"
     }
   ]
 }

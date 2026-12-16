@@ -13,10 +13,9 @@
         "id": "no",
         "conditions": [
           {
-            "contextType": "user",
-            "attribute": "active",
             "operator": "eq",
-            "value": true
+            "value": true,
+            "field": "active"
           }
         ]
       }
@@ -30,10 +29,9 @@
             "conditions": [
               {
                 "type": "CONTEXT",
-                "contextType": "user",
-                "attribute": "active",
                 "operator": "eq",
-                "value": true
+                "value": true,
+                "field": "active"
               }
             ],
             "rolloutWeight": 10000,
@@ -47,11 +45,17 @@
           }
         ]
       }
+    ],
+    "contextFields": [
+      {
+        "id": "active",
+        "type": "boolean"
+      }
     ]
   },
   "featureId": "flag",
   "context": {
-    "user": {
+    "properties": {
       "active": true
     }
   },

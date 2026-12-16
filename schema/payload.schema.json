@@ -8,6 +8,7 @@
     "schemaVersion",
     "revision",
     "revisionDate",
+    "contextFields",
     "segments",
     "features"
   ],
@@ -33,6 +34,12 @@
       "type": "string",
       "format": "date-time"
     },
+    "contextFields": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/contextField"
+      }
+    },
     "segments": {
       "type": "array",
       "items": {
@@ -47,6 +54,15 @@
     }
   },
   "$defs": {
+    "contextField": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "not": { "const": "identifier" } },
+        "type": { "enum": ["string", "number", "boolean"] }
+      }
+    },
     "weight": {
       "type": "integer",
       "minimum": 0,
@@ -54,10 +70,9 @@
     },
     "contextCondition": {
       "type": "object",
-      "required": ["contextType", "attribute", "operator"],
+      "required": ["field", "operator"],
       "properties": {
-        "contextType": { "type": "string", "minLength": 1 },
-        "attribute": { "type": "string", "minLength": 1 }
+        "field": { "type": "string", "minLength": 1 }
       },
       "oneOf": [
         {
@@ -185,8 +200,7 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "contextType": { "type": "string", "default": "user" },
-            "attribute": { "type": "string", "default": "id" }
+            "field": { "type": "string", "default": "identifier" }
           }
         },
         "rules": {

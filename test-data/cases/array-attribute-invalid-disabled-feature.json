@@ -14,10 +14,9 @@
             "conditions": [
               {
                 "type": "CONTEXT",
-                "contextType": "user",
-                "attribute": "value",
                 "operator": "eq",
-                "value": true
+                "value": true,
+                "field": "value"
               }
             ],
             "rolloutWeight": 10000,
@@ -34,11 +33,21 @@
           }
         ]
       }
+    ],
+    "contextFields": [
+      {
+        "id": "unused",
+        "type": "string"
+      },
+      {
+        "id": "value",
+        "type": "boolean"
+      }
     ]
   },
   "featureId": "flag",
   "context": {
-    "user": {
+    "properties": {
       "unused": []
     }
   },

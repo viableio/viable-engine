@@ -14,10 +14,9 @@
             "conditions": [
               {
                 "type": "CONTEXT",
-                "contextType": "_user",
-                "attribute": "constructor",
                 "operator": "eq",
-                "value": "present"
+                "value": "present",
+                "field": "constructor"
               }
             ],
             "rolloutWeight": 10000,
@@ -31,11 +30,17 @@
           }
         ]
       }
+    ],
+    "contextFields": [
+      {
+        "id": "constructor",
+        "type": "string"
+      }
     ]
   },
   "featureId": "flag",
   "context": {
-    "_user": {
+    "properties": {
       "constructor": "present"
     }
   },

@@ -17,45 +17,6 @@ Evaluation MUST be invoked on a loaded payload. The invocation MUST take two inp
 - **WHEN** the caller has not loaded a payload
 - **THEN** evaluation cannot be invoked
 
-### Requirement: Context is a map of context types
-An evaluation context MUST map each key to one attribute object. Each attribute value MUST be a string, number, boolean, or null. Arrays and objects are invalid attribute values. Evaluation of an invalid context MUST return `enabled: false` and `ERROR`, except where the only invalid attribute is the bucket value needed for variant allocation after full rollout. A key that starts with `_` MUST be accepted.
-
-#### Scenario: Two context types
-- **WHEN** the context maps `user` and `company` to attribute objects
-- **THEN** the context is valid
-
-#### Scenario: JSON attribute values
-- **WHEN** an attribute object contains a string, a number, a boolean, and null
-- **THEN** the context is valid
-
-#### Scenario: Object attribute value
-- **WHEN** an attribute other than the bucket value needed for variant allocation after full rollout is an object or an array, including an empty array
-- **THEN** the context is invalid and evaluation returns `enabled: false` and `ERROR`
-
-#### Scenario: Empty attribute object
-- **WHEN** a context type maps to an empty object
-- **THEN** the context is valid
-
-#### Scenario: No context types
-- **WHEN** the context maps no names
-- **THEN** the context is valid
-
-#### Scenario: Context type value is not an object
-- **WHEN** a context type's value is a string, number, boolean, array, or null
-- **THEN** the context is not valid
-
-#### Scenario: Underscore later in the name
-- **WHEN** a context type is named `user_id` and maps to an attribute object
-- **THEN** the context is valid
-
-#### Scenario: Leading underscore key
-- **WHEN** the context maps `_user` to an attribute object
-- **THEN** the context is valid
-
-#### Scenario: Underscore key beside a context type
-- **WHEN** the context maps `user` to attributes and also has a `_company` entry
-- **THEN** the context is valid
-
 ### Requirement: Result carries featureId and enabled
 An evaluation result MUST include `featureId` and `enabled`. `featureId` MUST be the feature's id. `enabled` MUST be a boolean.
 
@@ -151,7 +112,7 @@ A feature rule MUST match exactly when every condition in its `conditions` array
 - **THEN** the rule does not match
 
 #### Scenario: All conditions match
-- **WHEN** every condition in a rule matches, including context conditions on different context types and any segment conditions
+- **WHEN** every condition in a rule matches, including context conditions on different fields and any segment conditions
 - **THEN** the rule matches
 
 #### Scenario: Deferred rule fields
@@ -202,15 +163,19 @@ A segment MUST apply exactly when all conditions in its `conditions` array match
 - **THEN** the segment applies
 
 ### Requirement: Conditions match context attributes
-Context conditions MUST look up the named context type and attribute by exact own key. If either is missing, only `notExists` MUST match. For any present JSON value, including null, `exists` MUST match and `notExists` MUST fail. Equality and membership MUST compare scalars by type and value. Text operators MUST match strings case-sensitively. Ordering MUST compare numbers. Text and ordering operators MUST fail for attributes of other types.
+Context conditions MUST resolve `field` by exact own key. The key `identifier` reads the built-in identifier and other keys read custom properties. If the field is missing, only `notExists` MUST match. A present value MUST match `exists` and fail `notExists`. Equality and membership MUST compare by type and value. Text operators MUST compare strings case-sensitively. Ordering MUST compare numbers. Text and ordering MUST fail for other types.
 
 #### Scenario: Missing attribute
-- **WHEN** the context type or attribute is missing
+- **WHEN** the selected identifier or custom property is absent or inherited
 - **THEN** `notExists` matches and every other condition fails, including `exists`, `neq`, and `notIn`
 
 #### Scenario: Present null
-- **WHEN** an attribute exists with the value null
-- **THEN** `exists` matches and `notExists`, equality, and membership operators fail
+- **WHEN** a custom property is present with a null value
+- **THEN** evaluation rejects the context with `ERROR` before evaluating any condition
+
+#### Scenario: Present falsy value
+- **WHEN** a field has an empty string, zero, or false
+- **THEN** `exists` matches and `notExists` fails
 
 #### Scenario: Strict scalar comparison
 - **WHEN** a condition compares the string `"2"` to the number `2`
@@ -218,25 +183,25 @@ Context conditions MUST look up the named context type and attribute by exact ow
 
 #### Scenario: Numeric ordering
 - **WHEN** `gte` checks for 2
-- **THEN** a numeric attribute of 2 matches and a string attribute of `"2"` fails
+- **THEN** a numeric field of 2 matches and a string field of `"2"` fails
 
 #### Scenario: Suffix matching
 - **WHEN** `endsWith` checks for `"@example.com"`
-- **THEN** `"ada@example.com"` matches, while `"ada@EXAMPLE.COM"`, `"ada@example.com.au"`, and a non-string attribute fail
+- **THEN** `"ada@example.com"` matches, while `"ada@EXAMPLE.COM"`, `"ada@example.com.au"`, and a non-string field fail
 
 #### Scenario: Empty suffix
 - **WHEN** `endsWith` checks for an empty string
-- **THEN** any string attribute matches
+- **THEN** any string field matches
 
 ### Requirement: Rollout selects a deterministic context bucket
-For a matching rule, a weight of 10000 MUST admit the context to variant selection and a weight of 0 MUST exclude the context without requiring a bucket attribute. For a weight between 1 and 9999, evaluation MUST use the configured context type and attribute, defaulting empty or absent values to `user` and `id` respectively. Missing or ineligible attributes MUST disable the feature.
+For a matching rule, a weight of 10000 MUST admit the context to variant selection and a weight of 0 MUST exclude the context without requiring a bucket attribute. For a weight between 1 and 9999, evaluation MUST use the field selected by `bucket.field`, defaulting an empty or absent selector to `identifier`. Missing or ineligible attributes MUST disable the feature.
 
 #### Scenario: Missing attribute at full rollout
 - **WHEN** the matching rule has a rollout weight of 10000 and the bucket attribute is missing
 - **THEN** rollout admits the context to variant selection without computing a rollout bucket
 
 #### Scenario: Missing or ineligible attribute at partial rollout
-- **WHEN** the matching rule has partial rollout and the bucket attribute is absent or null
+- **WHEN** the matching rule has partial rollout and the bucket attribute is absent
 - **THEN** the feature is disabled with reason `BUCKET_VALUE_INVALID` and no valid hash is produced
 
 #### Scenario: Zero rollout without a bucket value
@@ -244,8 +209,12 @@ For a matching rule, a weight of 10000 MUST admit the context to variant selecti
 - **THEN** the feature is disabled with reason `ROLLOUT_EXCLUDED` without generating a hash
 
 #### Scenario: Default bucket fields
-- **WHEN** bucket configuration is absent or its fields are empty
-- **THEN** the engine reads the `id` attribute of the `user` context type
+- **WHEN** bucket configuration is absent or its field selector is absent or empty
+- **THEN** the engine reads the built-in `identifier` when a bucket is needed
+
+#### Scenario: Explicit custom bucket field is missing
+- **WHEN** partial rollout selects a custom field and that property is missing even though the identifier is present
+- **THEN** evaluation returns `BUCKET_VALUE_INVALID`
 
 ### Requirement: Rollout hash calculation
 SHA-1 MUST hash UTF-8 `{featureId}:{salt}:{value}:{purpose}`, joining fields verbatim with colons, without escaping or Unicode normalization. Absent or null salt MUST use an empty string. Purpose MUST be `rollout` or `variant` for its corresponding bucket. Read the first six digest bytes as unsigned big-endian `prefix`. The bucket MUST equal `floor(prefix × 10000 / 2^48)` and range from 0 through 9999. Rollout MUST admit exactly when the bucket is below `rolloutWeight`.
@@ -274,11 +243,11 @@ Evaluation MUST select a variant only after the first matching rule's rollout ad
 - **THEN** evaluation returns `enabled: false` and `ROLLOUT_EXCLUDED`, omits the payload and `variantKey`, and stops before variant selection or any later rule
 
 #### Scenario: Partial rollout requires a bucket value
-- **WHEN** the matching rule has partial rollout, its bucket value is missing or null, and the feature has a sole variant with weight 10000
+- **WHEN** the matching rule has partial rollout, its bucket value is missing, and the feature has a sole variant with weight 10000
 - **THEN** evaluation returns `enabled: false` and `BUCKET_VALUE_INVALID`, and omits the payload and `variantKey`
 
 ### Requirement: Variants use stacked allocations
-For an eligible context and multiple variants, evaluation MUST use the feature's rollout bucket context type and attribute, including their defaults. Evaluation MUST select the first variant in array order whose cumulative weight strictly exceeds the variant bucket. A zero weight MUST receive no assignments.
+For an eligible context and multiple variants, evaluation MUST use the same field selection and default as rollout. Evaluation MUST select the first variant in array order whose cumulative weight strictly exceeds the variant bucket. A zero weight MUST receive no assignments.
 
 #### Scenario: Ordered allocations
 - **WHEN** an eligible context has a variant bucket of 1250, 2500, 6250, 7500, or 9375 and variant weights are 2000, 5000, and 3000 in array order
@@ -300,7 +269,7 @@ After rollout admits the context, evaluation MUST select a sole variant directly
 - **THEN** evaluation selects the sole variant and returns `enabled: true` with `RULE_MATCH`
 
 #### Scenario: Multiple variants at full rollout
-- **WHEN** the matching rule has full rollout, the feature has multiple variants, and the bucket attribute is missing, null, an array, or an object
+- **WHEN** the matching rule has full rollout, the feature has multiple variants, and the bucket attribute is missing
 - **THEN** evaluation returns `enabled: false` with `BUCKET_VALUE_INVALID` and omits both payload and `variantKey`
 
 ### Requirement: Selected variant determines the result
@@ -405,3 +374,43 @@ A segment condition MUST resolve segment IDs by exact string equality. An undefi
 #### Scenario: Empty segment list
 - **WHEN** a segment condition has an empty `value` array
 - **THEN** `in` fails and `notIn` matches
+### Requirement: Evaluation context carries request fields
+An evaluation context MUST be an object with optional `identifier` (string), `currentTime` (integer Unix epoch milliseconds), and `properties` (object of custom field values). Evaluation MUST reject an invalid context with `enabled: false` and `ERROR`.
+
+#### Scenario: Empty context
+- **WHEN** the caller supplies an empty object or an empty `properties` object
+- **THEN** the context is valid
+
+#### Scenario: Valid identifier and time
+- **WHEN** the caller supplies a string identifier and an integer time, including zero or a negative timestamp
+- **THEN** the context is valid
+
+#### Scenario: Invalid request shape
+- **WHEN** a supplied field has an invalid type, time is fractional or non-finite, or the context has an unknown top-level field such as a legacy context type or `remoteAddress`
+- **THEN** evaluation returns `enabled: false` with `ERROR`
+
+#### Scenario: Validation before feature evaluation
+- **WHEN** the context is invalid even if the feature is unknown or disabled, or a selected rule would bypass hashing
+- **THEN** evaluation returns `enabled: false` with `ERROR`
+
+### Requirement: Custom properties conform to the loaded registry
+Each supplied custom property MUST be declared in `contextFields` and its value MUST match the declared type without coercion. Numeric values MUST be finite. Declared fields MAY be omitted.
+
+#### Scenario: Valid properties
+- **WHEN** declared string, number, and boolean fields are supplied with matching values, including an empty string, zero, or false
+- **THEN** the context is valid
+
+#### Scenario: Invalid property
+- **WHEN** a supplied property is undeclared or contains a wrong-type value, including null, an object, or an array
+- **THEN** evaluation returns `enabled: false` and `ERROR`, even if the property is unused or selected for bucketing
+
+### Requirement: Omitted request time uses the evaluation clock
+Evaluation MUST resolve an omitted `currentTime` from the evaluating runtime's current Unix epoch milliseconds once per invocation. A supplied valid timestamp MUST be used as-is. The timestamp MUST have no effect on condition matching or bucketing.
+
+#### Scenario: Local and remote defaults
+- **WHEN** time is omitted from a request
+- **THEN** remote evaluation uses the server clock and local evaluation uses the SDK runtime clock
+
+#### Scenario: Request metadata is outside field lookup
+- **WHEN** a condition uses `field: "currentTime"` and the request provides time but has no custom property with that id
+- **THEN** the condition treats the field as missing

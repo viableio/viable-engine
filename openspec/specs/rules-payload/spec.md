@@ -18,10 +18,10 @@ The rules payload MUST be validated by one JSON Schema shared by every implement
 - **THEN** both accept it or both reject it
 
 ### Requirement: Document is one environment
-The payload MUST be a JSON object for a single environment. It MUST include `environmentId` as a non-empty string, `segments` as an array, and `features` as an array. The schema MUST reject a missing property, an empty `environmentId`, a non-string `environmentId`, or a payload that is not an object.
+The payload MUST be a JSON object for a single environment. It MUST include `environmentId` as a non-empty string, `segments` as an array, `features` as an array, and `contextFields` as an array. The schema MUST reject a missing property, an empty `environmentId`, a non-string `environmentId`, or a payload that is not an object.
 
 #### Scenario: Complete document
-- **WHEN** the document has a non-empty string `environmentId`, document metadata, and arrays for `segments` and `features`
+- **WHEN** the document has a non-empty string `environmentId`, document metadata, and arrays for `segments`, `features`, and `contextFields`
 - **THEN** the schema accepts the document
 
 #### Scenario: Missing environment id
@@ -103,10 +103,14 @@ Each segment MUST contain exactly two properties, a non-empty string `id` and a 
 - **THEN** the schema accepts the document
 
 ### Requirement: Condition identity
-A context condition MUST have non-empty string `contextType` and `attribute` fields with caller-defined values. Its `operator` MUST be one of `eq`, `neq`, `in`, `notIn`, `contains`, `startsWith`, `endsWith`, `gt`, `gte`, `lt`, `lte`, `exists`, or `notExists`. It MUST follow the operator's `value` rules. Feature rule context conditions MUST include `type: "CONTEXT"`. Segment context conditions MUST omit `type`. The schema MUST reject extra properties.
+A context condition MUST have a non-empty string `field`. Its `operator` MUST be one of `eq`, `neq`, `in`, `notIn`, `contains`, `startsWith`, `endsWith`, `gt`, `gte`, `lt`, `lte`, `exists`, or `notExists`. It MUST follow the operator's `value` rules. Feature rule context conditions MUST include `type: "CONTEXT"`. Segment context conditions MUST omit `type`. The schema MUST reject extra properties.
 
 #### Scenario: Caller-defined context type
-- **WHEN** a condition uses context type "device" or another non-empty string, with an attribute and a supported operator
+- **WHEN** a condition includes a legacy `contextType` property
+- **THEN** the schema rejects the document
+
+#### Scenario: Field selector
+- **WHEN** a condition uses `field: "identifier"` or a custom field id, with a supported operator
 - **THEN** the schema accepts the condition
 
 #### Scenario: Unknown operator
@@ -114,7 +118,11 @@ A context condition MUST have non-empty string `contextType` and `attribute` fie
 - **THEN** the schema rejects the document
 
 #### Scenario: Empty attribute
-- **WHEN** a condition's `attribute` is an empty string
+- **WHEN** a condition includes a legacy `attribute` property, even if empty
+- **THEN** the schema rejects the document
+
+#### Scenario: Empty field
+- **WHEN** a condition's `field` is an empty string
 - **THEN** the schema rejects the document
 
 #### Scenario: Typed and untyped context conditions
@@ -145,7 +153,7 @@ For context conditions using `eq` and `neq`, `value` MUST be a string, number, o
 - **THEN** the schema accepts the condition
 
 #### Scenario: Exists omits value
-- **WHEN** an `exists` condition has `contextType`, `attribute`, and `operator`, and no `value`
+- **WHEN** an `exists` condition has `field` and `operator`, and no `value`
 - **THEN** the schema accepts the condition
 
 #### Scenario: Exists includes value
@@ -366,14 +374,14 @@ A feature MAY include `salt` as a string, including an empty string. The schema 
 - **THEN** the schema rejects the document
 
 ### Requirement: Feature bucket configuration
-A feature MAY include `bucket`, an object containing optional string fields `contextType` and `attribute`. Their schema defaults are `user` and `id`, respectively. Empty strings are accepted. The schema MUST reject other bucket properties and non-string field values.
+A feature MAY include `bucket`, an object whose only property is optional string `field`. An omitted or empty `field` MUST default to `identifier`. The schema MUST reject unknown bucket properties and non-string field values.
 
 #### Scenario: Bucket configuration
-- **WHEN** a feature supplies `bucket` with string `contextType` and `attribute` fields, including empty strings
+- **WHEN** a feature supplies a bucket with a string `field`, including the empty string, or an empty bucket object
 - **THEN** the schema accepts the document
 
 #### Scenario: Invalid bucket configuration
-- **WHEN** a bucket field is non-string or the bucket has an unknown property
+- **WHEN** `field` is non-string or the bucket contains an unknown property, including `contextType` or `attribute`
 - **THEN** the schema rejects the document
 
 ### Requirement: Segment condition fields
@@ -390,3 +398,24 @@ A segment condition MUST have exactly `type: "SEGMENT"`, an `operator` of `"in"`
 #### Scenario: Invalid segment condition
 - **WHEN** a segment condition contains an unsupported operator, an extra property, a missing or non-array value, a non-string or empty ID, or an exact duplicate ID
 - **THEN** the schema rejects the document
+### Requirement: Custom context field declarations
+The schema MUST require `contextFields` as an array of objects containing exactly a non-empty string `id` and a `type` of `string`, `number`, or `boolean`. The id `identifier` MUST be reserved for the built-in field.
+
+#### Scenario: No custom fields
+- **WHEN** a valid document includes an empty `contextFields` array
+- **THEN** the schema accepts it
+
+#### Scenario: Supported field types
+- **WHEN** a document declares distinct custom fields using the three supported types
+- **THEN** the schema accepts the declarations
+
+#### Scenario: Invalid registry
+- **WHEN** the document omits `contextFields`, supplies a non-array, or includes an entry with a missing member, an empty id, an extra member, an unsupported type, or the reserved id
+- **THEN** the schema rejects the document
+
+### Requirement: Custom field ids are unique
+Payload validation MUST reject repeated custom field ids using exact string equality.
+
+#### Scenario: Duplicate ids with different types
+- **WHEN** two `contextFields` entries share an id and declare different types
+- **THEN** payload validation rejects the document

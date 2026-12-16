@@ -20,7 +20,8 @@
           }
         ]
       }
-    ]
+    ],
+    "contextFields": []
   },
   "featureId": "flag",
   "context": {},

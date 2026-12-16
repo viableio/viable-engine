@@ -31,7 +31,8 @@
           }
         ]
       }
-    ]
+    ],
+    "contextFields": []
   },
   "featureId": "flag",
   "context": {},

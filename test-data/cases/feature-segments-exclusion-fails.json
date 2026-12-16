@@ -13,10 +13,9 @@
         "id": "no",
         "conditions": [
           {
-            "contextType": "user",
-            "attribute": "active",
             "operator": "eq",
-            "value": true
+            "value": true,
+            "field": "active"
           }
         ]
       }
@@ -47,6 +46,12 @@
             "weight": 10000
           }
         ]
+      }
+    ],
+    "contextFields": [
+      {
+        "id": "active",
+        "type": "boolean"
       }
     ]
   },

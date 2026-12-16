@@ -10,8 +10,7 @@
       "enabled": true,
       "rules": [],
       "bucket": {
-        "contextType": "",
-        "attribute": ""
+        "field": ""
       },
       "variants": [
         {
@@ -20,5 +19,6 @@
         }
       ]
     }
-  ]
+  ],
+  "contextFields": []
 }

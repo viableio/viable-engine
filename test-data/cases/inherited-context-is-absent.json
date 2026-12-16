@@ -14,9 +14,8 @@
             "conditions": [
               {
                 "type": "CONTEXT",
-                "contextType": "constructor",
-                "attribute": "name",
-                "operator": "exists"
+                "operator": "exists",
+                "field": "name"
               }
             ],
             "rolloutWeight": 10000,
@@ -29,6 +28,12 @@
             "weight": 10000
           }
         ]
+      }
+    ],
+    "contextFields": [
+      {
+        "id": "name",
+        "type": "string"
       }
     ]
   },

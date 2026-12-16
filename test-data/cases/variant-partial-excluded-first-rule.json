@@ -46,18 +46,21 @@
         ],
         "salt": "salt",
         "bucket": {
-          "contextType": "org",
-          "attribute": "slug"
+          "field": "slug"
         }
+      }
+    ],
+    "contextFields": [
+      {
+        "id": "slug",
+        "type": "string"
       }
     ]
   },
   "featureId": "flag",
   "context": {
-    "user": {
-      "id": "ben"
-    },
-    "org": {
+    "identifier": "ben",
+    "properties": {
       "slug": "ada"
     }
   },

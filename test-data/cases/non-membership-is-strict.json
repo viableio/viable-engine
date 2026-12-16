@@ -14,12 +14,11 @@
             "conditions": [
               {
                 "type": "CONTEXT",
-                "contextType": "user",
-                "attribute": "value",
                 "operator": "notIn",
                 "value": [
                   2
-                ]
+                ],
+                "field": "value"
               }
             ],
             "rolloutWeight": 10000,
@@ -33,11 +32,17 @@
           }
         ]
       }
+    ],
+    "contextFields": [
+      {
+        "id": "value",
+        "type": "string"
+      }
     ]
   },
   "featureId": "flag",
   "context": {
-    "user": {
+    "properties": {
       "value": "2"
     }
   },

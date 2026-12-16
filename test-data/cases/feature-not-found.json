@@ -5,7 +5,8 @@
     "revision": 0,
     "revisionDate": "2026-12-11T05:00:00Z",
     "segments": [],
-    "features": []
+    "features": [],
+    "contextFields": []
   },
   "featureId": "missing",
   "context": {},

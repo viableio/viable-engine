@@ -8,13 +8,18 @@
       "id": "beta-users",
       "conditions": [
         {
-          "contextType": "user",
-          "attribute": "country",
           "operator": "regex",
-          "value": "a"
+          "value": "a",
+          "field": "country"
         }
       ]
     }
   ],
-  "features": []
+  "features": [],
+  "contextFields": [
+    {
+      "id": "country",
+      "type": "string"
+    }
+  ]
 }

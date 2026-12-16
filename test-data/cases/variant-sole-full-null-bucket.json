@@ -24,35 +24,26 @@
           }
         ]
       }
-    ]
+    ],
+    "contextFields": []
   },
   "featureId": "flag",
   "context": {
-    "user": {
-      "id": null
-    }
+    "identifier": null
   },
   "expected": {
     "featureId": "flag",
-    "enabled": true,
-    "reason": "RULE_MATCH",
-    "variantKey": null
+    "enabled": false,
+    "reason": "ERROR"
   },
   "expectedExplanation": {
     "result": {
       "featureId": "flag",
-      "enabled": true,
-      "reason": "RULE_MATCH",
-      "variantKey": null
+      "enabled": false,
+      "reason": "ERROR"
     },
     "trace": {
-      "rules": [
-        {
-          "ruleId": "00000000-0000-4000-8000-000000000001",
-          "matched": true,
-          "selected": true
-        }
-      ]
+      "rules": []
     }
   }
 }

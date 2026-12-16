@@ -8,13 +8,18 @@
       "id": "beta-users",
       "conditions": [
         {
-          "contextType": "user",
-          "attribute": "score",
           "operator": "gte",
-          "value": "1"
+          "value": "1",
+          "field": "score"
         }
       ]
     }
   ],
-  "features": []
+  "features": [],
+  "contextFields": [
+    {
+      "id": "score",
+      "type": "string"
+    }
+  ]
 }
