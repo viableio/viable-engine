@@ -22,7 +22,11 @@ A JSON Schema will verify the JSON payload.
 
 The payload declares custom context fields in `contextFields`, an array of field ids and their types. A request context can supply a string `identifier`, an integer `currentTime` in Unix epoch milliseconds, and a `properties` object. Each custom property must be declared and match its type, which can be string, number, or boolean.
 
-If the caller omits `currentTime`, the evaluating runtime supplies it from its clock. Feature and segment conditions select the identifier or a custom property through `field`. Rollout and variant allocation use `bucket.field`, which defaults to `identifier`. Top-level request time is reserved for future evaluation behavior.
+If `currentTime` is null, undefined, or omitted, the evaluator reads its clock once per invocation. Remote evaluation uses the server clock, and local evaluation uses the SDK runtime clock.
+
+Feature rules can specify optional `startTime` and `endTime` bounds as integer Unix epoch milliseconds. A rule can match when `startTime <= currentTime` if the start is supplied, and `currentTime < endTime` if the end is supplied. The rule must also satisfy its conditions. An omitted bound imposes no restriction.
+
+Feature and segment conditions select the identifier or a custom property through `field`. Rollout and variant allocation use `bucket.field`, which defaults to `identifier`.
 
 ## What problem this solves
 

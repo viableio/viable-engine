@@ -10,6 +10,7 @@ import {
   ContextKey,
   EvaluationReason,
   type EvaluationContext,
+  type NormalizedContext,
   type EvaluationExplanation,
   type EvaluationResult,
   type EvaluationTrace,
@@ -18,7 +19,7 @@ import {
 
 type DecisionTrace = {
   feature?: Feature;
-  context?: EvaluationContext;
+  context?: NormalizedContext;
   trace: EvaluationTrace;
 };
 

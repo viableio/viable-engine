@@ -1,0 +1,28 @@
+{
+  "environmentId": "prod",
+  "schemaVersion": 1,
+  "revision": 1,
+  "revisionDate": "2026-12-11T05:00:00Z",
+  "segments": [],
+  "features": [
+    {
+      "id": "flag",
+      "enabled": true,
+      "rules": [
+        {
+          "conditions": [],
+          "rolloutWeight": 10000,
+          "id": "00000000-0000-4000-8000-000000000001",
+          "endTime": "0"
+        }
+      ],
+      "variants": [
+        {
+          "id": null,
+          "weight": 10000
+        }
+      ]
+    }
+  ],
+  "contextFields": []
+}
