@@ -179,6 +179,7 @@
           "items": { "$ref": "#/$defs/featureRuleCondition" }
         },
         "rolloutWeight": { "$ref": "#/$defs/weight" },
+        "variantId": { "type": ["string", "null"], "minLength": 1, "description": "Pins a variant from this feature after rollout admits the context." },
         "startTime": { "type": "integer", "description": "Inclusive start in Unix epoch milliseconds." },
         "endTime": { "type": "integer", "description": "Exclusive end in Unix epoch milliseconds." }
       }

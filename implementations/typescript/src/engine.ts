@@ -104,7 +104,8 @@ export class EvaluationEngine {
       }
       const { variants } = feature;
       const isPartialRollout = matched.rolloutWeight !== MAX_WEIGHT;
-      const needsVariantBucket = variants.length > 1;
+      const { variantId } = matched;
+      const needsVariantBucket = variantId === undefined && variants.length > 1;
       const bucketValue = isPartialRollout || needsVariantBucket
         ? getContextField(context, feature.bucket?.field || ContextKey.IDENTIFIER)
         : undefined;
@@ -121,7 +122,9 @@ export class EvaluationEngine {
         }
       }
 
-      let variant: Variant | undefined = variants[0];
+      let variant: Variant | undefined = variantId === undefined
+        ? variants[0]
+        : variants.find(({ id }) => id === variantId);
       if (needsVariantBucket && bucketValue !== undefined) {
         const bucket = hashBucket(featureId, salt, bucketValue, HashPurpose.VARIANT);
         if (diagnostics !== undefined) diagnostics.trace.variantAllocationBucket = bucket;

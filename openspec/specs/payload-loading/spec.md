@@ -39,6 +39,10 @@ Load MUST fail for a document the rules-payload checks reject, and MUST NOT prod
 - **WHEN** load is given a document whose ids are not unique within a collection, or whose non-empty variant array has weights that do not sum to 10000
 - **THEN** load fails and produces no loaded payload
 
+#### Scenario: Pinned variant reference fails
+- **WHEN** load is given a document with a pin that does not resolve to a variant of the rule's feature
+- **THEN** load fails and produces no loaded payload
+
 ### Requirement: Retained document stays fixed
 After a successful load, the document the loaded payload provides MUST stay the document accepted at load time.
 

@@ -90,6 +90,7 @@ export type FeatureRule = {
   id: string;
   conditions: FeatureRuleCondition[];
   rolloutWeight: number;
+  variantId?: Variant["id"];
   startTime?: number;
   endTime?: number;
 };

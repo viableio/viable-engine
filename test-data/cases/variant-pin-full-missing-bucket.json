@@ -1,0 +1,106 @@
+{
+  "payload": {
+    "environmentId": "prod",
+    "schemaVersion": 1,
+    "revision": 1,
+    "revisionDate": "2026-12-11T05:00:00Z",
+    "segments": [],
+    "features": [
+      {
+        "id": "flag",
+        "enabled": true,
+        "rules": [
+          {
+            "id": "internal-testers",
+            "conditions": [
+              {
+                "type": "CONTEXT",
+                "field": "internal",
+                "operator": "eq",
+                "value": true
+              }
+            ],
+            "rolloutWeight": 10000,
+            "variantId": "b"
+          },
+          {
+            "id": "customers",
+            "conditions": [],
+            "rolloutWeight": 10000
+          }
+        ],
+        "variants": [
+          {
+            "id": "a",
+            "weight": 4000
+          },
+          {
+            "id": "b",
+            "weight": 0,
+            "payload": {
+              "theme": "green"
+            }
+          },
+          {
+            "id": null,
+            "weight": 6000
+          }
+        ],
+        "salt": "salt",
+        "bucket": {
+          "field": "slug"
+        }
+      }
+    ],
+    "contextFields": [
+      {
+        "id": "slug",
+        "type": "string"
+      },
+      {
+        "id": "internal",
+        "type": "boolean"
+      }
+    ]
+  },
+  "featureId": "flag",
+  "context": {
+    "properties": {
+      "internal": true
+    }
+  },
+  "expected": {
+    "featureId": "flag",
+    "enabled": true,
+    "reason": "RULE_MATCH",
+    "variantKey": "b",
+    "payload": {
+      "theme": "green"
+    }
+  },
+  "expectedExplanation": {
+    "result": {
+      "featureId": "flag",
+      "enabled": true,
+      "reason": "RULE_MATCH",
+      "variantKey": "b",
+      "payload": {
+        "theme": "green"
+      }
+    },
+    "trace": {
+      "rules": [
+        {
+          "ruleId": "internal-testers",
+          "matched": true,
+          "selected": true
+        },
+        {
+          "ruleId": "customers",
+          "matched": true,
+          "selected": false
+        }
+      ]
+    }
+  }
+}
