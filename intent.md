@@ -32,6 +32,8 @@ Feature rules can specify optional `startTime` and `endTime` bounds as integer U
 
 Feature and segment conditions select the identifier or a custom property through `field`. Rollout and variant allocation use `bucket.field`, which defaults to `identifier`. Payload loading rejects any other selector unless it names a declared `string` field.
 
+A feature rule can pin a variant with the optional `variantId` field. The ID must resolve on the same feature. Explicit null pins the null-ID variant, and omission uses the feature's weighted allocation. The first matching rule applies its rollout gate before variant selection. Once admitted, a pinned rule selects its variant directly, even at zero allocation weight, without computing a variant allocation bucket.
+
 ## What problem this solves
 
 Viable needs one evaluation result for a given payload and context, whether that evaluation runs inside an SDK or in the main app. Separate implementations must not drift.

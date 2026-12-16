@@ -1,0 +1,43 @@
+{
+  "environmentId": "prod",
+  "schemaVersion": 1,
+  "revision": 1,
+  "revisionDate": "2026-12-11T05:00:00Z",
+  "segments": [],
+  "features": [
+    {
+      "id": "new-checkout",
+      "enabled": false,
+      "rules": [
+        {
+          "id": "string-pin",
+          "conditions": [],
+          "rolloutWeight": 10000,
+          "variantId": "other"
+        }
+      ],
+      "variants": [
+        {
+          "id": null,
+          "weight": 4000
+        },
+        {
+          "id": "control",
+          "weight": 6000
+        }
+      ]
+    },
+    {
+      "id": "other-feature",
+      "enabled": true,
+      "rules": [],
+      "variants": [
+        {
+          "id": "other",
+          "weight": 10000
+        }
+      ]
+    }
+  ],
+  "contextFields": []
+}

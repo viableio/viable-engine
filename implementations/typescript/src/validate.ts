@@ -58,6 +58,14 @@ function collectionRulesPass(document: RulesDocument): boolean {
   return document.features.every((feature) => variantsPass(feature.variants));
 }
 
+function variantPinsPass(document: RulesDocument): boolean {
+  return document.features.every(({ rules, variants }) =>
+    rules.every(({ variantId }) =>
+      variantId === undefined || variants.some(({ id }) => id === variantId)
+    )
+  );
+}
+
 function fieldConditionIsValid(condition: Condition, fieldType: ContextField["type"] | undefined): boolean {
   const isVersion = fieldType === ContextFieldType.SEMVER;
   const isDatetime = fieldType === ContextFieldType.DATETIME;
@@ -111,7 +119,7 @@ export function isValidPayload(document: unknown): boolean {
     return false;
   }
   const payload = document as RulesDocument;
-  return collectionRulesPass(payload) && bucketFieldsPass(payload) && fieldConditionsPass(payload);
+  return collectionRulesPass(payload) && variantPinsPass(payload) && bucketFieldsPass(payload) && fieldConditionsPass(payload);
 }
 
 export function schemaErrors(document: unknown): string {
@@ -121,6 +129,9 @@ export function schemaErrors(document: unknown): string {
   const payload = document as RulesDocument;
   if (!collectionRulesPass(payload)) {
     return "id uniqueness or variant allocation total failed";
+  }
+  if (!variantPinsPass(payload)) {
+    return "rule variantId must reference a variant on its feature";
   }
   if (!bucketFieldsPass(payload)) {
     return "bucket.field must select identifier or a declared string field";

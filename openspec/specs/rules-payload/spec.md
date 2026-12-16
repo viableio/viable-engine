@@ -200,7 +200,7 @@ Each feature MUST have a non-empty string `id`, a boolean `enabled`, a `rules` a
 - **THEN** the schema rejects the document
 
 ### Requirement: Feature rule fields
-Each feature rule MUST include a non-empty string `id`, an array of typed `conditions`, and an integer `rolloutWeight` from 0 through 10000 inclusive. A feature rule MAY also include `startTime` and `endTime`, each an integer Unix epoch timestamp in milliseconds. Each condition MUST declare `type` as `"CONTEXT"` or `"SEGMENT"`.
+Each feature rule MUST include a non-empty string `id`, an array of typed `conditions`, and an integer `rolloutWeight` from 0 through 10000 inclusive. A feature rule MAY also include `startTime` and `endTime`, each an integer Unix epoch timestamp in milliseconds. A rule with a pin MUST express it as `variantId` with a non-empty string or null. Each condition MUST declare `type` as `"CONTEXT"` or `"SEGMENT"`.
 
 #### Scenario: Rule in range
 - **WHEN** a feature rule has an `id`, `conditions`, and a `rolloutWeight` of 0, 1250, or 10000
@@ -244,6 +244,14 @@ Each feature rule MUST include a non-empty string `id`, an array of typed `condi
 
 #### Scenario: Invalid rule bound
 - **WHEN** a rule supplies either bound as null, a string, or a fractional number
+- **THEN** the schema rejects the document
+
+#### Scenario: Optional pin has a valid shape
+- **WHEN** an otherwise valid rule omits `variantId` or supplies a non-empty string or null
+- **THEN** the schema accepts the rule
+
+#### Scenario: Pin has an invalid shape
+- **WHEN** a rule supplies an empty string, number, boolean, array, or object as `variantId`
 - **THEN** the schema rejects the document
 
 ### Requirement: Feature rule combination
@@ -468,4 +476,15 @@ For feature rule and segment conditions on declared `datetime` fields, payload v
 
 #### Scenario: Unsupported operator or presence operand
 - **WHEN** a datetime condition uses a membership or text operator, or supplies a value with a presence operator
+- **THEN** payload validation rejects the document
+
+### Requirement: A rule pin references a variant on its feature
+Payload validation MUST resolve a present `variantId` against the containing feature's variant IDs using exact equality. It MUST reject an unresolved pin.
+
+#### Scenario: Pin resolves on its feature
+- **WHEN** a rule pins an ID present on a variant of its feature, including null
+- **THEN** payload validation accepts the reference
+
+#### Scenario: Pin is unresolved on its feature
+- **WHEN** a rule pins an ID absent from its feature's variants, including an ID present only on another feature or null with no null-ID variant
 - **THEN** payload validation rejects the document
