@@ -11,6 +11,10 @@
     {
       "id": "no",
       "conditions": []
+    },
+    {
+      "id": "Yes",
+      "conditions": []
     }
   ],
   "features": [

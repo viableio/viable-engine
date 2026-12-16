@@ -66,3 +66,25 @@ test("load schema fixtures", async () => {
 
   assert.throws(() => createEngine(JSON.stringify(complete.document)));
 });
+
+test("condition load errors identify the owner, position, and reason", async () => {
+  const fixtures = await loadFixtures(invalidDir);
+  const rule = /feature "flag" rule "00000000-0000-4000-8000-000000000001" condition\[0\]/;
+  const verifyError = (name: string, location: RegExp, reason: RegExp): void => {
+    const { document } = fixtureNamed(fixtures, name);
+    assert.throws(() => createEngine(document), (error: Error) => {
+      assert.match(error.message, location);
+      assert.match(error.message, reason);
+      return true;
+    });
+  };
+
+  verifyError("segment-not-in-mixed-missing.json", rule, /unknown segment ID "missing"/);
+  verifyError("undeclared-rule-presence-field.json", rule, /unknown context field "currentTime"/);
+  verifyError("undeclared-segment-presence-field.json", /segment "audience" condition\[0\]/, /unknown context field "misspelled"/);
+  verifyError("ordering-on-string-field.json", rule, /operator gte is incompatible with string field/);
+  verifyError("identifier-numeric-operand.json", /segment "audience" condition\[0\]/, /requires a string operand/);
+  verifyError("mixed-membership-operands.json", rule, /requires a string operand.*value\[0\]/);
+  verifyError("exists-includes-value.json", /segment "beta-users" condition\[0\]/, /must omit value/);
+  verifyError("not-exists-includes-value.json", rule, /must omit value/);
+});

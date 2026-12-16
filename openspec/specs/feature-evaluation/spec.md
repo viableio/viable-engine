@@ -124,8 +124,8 @@ A feature rule MUST match exactly when it is within its active window and every 
 - **THEN** the rule matches
 
 #### Scenario: Undefined references
-- **WHEN** an inclusion condition includes an undefined ID and an ID of a segment that applies, and all other rule conditions match
-- **THEN** the rule matches
+- **WHEN** an inclusion condition includes an undefined ID and an ID of a defined segment
+- **THEN** load rejects the payload before evaluation can match the rule
 
 #### Scenario: No referenced segment applies
 - **WHEN** every context condition matches but a segment condition fails
@@ -174,7 +174,7 @@ A segment MUST apply exactly when all conditions in its `conditions` array match
 Context conditions MUST resolve `field` by exact own key. The key `identifier` reads the built-in identifier and other keys read custom properties. If the field is missing, only `notExists` MUST match. A present value MUST match `exists` and fail `notExists`. Except on `semver` fields, equality and membership MUST compare by type and value, and ordering MUST compare numbers and fail for other types. Text operators MUST compare strings case-sensitively and fail for non-string values.
 
 #### Scenario: Missing attribute
-- **WHEN** the selected identifier or custom property is absent or inherited
+- **WHEN** the selected identifier or declared custom property is absent or inherited
 - **THEN** `notExists` matches and every other condition fails, including `exists`, `neq`, and `notIn`
 
 #### Scenario: Present null
@@ -186,16 +186,16 @@ Context conditions MUST resolve `field` by exact own key. The key `identifier` r
 - **THEN** `exists` matches and `notExists` fails
 
 #### Scenario: Strict scalar comparison
-- **WHEN** a condition compares the string `"2"` to the number `2`
-- **THEN** `eq` and `in` with that number as the only list entry fail, and their negations match
+- **WHEN** a string condition compares the value `"02"` to the operand `"2"`
+- **THEN** `eq` and `in` with that string as the only list entry fail, and their negations match
 
 #### Scenario: Numeric ordering
 - **WHEN** `gte` checks for 2
-- **THEN** a numeric field of 2 matches and a string field of `"2"` fails
+- **THEN** a numeric field of 2 matches and a numeric field of 1 fails
 
 #### Scenario: Suffix matching
 - **WHEN** `endsWith` checks for `"@example.com"`
-- **THEN** `"ada@example.com"` matches, while `"ada@EXAMPLE.COM"`, `"ada@example.com.au"`, and a non-string field fail
+- **THEN** `"ada@example.com"` matches, while `"ada@EXAMPLE.COM"` and `"ada@example.com.au"` fail
 
 #### Scenario: Empty suffix
 - **WHEN** `endsWith` checks for an empty string
@@ -373,14 +373,14 @@ The trace MUST include `variantAllocationBucket` when the decision computes a va
 - **THEN** the trace omits `variantAllocationBucket`
 
 ### Requirement: Segment membership conditions
-A segment condition MUST resolve segment IDs by exact string equality. An undefined ID MUST contribute no membership. The `in` operator MUST match if any listed segment applies. The `notIn` operator MUST match if none applies.
+A segment condition MUST resolve segment IDs by exact string equality. The `in` operator MUST match if any listed segment applies. The `notIn` operator MUST match if none applies.
 
 #### Scenario: One listed segment applies
-- **WHEN** at least one listed segment applies and other IDs refer to segments that do not apply or are undefined
+- **WHEN** at least one listed segment applies and other IDs refer to segments that do not apply
 - **THEN** `in` matches and `notIn` fails
 
 #### Scenario: No listed segment applies
-- **WHEN** every listed ID is undefined or refers to a segment that does not apply
+- **WHEN** every listed ID refers to a segment that does not apply
 - **THEN** `in` fails and `notIn` matches
 
 #### Scenario: Empty segment list

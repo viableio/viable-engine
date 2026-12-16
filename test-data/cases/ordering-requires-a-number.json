@@ -34,14 +34,14 @@
     "contextFields": [
       {
         "id": "value",
-        "type": "string"
+        "type": "number"
       }
     ]
   },
   "featureId": "flag",
   "context": {
     "properties": {
-      "value": "2"
+      "value": 1
     }
   },
   "expected": {

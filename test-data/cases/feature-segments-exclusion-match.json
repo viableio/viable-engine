@@ -31,7 +31,6 @@
                 "type": "SEGMENT",
                 "operator": "notIn",
                 "value": [
-                  "missing",
                   "no"
                 ]
               }

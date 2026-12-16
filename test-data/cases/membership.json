@@ -16,9 +16,9 @@
                 "type": "CONTEXT",
                 "operator": "in",
                 "value": [
-                  false,
+                  "silver",
                   "gold",
-                  2
+                  "bronze"
                 ],
                 "field": "value"
               }

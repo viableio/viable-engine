@@ -41,8 +41,7 @@
           "operator": "in",
           "value": [
             "gold",
-            1,
-            true
+            "silver"
           ],
           "field": "tier"
         },
@@ -121,7 +120,7 @@
               "operator": "in",
               "value": [
                 "beta-users",
-                "missing-segment"
+                "empty-conditions"
               ]
             }
           ],
