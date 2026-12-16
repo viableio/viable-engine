@@ -8,105 +8,89 @@
       "id": "beta-users",
       "conditions": [
         {
-          "contextType": "user",
-          "attribute": "country",
           "operator": "eq",
-          "value": "AU"
+          "value": "AU",
+          "field": "country"
         },
         {
-          "contextType": "user",
-          "attribute": "nickname",
           "operator": "neq",
-          "value": "guest"
+          "value": "guest",
+          "field": "nickname"
         },
         {
-          "contextType": "user",
-          "attribute": "age",
           "operator": "eq",
-          "value": 21
+          "value": 21,
+          "field": "age"
         },
         {
-          "contextType": "user",
-          "attribute": "score",
           "operator": "neq",
-          "value": 0
+          "value": 0,
+          "field": "score"
         },
         {
-          "contextType": "device",
-          "attribute": "mobile",
           "operator": "eq",
-          "value": true
+          "value": true,
+          "field": "mobile"
         },
         {
-          "contextType": "user",
-          "attribute": "blocked",
           "operator": "neq",
-          "value": false
+          "value": false,
+          "field": "blocked"
         },
         {
-          "contextType": "user",
-          "attribute": "tier",
           "operator": "in",
           "value": [
             "gold",
             1,
             true
-          ]
+          ],
+          "field": "tier"
         },
         {
-          "contextType": "user",
-          "attribute": "role",
           "operator": "notIn",
           "value": [
             "banned"
-          ]
+          ],
+          "field": "role"
         },
         {
-          "contextType": "user",
-          "attribute": "email",
           "operator": "contains",
-          "value": "@"
+          "value": "@",
+          "field": "email"
         },
         {
-          "contextType": "user",
-          "attribute": "name",
           "operator": "startsWith",
-          "value": "A"
+          "value": "A",
+          "field": "name"
         },
         {
-          "contextType": "user",
-          "attribute": "email",
           "operator": "endsWith",
-          "value": "@example.com"
+          "value": "@example.com",
+          "field": "email"
         },
         {
-          "contextType": "user",
-          "attribute": "score",
           "operator": "gt",
-          "value": 1
+          "value": 1,
+          "field": "score"
         },
         {
-          "contextType": "user",
-          "attribute": "score",
           "operator": "gte",
-          "value": 1
+          "value": 1,
+          "field": "score"
         },
         {
-          "contextType": "user",
-          "attribute": "score",
           "operator": "lt",
-          "value": 100
+          "value": 100,
+          "field": "score"
         },
         {
-          "contextType": "user",
-          "attribute": "score",
           "operator": "lte",
-          "value": 100
+          "value": 100,
+          "field": "score"
         },
         {
-          "contextType": "user",
-          "attribute": "email",
-          "operator": "exists"
+          "operator": "exists",
+          "field": "email"
         }
       ]
     },
@@ -128,10 +112,9 @@
           "conditions": [
             {
               "type": "CONTEXT",
-              "contextType": "org",
-              "attribute": "plan",
               "operator": "eq",
-              "value": "pro"
+              "value": "pro",
+              "field": "plan"
             },
             {
               "type": "SEGMENT",
@@ -149,9 +132,8 @@
           "conditions": [
             {
               "type": "CONTEXT",
-              "contextType": "user",
-              "attribute": "id",
-              "operator": "exists"
+              "operator": "exists",
+              "field": "identifier"
             }
           ],
           "rolloutWeight": 0,
@@ -212,6 +194,52 @@
           "weight": 10000
         }
       ]
+    }
+  ],
+  "contextFields": [
+    {
+      "id": "age",
+      "type": "number"
+    },
+    {
+      "id": "blocked",
+      "type": "boolean"
+    },
+    {
+      "id": "country",
+      "type": "string"
+    },
+    {
+      "id": "email",
+      "type": "string"
+    },
+    {
+      "id": "mobile",
+      "type": "boolean"
+    },
+    {
+      "id": "name",
+      "type": "string"
+    },
+    {
+      "id": "nickname",
+      "type": "string"
+    },
+    {
+      "id": "plan",
+      "type": "string"
+    },
+    {
+      "id": "role",
+      "type": "string"
+    },
+    {
+      "id": "score",
+      "type": "number"
+    },
+    {
+      "id": "tier",
+      "type": "string"
     }
   ]
 }

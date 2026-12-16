@@ -1,0 +1,98 @@
+{
+  "payload": {
+    "environmentId": "prod",
+    "schemaVersion": 1,
+    "revision": 1,
+    "revisionDate": "2026-12-11T05:00:00Z",
+    "segments": [],
+    "features": [
+      {
+        "id": "flag",
+        "enabled": true,
+        "rules": [
+          {
+            "conditions": [
+              {
+                "type": "CONTEXT",
+                "field": "identifier",
+                "operator": "exists"
+              },
+              {
+                "type": "CONTEXT",
+                "field": "isMember",
+                "operator": "exists"
+              },
+              {
+                "type": "CONTEXT",
+                "field": "seats",
+                "operator": "exists"
+              }
+            ],
+            "rolloutWeight": 10000,
+            "id": "00000000-0000-4000-8000-000000000001"
+          },
+          {
+            "conditions": [
+              {
+                "type": "CONTEXT",
+                "operator": "eq",
+                "value": true,
+                "field": "second"
+              }
+            ],
+            "rolloutWeight": 10000,
+            "id": "00000000-0000-4000-8000-000000000002"
+          },
+          {
+            "conditions": [
+              {
+                "type": "CONTEXT",
+                "operator": "eq",
+                "value": true,
+                "field": "third"
+              }
+            ],
+            "rolloutWeight": 10000,
+            "id": "00000000-0000-4000-8000-000000000003"
+          }
+        ],
+        "variants": [
+          {
+            "id": null,
+            "weight": 10000,
+            "payload": {
+              "theme": "blue"
+            }
+          }
+        ]
+      }
+    ],
+    "contextFields": [
+      {
+        "id": "isMember",
+        "type": "boolean"
+      },
+      {
+        "id": "seats",
+        "type": "number"
+      }
+    ]
+  },
+  "featureId": "flag",
+  "context": {
+    "identifier": "",
+    "properties": {
+      "isMember": false,
+      "seats": 0
+    }
+  },
+  "expected": {
+    "featureId": "flag",
+    "enabled": true,
+    "reason": "RULE_MATCH",
+    "payload": {
+      "theme": "blue"
+    },
+    "variantKey": null
+  }
+}

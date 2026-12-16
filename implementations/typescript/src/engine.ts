@@ -1,13 +1,14 @@
-import type { Feature, RulesDocument, Scalar, Variant } from "./payload.ts";
+import type { ContextFieldType, Feature, RulesDocument, Variant } from "./payload.ts";
 import { isInRollout, selectVariant } from "./rollout.ts";
 import { hashBucket, HashPurpose } from "./hash.ts";
 import { isValidPayload, schemaErrors } from "./validate.ts";
 import { MAX_WEIGHT } from "./weights.ts";
 import {
   featureRuleMatches,
-  isValidContext,
+  getContextField,
+  normalizeContext,
+  ContextKey,
   EvaluationReason,
-  type BucketAttribute,
   type EvaluationContext,
   type EvaluationExplanation,
   type EvaluationResult,
@@ -17,36 +18,19 @@ import {
 
 type DecisionTrace = {
   feature?: Feature;
+  context?: EvaluationContext;
   trace: EvaluationTrace;
 };
 
-const DEFAULT_CONTEXT_TYPE = "user";
-const DEFAULT_ATTRIBUTE = "id";
 const NO_ROLLOUT = 0;
-
-function getBucketAttribute(feature: Feature): BucketAttribute {
-  return {
-    contextType: feature.bucket?.contextType || DEFAULT_CONTEXT_TYPE,
-    attribute: feature.bucket?.attribute || DEFAULT_ATTRIBUTE,
-  };
-}
-
-function getBucketValue({ contextType, attribute }: BucketAttribute, context: EvaluationContext): Scalar | undefined {
-  if (!Object.hasOwn(context, contextType)) return undefined;
-
-  const attributes = context[contextType];
-  const value = attributes && Object.hasOwn(attributes, attribute) ? attributes[attribute] : undefined;
-  return typeof value === "string" || typeof value === "boolean" ||
-    (typeof value === "number" && Number.isFinite(value))
-    ? value
-    : undefined;
-}
 
 export class EvaluationEngine {
   readonly document: RulesDocument;
+  readonly #contextFields: ReadonlyMap<string, ContextFieldType>;
 
   constructor(document: RulesDocument) {
     this.document = document;
+    this.#contextFields = new Map(document.contextFields.map(({ id, type }) => [id, type]));
   }
 
   evaluate(
@@ -59,13 +43,14 @@ export class EvaluationEngine {
   explain(featureId: string, context: EvaluationContext): EvaluationExplanation {
     const diagnostics: DecisionTrace = { trace: { rules: [] } };
     const result = this.#decide(featureId, context, diagnostics);
-    const { feature, trace } = diagnostics;
+    const { feature, trace, context: normalized } = diagnostics;
+    if (normalized === undefined) return { result, trace };
     const remainingRules = feature?.rules.slice(trace.rules.length) ?? [];
 
     for (const rule of remainingRules) {
       let matched: boolean | null = null;
       try {
-        matched = featureRuleMatches(rule, this.document.segments, context);
+        matched = featureRuleMatches(rule, this.document.segments, normalized);
       } catch {
         // Keep the decision and continue tracing the remaining rules.
       }
@@ -75,22 +60,22 @@ export class EvaluationEngine {
     return { result, trace };
   }
 
-  #decide(featureId: string, context: EvaluationContext, diagnostics?: DecisionTrace): EvaluationResult {
+  #decide(featureId: string, input: EvaluationContext, diagnostics?: DecisionTrace): EvaluationResult {
     try {
-      const contextValid = isValidContext(context);
-      const feature = this.document.features.find((item) => item.id === featureId);
-      // A full rollout can report an invalid allocation attribute separately from invalid context.
-      if (!contextValid && (
-        !feature?.enabled || feature.variants.length < 2 ||
-        !isValidContext(context, getBucketAttribute(feature))
-      )) {
+      const context = normalizeContext(input, this.#contextFields);
+      if (context === undefined) {
         return { featureId, enabled: false, reason: EvaluationReason.ERROR };
       }
+
+      const feature = this.document.features.find((item) => item.id === featureId);
       if (feature === undefined) {
         return { featureId, enabled: false, reason: EvaluationReason.FEATURE_NOT_FOUND };
       }
 
-      if (diagnostics !== undefined) diagnostics.feature = feature;
+      if (diagnostics !== undefined) {
+        diagnostics.feature = feature;
+        diagnostics.context = context;
+      }
 
       if (!feature.enabled) {
         return { featureId, enabled: false, reason: EvaluationReason.FEATURE_DISABLED };
@@ -109,9 +94,6 @@ export class EvaluationEngine {
         entry.selected = entry.matched;
         return entry.matched;
       });
-      if (!contextValid && matched?.rolloutWeight !== MAX_WEIGHT) {
-        return { featureId, enabled: false, reason: EvaluationReason.ERROR };
-      }
       if (matched === undefined) {
         return { featureId, enabled: false, reason: EvaluationReason.NO_RULE_MATCH };
       }
@@ -123,7 +105,7 @@ export class EvaluationEngine {
       const isPartialRollout = matched.rolloutWeight !== MAX_WEIGHT;
       const needsVariantBucket = variants.length > 1;
       const bucketValue = isPartialRollout || needsVariantBucket
-        ? getBucketValue(getBucketAttribute(feature), context)
+        ? getContextField(context, feature.bucket?.field || ContextKey.IDENTIFIER)
         : undefined;
       const salt = feature.salt ?? null;
 

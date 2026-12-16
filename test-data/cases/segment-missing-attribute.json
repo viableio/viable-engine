@@ -9,10 +9,9 @@
         "id": "audience",
         "conditions": [
           {
-            "contextType": "user",
-            "attribute": "tier",
             "operator": "eq",
-            "value": "pro"
+            "value": "pro",
+            "field": "tier"
           }
         ]
       }
@@ -43,11 +42,17 @@
           }
         ]
       }
+    ],
+    "contextFields": [
+      {
+        "id": "tier",
+        "type": "string"
+      }
     ]
   },
   "featureId": "flag",
   "context": {
-    "user": {}
+    "properties": {}
   },
   "expected": {
     "featureId": "flag",

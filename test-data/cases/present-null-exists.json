@@ -14,9 +14,8 @@
             "conditions": [
               {
                 "type": "CONTEXT",
-                "contextType": "user",
-                "attribute": "value",
-                "operator": "exists"
+                "operator": "exists",
+                "field": "value"
               }
             ],
             "rolloutWeight": 10000,
@@ -30,18 +29,23 @@
           }
         ]
       }
+    ],
+    "contextFields": [
+      {
+        "id": "value",
+        "type": "string"
+      }
     ]
   },
   "featureId": "flag",
   "context": {
-    "user": {
+    "properties": {
       "value": null
     }
   },
   "expected": {
     "featureId": "flag",
-    "enabled": true,
-    "reason": "RULE_MATCH",
-    "variantKey": null
+    "enabled": false,
+    "reason": "ERROR"
   }
 }

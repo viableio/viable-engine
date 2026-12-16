@@ -1,40 +1,79 @@
 import {
   ConditionOperator,
   ConditionType,
+  ContextFieldType,
   type Condition,
   type FeatureRule,
   type JsonObject,
-  type JsonValue,
   type Scalar,
   type Segment,
   type SegmentCondition,
 } from "./payload.ts";
 
-export type ContextAttribute = Scalar | null;
-export type EvaluationContext = Record<string, Record<string, ContextAttribute>>;
+export const ContextKey = {
+  IDENTIFIER: "identifier",
+  CURRENT_TIME: "currentTime",
+  PROPERTIES: "properties",
+} as const;
 
-function isContextAttribute(value: unknown): value is ContextAttribute {
-  return value === null || typeof value === "string" || typeof value === "boolean" ||
-    (typeof value === "number" && Number.isFinite(value));
+export type EvaluationContext = {
+  identifier?: string;
+  currentTime?: number;
+  properties?: Record<string, Scalar>;
+};
+
+type NormalizedContext = EvaluationContext & { currentTime: number };
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-export type BucketAttribute = { contextType: string; attribute: string };
-
-export function isValidContext(context: unknown): context is EvaluationContext;
-export function isValidContext(context: unknown, bucketAttribute: BucketAttribute): boolean;
-export function isValidContext(context: unknown, bucketAttribute?: BucketAttribute): boolean {
-  if (typeof context !== "object" || context === null || Array.isArray(context)) {
-    return false;
+export function normalizeContext(
+  context: unknown,
+  fields: ReadonlyMap<string, ContextFieldType>,
+): NormalizedContext | undefined {
+  if (!isObject(context) || !Reflect.ownKeys(context).every((key) =>
+    key === ContextKey.IDENTIFIER || key === ContextKey.CURRENT_TIME || key === ContextKey.PROPERTIES
+  )) {
+    return undefined;
   }
-  return Object.entries(Object.getOwnPropertyDescriptors(context)).every(([contextType, entry]) => {
-    if (!("value" in entry)) return true;
-    const attributes: unknown = entry.value;
-    if (typeof attributes !== "object" || attributes === null || Array.isArray(attributes)) return false;
-    return Object.entries(Object.getOwnPropertyDescriptors(attributes)).every(([name, attribute]) =>
-      (bucketAttribute?.contextType === contextType && bucketAttribute.attribute === name) ||
-      !("value" in attribute) || isContextAttribute(attribute.value)
-    );
-  });
+
+  const currentTime = Object.hasOwn(context, ContextKey.CURRENT_TIME)
+    ? context[ContextKey.CURRENT_TIME]
+    : Date.now();
+  if (typeof currentTime !== "number" || !Number.isInteger(currentTime)) return undefined;
+
+  const normalized: NormalizedContext = { currentTime };
+  if (Object.hasOwn(context, ContextKey.IDENTIFIER)) {
+    const identifier = context[ContextKey.IDENTIFIER];
+    if (typeof identifier !== "string") return undefined;
+    normalized.identifier = identifier;
+  }
+  if (Object.hasOwn(context, ContextKey.PROPERTIES)) {
+    const properties = context[ContextKey.PROPERTIES];
+    if (!isObject(properties)) return undefined;
+    for (const key of Reflect.ownKeys(properties)) {
+      if (typeof key !== "string") return undefined;
+      const type = fields.get(key);
+      // Validate data properties without triggering a field read during rule matching.
+      const descriptor = Object.getOwnPropertyDescriptor(properties, key);
+      const value: unknown = descriptor && "value" in descriptor ? descriptor.value : properties[key];
+      if (type === undefined || typeof value !== type ||
+        (type === ContextFieldType.NUMBER && !Number.isFinite(value))) {
+        return undefined;
+      }
+    }
+    normalized.properties = properties as Record<string, Scalar>;
+  }
+  return normalized;
+}
+
+export function getContextField(context: EvaluationContext, field: string): Scalar | undefined {
+  if (field === ContextKey.IDENTIFIER) {
+    return Object.hasOwn(context, ContextKey.IDENTIFIER) ? context.identifier : undefined;
+  }
+  const properties = Object.hasOwn(context, ContextKey.PROPERTIES) ? context.properties : undefined;
+  return properties && Object.hasOwn(properties, field) ? properties[field] : undefined;
 }
 
 export const EvaluationReason = {
@@ -75,25 +114,13 @@ export type EvaluationExplanation = {
   trace: EvaluationTrace;
 };
 
-function isScalar(value: JsonValue): value is Scalar {
-  return typeof value === "string" || typeof value === "number" || typeof value === "boolean";
-}
-
 export function matchesCondition(
   condition: Condition,
   context: EvaluationContext,
 ): boolean {
-  const { contextType, attribute } = condition;
-  if (!Object.hasOwn(context, contextType)) {
-    return condition.operator === ConditionOperator.NOT_EXISTS;
-  }
+  const value = getContextField(context, condition.field);
+  if (value === undefined) return condition.operator === ConditionOperator.NOT_EXISTS;
 
-  const attributes = context[contextType];
-  if (!Object.hasOwn(attributes, attribute)) {
-    return condition.operator === ConditionOperator.NOT_EXISTS;
-  }
-
-  const value = attributes[attribute];
   switch (condition.operator) {
     case ConditionOperator.EXISTS:
       return true;
@@ -102,11 +129,11 @@ export function matchesCondition(
     case ConditionOperator.EQ:
       return value === condition.value;
     case ConditionOperator.NEQ:
-      return isScalar(value) && value !== condition.value;
+      return value !== condition.value;
     case ConditionOperator.IN:
-      return isScalar(value) && condition.value.includes(value);
+      return condition.value.includes(value);
     case ConditionOperator.NOT_IN:
-      return isScalar(value) && !condition.value.includes(value);
+      return !condition.value.includes(value);
     case ConditionOperator.CONTAINS:
       return typeof value === "string" && value.includes(condition.value);
     case ConditionOperator.STARTS_WITH:

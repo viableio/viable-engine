@@ -14,10 +14,9 @@
             "conditions": [
               {
                 "type": "CONTEXT",
-                "contextType": "user",
-                "attribute": "value",
                 "operator": "neq",
-                "value": 2
+                "value": 2,
+                "field": "value"
               }
             ],
             "rolloutWeight": 10000,
@@ -31,17 +30,23 @@
           }
         ]
       }
+    ],
+    "contextFields": [
+      {
+        "id": "value",
+        "type": "number"
+      }
     ]
   },
   "featureId": "flag",
   "context": {
-    "user": {
+    "properties": {
       "value": null
     }
   },
   "expected": {
     "featureId": "flag",
     "enabled": false,
-    "reason": "NO_RULE_MATCH"
+    "reason": "ERROR"
   }
 }

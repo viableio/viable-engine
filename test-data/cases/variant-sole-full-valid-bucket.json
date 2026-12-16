@@ -23,13 +23,12 @@
           }
         ]
       }
-    ]
+    ],
+    "contextFields": []
   },
   "featureId": "flag",
   "context": {
-    "user": {
-      "id": "ada"
-    }
+    "identifier": "ada"
   },
   "expected": {
     "featureId": "flag",

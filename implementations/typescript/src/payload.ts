@@ -22,36 +22,31 @@ export const ConditionOperator = {
 export type Scalar = string | number | boolean;
 
 export type EqualityCondition = {
-  contextType: string;
-  attribute: string;
+  field: string;
   operator: typeof ConditionOperator.EQ | typeof ConditionOperator.NEQ;
   value: Scalar;
 };
 
 export type MembershipCondition = {
-  contextType: string;
-  attribute: string;
+  field: string;
   operator: typeof ConditionOperator.IN | typeof ConditionOperator.NOT_IN;
   value: Scalar[];
 };
 
 export type TextCondition = {
-  contextType: string;
-  attribute: string;
+  field: string;
   operator: typeof ConditionOperator.CONTAINS | typeof ConditionOperator.STARTS_WITH | typeof ConditionOperator.ENDS_WITH;
   value: string;
 };
 
 export type OrderCondition = {
-  contextType: string;
-  attribute: string;
+  field: string;
   operator: typeof ConditionOperator.GT | typeof ConditionOperator.GTE | typeof ConditionOperator.LT | typeof ConditionOperator.LTE;
   value: number;
 };
 
 export type ExistsCondition = {
-  contextType: string;
-  attribute: string;
+  field: string;
   operator: typeof ConditionOperator.EXISTS | typeof ConditionOperator.NOT_EXISTS;
 };
 
@@ -103,11 +98,28 @@ export type Variant = {
   payload?: JsonObject | null;
 };
 
+export const ContextFieldType = {
+  STRING: "string",
+  NUMBER: "number",
+  BOOLEAN: "boolean",
+} as const;
+
+export type ContextFieldType = (typeof ContextFieldType)[keyof typeof ContextFieldType];
+
+export type ContextField = {
+  id: string;
+  type: ContextFieldType;
+};
+
+export type BucketConfiguration = {
+  field?: string;
+};
+
 export type Feature = {
   id: string;
   enabled: boolean;
   salt?: string;
-  bucket?: { contextType?: string; attribute?: string };
+  bucket?: BucketConfiguration;
   rules: FeatureRule[];
   variants: Variant[];
 };
@@ -117,6 +129,7 @@ export type RulesDocument = {
   schemaVersion: number;
   revision: number;
   revisionDate: string;
+  contextFields: ContextField[];
   segments: Segment[];
   features: Feature[];
 };

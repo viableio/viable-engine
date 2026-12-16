@@ -8,14 +8,19 @@
       "id": "beta-users",
       "conditions": [
         {
-          "contextType": "user",
-          "attribute": "country",
           "operator": "eq",
           "value": "a",
-          "extra": true
+          "extra": true,
+          "field": "country"
         }
       ]
     }
   ],
-  "features": []
+  "features": [],
+  "contextFields": [
+    {
+      "id": "country",
+      "type": "string"
+    }
+  ]
 }

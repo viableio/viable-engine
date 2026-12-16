@@ -10,5 +10,6 @@
       "match": "any"
     }
   ],
-  "features": []
+  "features": [],
+  "contextFields": []
 }

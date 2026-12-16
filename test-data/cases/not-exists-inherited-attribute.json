@@ -14,9 +14,8 @@
             "conditions": [
               {
                 "type": "CONTEXT",
-                "contextType": "user",
-                "attribute": "toString",
-                "operator": "notExists"
+                "operator": "notExists",
+                "field": "toString"
               }
             ],
             "rolloutWeight": 10000,
@@ -30,11 +29,17 @@
           }
         ]
       }
+    ],
+    "contextFields": [
+      {
+        "id": "toString",
+        "type": "string"
+      }
     ]
   },
   "featureId": "flag",
   "context": {
-    "user": {}
+    "properties": {}
   },
   "expected": {
     "featureId": "flag",

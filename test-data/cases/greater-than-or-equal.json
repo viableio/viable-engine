@@ -14,10 +14,9 @@
             "conditions": [
               {
                 "type": "CONTEXT",
-                "contextType": "user",
-                "attribute": "value",
                 "operator": "gte",
-                "value": 2
+                "value": 2,
+                "field": "value"
               }
             ],
             "rolloutWeight": 10000,
@@ -31,11 +30,17 @@
           }
         ]
       }
+    ],
+    "contextFields": [
+      {
+        "id": "value",
+        "type": "number"
+      }
     ]
   },
   "featureId": "flag",
   "context": {
-    "user": {
+    "properties": {
       "value": 2
     }
   },

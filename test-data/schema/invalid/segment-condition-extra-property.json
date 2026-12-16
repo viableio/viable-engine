@@ -8,9 +8,8 @@
       "id": "yes",
       "conditions": [
         {
-          "contextType": "user",
-          "attribute": "active",
-          "operator": "exists"
+          "operator": "exists",
+          "field": "active"
         }
       ]
     },
@@ -30,7 +29,7 @@
               "type": "SEGMENT",
               "operator": "notIn",
               "value": [],
-              "attribute": "id"
+              "field": "id"
             }
           ],
           "rolloutWeight": 10000,
@@ -43,6 +42,16 @@
           "weight": 10000
         }
       ]
+    }
+  ],
+  "contextFields": [
+    {
+      "id": "active",
+      "type": "string"
+    },
+    {
+      "id": "id",
+      "type": "string"
     }
   ]
 }

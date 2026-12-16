@@ -17,8 +17,7 @@
           }
         ],
         "bucket": {
-          "contextType": "org",
-          "attribute": "key"
+          "field": "key"
         },
         "variants": [
           {
@@ -30,11 +29,17 @@
           }
         ]
       }
+    ],
+    "contextFields": [
+      {
+        "id": "key",
+        "type": "string"
+      }
     ]
   },
   "featureId": "flag",
   "context": {
-    "org": {
+    "properties": {
       "key": "ada"
     }
   },

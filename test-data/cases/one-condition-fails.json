@@ -14,17 +14,15 @@
             "conditions": [
               {
                 "type": "CONTEXT",
-                "contextType": "user",
-                "attribute": "tier",
                 "operator": "eq",
-                "value": "gold"
+                "value": "gold",
+                "field": "tier"
               },
               {
                 "type": "CONTEXT",
-                "contextType": "org",
-                "attribute": "plan",
                 "operator": "eq",
-                "value": "pro"
+                "value": "pro",
+                "field": "plan"
               }
             ],
             "rolloutWeight": 10000,
@@ -41,14 +39,22 @@
           }
         ]
       }
+    ],
+    "contextFields": [
+      {
+        "id": "plan",
+        "type": "string"
+      },
+      {
+        "id": "tier",
+        "type": "string"
+      }
     ]
   },
   "featureId": "flag",
   "context": {
-    "user": {
-      "tier": "gold"
-    },
-    "org": {
+    "properties": {
+      "tier": "gold",
       "plan": "free"
     }
   },

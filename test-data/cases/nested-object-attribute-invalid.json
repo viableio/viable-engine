@@ -14,10 +14,9 @@
             "conditions": [
               {
                 "type": "CONTEXT",
-                "contextType": "user",
-                "attribute": "first",
                 "operator": "eq",
-                "value": true
+                "value": true,
+                "field": "first"
               }
             ],
             "rolloutWeight": 10000,
@@ -27,10 +26,9 @@
             "conditions": [
               {
                 "type": "CONTEXT",
-                "contextType": "user",
-                "attribute": "second",
                 "operator": "eq",
-                "value": true
+                "value": true,
+                "field": "second"
               }
             ],
             "rolloutWeight": 10000,
@@ -40,10 +38,9 @@
             "conditions": [
               {
                 "type": "CONTEXT",
-                "contextType": "user",
-                "attribute": "third",
                 "operator": "eq",
-                "value": true
+                "value": true,
+                "field": "third"
               }
             ],
             "rolloutWeight": 10000,
@@ -60,19 +57,31 @@
           }
         ]
       }
+    ],
+    "contextFields": [
+      {
+        "id": "first",
+        "type": "boolean"
+      },
+      {
+        "id": "second",
+        "type": "boolean"
+      },
+      {
+        "id": "third",
+        "type": "boolean"
+      }
     ]
   },
   "featureId": "flag",
   "context": {
-    "user": {
-      "id": [
-        [
-          {
-            "x": 1
-          }
-        ]
+    "identifier": [
+      [
+        {
+          "x": 1
+        }
       ]
-    }
+    ]
   },
   "expected": {
     "featureId": "flag",

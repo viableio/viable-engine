@@ -8,13 +8,18 @@
       "id": "beta-users",
       "conditions": [
         {
-          "contextType": "user",
-          "attribute": "country",
           "operator": "exists",
-          "value": true
+          "value": true,
+          "field": "country"
         }
       ]
     }
   ],
-  "features": []
+  "features": [],
+  "contextFields": [
+    {
+      "id": "country",
+      "type": "boolean"
+    }
+  ]
 }

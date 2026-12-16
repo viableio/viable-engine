@@ -18,6 +18,12 @@ The same test data must run against every implementation to verify parity.
 
 A JSON Schema will verify the JSON payload.
 
+## Current evaluation contract
+
+The payload declares custom context fields in `contextFields`, an array of field ids and their types. A request context can supply a string `identifier`, an integer `currentTime` in Unix epoch milliseconds, and a `properties` object. Each custom property must be declared and match its type, which can be string, number, or boolean.
+
+If the caller omits `currentTime`, the evaluating runtime supplies it from its clock. Feature and segment conditions select the identifier or a custom property through `field`. Rollout and variant allocation use `bucket.field`, which defaults to `identifier`. Top-level request time is reserved for future evaluation behavior.
+
 ## What problem this solves
 
 Viable needs one evaluation result for a given payload and context, whether that evaluation runs inside an SDK or in the main app. Separate implementations must not drift.

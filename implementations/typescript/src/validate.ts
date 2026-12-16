@@ -27,6 +27,7 @@ type VariantShape = Identified & { weight: number };
 type FeatureShape = Identified & { variants: VariantShape[] };
 
 type PayloadShape = {
+  contextFields: Identified[];
   segments: Identified[];
   features: FeatureShape[];
 };
@@ -54,7 +55,11 @@ function variantsPass(variants: VariantShape[]): boolean {
 }
 
 function collectionRulesPass(document: PayloadShape): boolean {
-  if (hasDuplicateIds(document.segments) || hasDuplicateIds(document.features)) {
+  if (
+    hasDuplicateIds(document.contextFields) ||
+    hasDuplicateIds(document.segments) ||
+    hasDuplicateIds(document.features)
+  ) {
     return false;
   }
   return document.features.every((feature) => variantsPass(feature.variants));

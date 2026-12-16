@@ -40,17 +40,16 @@
           }
         ]
       }
-    ]
+    ],
+    "contextFields": []
   },
   "featureId": "flag",
   "context": {
-    "user": {
-      "id": null
-    }
+    "identifier": null
   },
   "expected": {
     "featureId": "flag",
     "enabled": false,
-    "reason": "BUCKET_VALUE_INVALID"
+    "reason": "ERROR"
   }
 }

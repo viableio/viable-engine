@@ -11,49 +11,21 @@ import {
 } from "../src/evaluate.ts";
 import { createEngine } from "../src/engine.ts";
 
-const twoContextTypes: EvaluationContext = {
-  user: { id: "u1" },
-  company: { id: "c1" },
+const flatContext: EvaluationContext = {
+  identifier: "u1",
+  currentTime: 0,
+  properties: { name: "Ada", seats: 3, _active: true },
 };
+const emptyContext: EvaluationContext = {};
 
-const jsonAttributeValues: EvaluationContext = {
-  user: {
-    name: "Ada",
-    seats: 3,
-    active: true,
-    note: null,
-  },
-};
-
-const emptyAttributes: EvaluationContext = {
-  company: {},
-};
-
-const underscoreLaterInName: EvaluationContext = {
-  user_id: { id: "u1" },
-};
-
-const noContextTypes: EvaluationContext = {};
-
-const leadingUnderscore: EvaluationContext = { _user: { id: "u1" } };
-
-const underscoreBesideContextType: EvaluationContext = {
-  user: { id: "u1" },
-  _company: { id: "c" },
-};
-
-// @ts-expect-error a context type value must be an attribute object
-const stringContext: EvaluationContext = { user: "u1" };
-// @ts-expect-error a context type value must be an attribute object
-const numberContext: EvaluationContext = { user: 1 };
-// @ts-expect-error a context type value must be an attribute object
-const booleanContext: EvaluationContext = { user: true };
-// @ts-expect-error a context type value must be an attribute object
-const arrayContext: EvaluationContext = { user: ["a"] };
-// @ts-expect-error a context type value must be an attribute object
-const nullContext: EvaluationContext = { user: null };
-// @ts-expect-error context attributes cannot be arrays
-const arrayAttribute: EvaluationContext = { user: { tags: ["beta"] } };
+// @ts-expect-error identifier must be a string
+const numericIdentifier: EvaluationContext = { identifier: 1 };
+// @ts-expect-error currentTime must be numeric
+const stringTime: EvaluationContext = { currentTime: "0" };
+// @ts-expect-error custom properties cannot be arrays
+const arrayProperty: EvaluationContext = { properties: { tags: ["beta"] } };
+// @ts-expect-error custom properties cannot be null
+const nullProperty: EvaluationContext = { properties: { note: null } };
 
 const result: EvaluationResult = { featureId: "new-checkout", enabled: true, reason: EvaluationReason.RULE_MATCH };
 
@@ -123,19 +95,12 @@ const objectVariant: EvaluationResult = {
   variantKey: { id: "control" },
 };
 
-void twoContextTypes;
-void jsonAttributeValues;
-void emptyAttributes;
-void underscoreLaterInName;
-void noContextTypes;
-void leadingUnderscore;
-void underscoreBesideContextType;
-void stringContext;
-void numberContext;
-void booleanContext;
-void arrayContext;
-void nullContext;
-void arrayAttribute;
+void flatContext;
+void emptyContext;
+void numericIdentifier;
+void stringTime;
+void arrayProperty;
+void nullProperty;
 void result;
 void resultWithPayloadAndVariant;
 void stringPayload;
@@ -154,7 +119,7 @@ test("evaluate.ts does not export evaluate", () => {
 test("evaluation reports an error if reading the context throws", () => {
   const engine = createEngine(orderedCase.payload);
   const context = {
-    get user(): Record<string, string> {
+    get properties(): Record<string, string> {
       throw new Error("unreadable context");
     },
   };
@@ -169,9 +134,11 @@ test("evaluation reports an error if reading the context throws", () => {
 test("a disabled feature skips its rules", () => {
   const engine = createEngine(disabledCase.payload);
   const context = {
-    get user(): Record<string, string> {
-      return assert.fail("disabled feature accessed an attribute context");
-    },
+    properties: new Proxy({ value: true }, {
+      get() {
+        return assert.fail("disabled feature read a rule field");
+      },
+    }),
   };
 
   assert.deepEqual(engine.evaluate(disabledCase.featureId, context), disabledCase.expected);
@@ -181,19 +148,13 @@ test("evaluation tries rules in order and stops at the first match", () => {
   const engine = createEngine(orderedCase.payload);
   const reads: string[] = [];
   const context = {
-    user: {
-      get first() {
-        reads.push("first");
-        return false;
+    properties: new Proxy(orderedCase.context.properties, {
+      get(target, key, receiver) {
+        assert.notEqual(key, "third", "evaluation read a rule after the first match");
+        reads.push(String(key));
+        return Reflect.get(target, key, receiver);
       },
-      get second() {
-        reads.push("second");
-        return true;
-      },
-      get third(): boolean {
-        return assert.fail("evaluation read a rule after the first match");
-      },
-    },
+    }),
   };
 
   assert.deepEqual(engine.evaluate(orderedCase.featureId, context), orderedCase.expected);
@@ -224,13 +185,12 @@ test("an unreadable diagnostic rule preserves the decision and the remaining tra
   const engine = createEngine(orderedCase.payload);
   const [first, second, third] = orderedCase.payload.features[0].rules;
   const context = {
-    user: {
-      first: true,
-      get second(): boolean {
-        throw new Error("unreadable attribute");
+    properties: new Proxy({ ...orderedCase.context.properties, first: true }, {
+      get(target, key, receiver) {
+        if (key === "second") throw new Error("unreadable field");
+        return Reflect.get(target, key, receiver);
       },
-      third: true,
-    },
+    }),
   };
 
   assert.deepEqual(engine.explain(orderedCase.featureId, context), {
@@ -243,4 +203,21 @@ test("an unreadable diagnostic rule preserves the decision and the remaining tra
       ],
     },
   });
+});
+
+
+test("evaluation and explanation read the clock once only when currentTime is omitted", (t) => {
+  const now = t.mock.method(Date, "now", () => 1720000000000);
+  const engine = createEngine(orderedCase.payload);
+  const { featureId, context, expected } = orderedCase;
+
+  assert.deepEqual(engine.evaluate(featureId, { ...context, currentTime: 0 }), expected);
+  assert.deepEqual(engine.explain(featureId, { ...context, currentTime: 0 }).result, expected);
+  assert.deepEqual(engine.evaluate(featureId, { ...context, currentTime: -1 }), expected);
+  assert.equal(now.mock.callCount(), 0);
+
+  assert.deepEqual(engine.evaluate(featureId, context), expected);
+  assert.equal(now.mock.callCount(), 1);
+  assert.deepEqual(engine.explain(featureId, context).result, expected);
+  assert.equal(now.mock.callCount(), 2);
 });
