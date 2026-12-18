@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: Detect implementation changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      typescript: ${{ steps.paths.outputs.typescript }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check changed paths
+        id: paths
+        run: |
+          changed_files=$(git diff --name-only --no-renames HEAD^1 HEAD -- \
+            .github/workflows/ci.yml \
+            implementations/typescript/ \
+            schema/ \
+            test-data/)
+          if [[ -n "$changed_files" ]]; then
+            echo "typescript=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "typescript=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  typescript:
+    name: TypeScript lint and test
+    needs: changes
+    if: ${{ needs.changes.outputs.typescript == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: implementations/typescript
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: implementations/typescript/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+
+  ci:
+    name: CI
+    needs: [changes, typescript]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify implementation checks
+        env:
+          JOB_RESULTS: ${{ toJSON(needs) }}
+        run: |
+          # Each implementation job ID must match its path detection output.
+          jq -e '
+            .changes.result == "success" and (
+              .changes.outputs as $paths
+              | del(.changes)
+              | to_entries
+              | all(
+                  ($paths[.key] == "true" and .value.result == "success") or
+                  ($paths[.key] == "false" and .value.result == "skipped")
+                )
+            )
+          ' <<< "$JOB_RESULTS"
