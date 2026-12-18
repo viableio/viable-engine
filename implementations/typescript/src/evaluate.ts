@@ -9,6 +9,7 @@ import {
   type Segment,
   type SegmentCondition,
 } from "./payload.ts";
+import { isObject, type DeepReadonly } from "./utils.ts";
 import { compareSemVer, parseSemVer, type SemVer } from "./semver.ts";
 
 export const ContextKey = {
@@ -30,10 +31,6 @@ type ParsedVersionFields = {
 export type NormalizedContext = EvaluationContext & ParsedVersionFields & { currentTime: number };
 
 const MINOR_VERSION = /^(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?![\s\S])/;
-
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 export function normalizeContext(
   context: unknown,
@@ -135,7 +132,7 @@ export type EvaluationExplanation = {
   trace: EvaluationTrace;
 };
 
-function matchesVersionCondition(condition: Condition, version: SemVer): boolean {
+function matchesVersionCondition(condition: DeepReadonly<Condition>, version: SemVer): boolean {
   const compare = (operand: Scalar): number => {
     const other = parseSemVer(operand);
     return other === undefined ? NaN : compareSemVer(version, other);
@@ -170,7 +167,7 @@ function matchesVersionCondition(condition: Condition, version: SemVer): boolean
 
 type ConditionContext = EvaluationContext & ParsedVersionFields;
 
-export function matchesCondition(condition: Condition, context: ConditionContext): boolean {
+export function matchesCondition(condition: DeepReadonly<Condition>, context: ConditionContext): boolean {
   const version = context.versions?.get(condition.field);
   if (version !== undefined) return matchesVersionCondition(condition, version);
 
@@ -208,7 +205,7 @@ export function matchesCondition(condition: Condition, context: ConditionContext
 }
 
 function allConditionsMatch(
-  conditions: Condition[],
+  conditions: readonly DeepReadonly<Condition>[],
   context: ConditionContext,
 ): boolean {
   for (const condition of conditions) {
@@ -220,8 +217,8 @@ function allConditionsMatch(
 }
 
 function matchesSegmentCondition(
-  condition: SegmentCondition,
-  segments: Segment[],
+  condition: DeepReadonly<SegmentCondition>,
+  segments: readonly DeepReadonly<Segment>[],
   context: ConditionContext,
 ): boolean {
   const anySegmentApplies = condition.value.some((segmentId) => {
@@ -233,8 +230,8 @@ function matchesSegmentCondition(
 }
 
 export function featureRuleMatches(
-  rule: FeatureRule,
-  segments: Segment[],
+  rule: DeepReadonly<FeatureRule>,
+  segments: readonly DeepReadonly<Segment>[],
   context: NormalizedContext,
 ): boolean {
   const { currentTime } = context;

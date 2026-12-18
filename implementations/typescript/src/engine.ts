@@ -1,8 +1,9 @@
-import type { ContextFieldType, Feature, RulesDocument, Variant } from "./payload.ts";
+import type { ContextFieldType, Feature, JsonObject, RulesDocument, Variant } from "./payload.ts";
 import { isInRollout, selectVariant } from "./rollout.ts";
 import { hashBucket, HashPurpose } from "./hash.ts";
 import { schemaErrors } from "./validate.ts";
 import { MAX_WEIGHT } from "./weights.ts";
+import { deepFreeze, type DeepReadonly } from "./utils.ts";
 import {
   featureRuleMatches,
   getContextField,
@@ -18,20 +19,26 @@ import {
 } from "./evaluate.ts";
 
 type DecisionTrace = {
-  feature?: Feature;
+  feature?: DeepReadonly<Feature>;
   context?: NormalizedContext;
   trace: EvaluationTrace;
 };
 
 const NO_ROLLOUT = 0;
 
-export class EvaluationEngine {
-  readonly document: RulesDocument;
+const CONSTRUCTION_KEY = Symbol();
+
+class EvaluationEngine {
+  readonly document: DeepReadonly<RulesDocument>;
   readonly #contextFields: ReadonlyMap<string, ContextFieldType>;
 
-  constructor(document: RulesDocument) {
+  constructor(document: DeepReadonly<RulesDocument>, key: typeof CONSTRUCTION_KEY) {
+    if (key !== CONSTRUCTION_KEY) {
+      throw new Error("Use createEngine() to construct an evaluation engine");
+    }
     this.document = document;
     this.#contextFields = new Map(document.contextFields.map(({ id, type }) => [id, type]));
+    Object.freeze(this);
   }
 
   evaluate(
@@ -122,7 +129,7 @@ export class EvaluationEngine {
         }
       }
 
-      let variant: Variant | undefined = variantId === undefined
+      let variant: DeepReadonly<Variant> | undefined = variantId === undefined
         ? variants[0]
         : variants.find(({ id }) => id === variantId);
       if (needsVariantBucket && bucketValue !== undefined) {
@@ -140,7 +147,7 @@ export class EvaluationEngine {
         variantKey: variant.id,
       };
       if (variant.payload != null) {
-        result.payload = structuredClone(variant.payload);
+        result.payload = structuredClone(variant.payload as unknown) as JsonObject;
       }
       return result;
     } catch {
@@ -149,11 +156,14 @@ export class EvaluationEngine {
   }
 }
 
+export type { EvaluationEngine };
+
 export function createEngine(document: unknown): EvaluationEngine {
-  const error = schemaErrors(document);
+  const snapshot = structuredClone(document);
+  const error = schemaErrors(snapshot);
   if (error !== "") {
     throw new Error(error);
   }
 
-  return new EvaluationEngine(structuredClone(document) as RulesDocument);
+  return new EvaluationEngine(deepFreeze(snapshot as RulesDocument), CONSTRUCTION_KEY);
 }
