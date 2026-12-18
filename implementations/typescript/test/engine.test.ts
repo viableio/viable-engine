@@ -3,8 +3,8 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import * as engineModule from "../src/engine.ts";
-import { createEngine } from "../src/engine.ts";
+import * as engineModule from "viable-engine";
+import { createEngine } from "viable-engine";
 import fullPayload from "../../../test-data/schema/valid/full-payload.json" with { type: "json" };
 import variantCase from "../../../test-data/cases/variant-partial-included.json" with { type: "json" };
 

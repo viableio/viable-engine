@@ -1,0 +1,93 @@
+# Viable Engine for TypeScript
+
+Viable Engine evaluates feature flags locally in an SDK or remotely in the Viable app. Give it a parsed rules payload and an evaluation context, and it returns a decision, including the selected variant when applicable.
+
+## Public API
+
+Import everything from `viable-engine`.
+
+| Export | Purpose |
+| --- | --- |
+| `createEngine` | Validate a parsed rules payload and create an evaluation engine. |
+| `EvaluationEngine` | The loaded engine, with the retained document and evaluation methods. |
+| `EvaluationContext` | The identifier, evaluation time and custom properties. |
+| `EvaluationResult` | The feature decision, reason and optional variant data. |
+| `EvaluationExplanation` | The decision and its diagnostic trace. |
+| `EvaluationReason` | The reason constants and their corresponding TypeScript type. |
+
+### Loading a payload
+
+`createEngine(document: unknown): EvaluationEngine` accepts a parsed JSON payload. It throws if the payload is invalid.
+
+The engine retains an immutable snapshot of the validated payload, accessible through `engine.document`. An SDK can reuse the engine for multiple evaluations and create a new engine when it receives an updated payload.
+
+### Evaluation context
+
+All context fields are optional.
+
+| Field | Description |
+| --- | --- |
+| `identifier` | A string identifying the subject, used by default for rollout and variant allocation. |
+| `currentTime` | Integer Unix epoch milliseconds. If omitted or null, the engine uses the runtime clock. |
+| `properties` | Custom string, number or boolean values. Each supplied property must be declared in the payload and satisfy its declared type. SemVer fields use version strings and datetime fields use integer epoch milliseconds. |
+
+### Evaluating a feature
+
+`engine.evaluate(featureId: string, context: EvaluationContext): EvaluationResult` returns a result with the following fields.
+
+- `featureId` — the requested feature ID.
+- `enabled` — whether the feature is enabled for the context.
+- `reason` — the reason for the decision, comparable against `EvaluationReason`.
+- `variantKey` — the selected variant ID, which may be null, when enabled.
+- `payload` — the selected variant's JSON object, when configured and non-null.
+
+An evaluation error returns a disabled result with `EvaluationReason.ERROR`.
+
+### Explaining a decision
+
+`engine.explain(featureId: string, context: EvaluationContext): EvaluationExplanation` returns a `result` and a `trace` for the same evaluation. The trace includes rule entries in payload order, where available, and any calculated rollout or variant allocation buckets.
+
+## SDK usage example
+
+Load the parsed rules payload once when the SDK receives it. Reuse the returned engine for application requests.
+
+```ts
+import {
+  createEngine,
+  EvaluationReason,
+  type EvaluationContext,
+  type EvaluationEngine,
+  type EvaluationResult,
+} from "viable-engine";
+
+function loadRules(payload: unknown): EvaluationEngine {
+  return createEngine(payload);
+}
+
+function evaluateCheckout(engine: EvaluationEngine, userId: string): EvaluationResult {
+  const context: EvaluationContext = { identifier: userId };
+  const result = engine.evaluate("new-checkout", context);
+
+  if (result.reason === EvaluationReason.ERROR) {
+    console.warn("Checkout feature evaluation failed");
+  }
+
+  return result;
+}
+```
+
+The SDK calls `loadRules` with the parsed payload it receives from Viable and retains the returned engine. Application code can use `evaluateCheckout(engine, "user-123").enabled` to decide whether to show the new checkout, and read `variantKey` or `payload` for variant-specific behavior.
+
+For diagnostic information, call `engine.explain("new-checkout", { identifier: "user-123" })`.
+
+## Building and testing
+
+Run these commands from the TypeScript package directory.
+
+```sh
+npm ci
+npm run build
+npm test
+```
+
+The build emits JavaScript and TypeScript declarations under `dist/`.
