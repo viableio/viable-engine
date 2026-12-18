@@ -1,27 +1,9 @@
-import { readFileSync } from "node:fs";
-import { createRequire } from "node:module";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { Ajv2020 } from "ajv/dist/2020.js";
+import type { ErrorObject } from "ajv";
+import validateSchema from "./generated-validator/validator.cjs";
 import { ConditionOperator, ConditionType, ContextFieldType, type Condition, type RulesDocument, type Scalar } from "./payload.ts";
 import { ContextKey } from "./evaluate.ts";
 import { parseSemVer } from "./semver.ts";
 import { MAX_WEIGHT } from "./weights.ts";
-
-const addFormats = createRequire(import.meta.url)("ajv-formats") as typeof import("ajv-formats").default;
-
-const here = path.dirname(fileURLToPath(import.meta.url));
-const schemaPath = path.resolve(here, "../../../schema/payload.schema.json");
-
-const ajv = new Ajv2020({
-  allErrors: true,
-  strict: true,
-  allowUnionTypes: true,
-});
-addFormats(ajv);
-
-const schema: object = JSON.parse(readFileSync(schemaPath, "utf8"));
-const validateSchema = ajv.compile(schema);
 
 type Identified = { id: string | null };
 
@@ -164,6 +146,12 @@ export function isValidPayload(document: unknown): boolean {
   return schemaErrors(document) === "";
 }
 
+function errorsText(errors: ErrorObject[]): string {
+  return errors.length === 0
+    ? "No errors"
+    : errors.map(({ instancePath, message }) => `data${instancePath} ${message}`).join(", ");
+}
+
 function structuralErrors(document: unknown): string {
   const errors = validateSchema.errors ?? [];
   const payload = document as Partial<RulesDocument> | null;
@@ -192,9 +180,9 @@ function structuralErrors(document: unknown): string {
     const conditionErrors = errors.filter(({ instancePath: errorPath }) =>
       errorPath === conditionPath || errorPath.startsWith(`${conditionPath}/`)
     );
-    return `${location}: ${ajv.errorsText(conditionErrors)}`;
+    return `${location}: ${errorsText(conditionErrors)}`;
   }
-  return ajv.errorsText(errors);
+  return errorsText(errors);
 }
 
 export function schemaErrors(document: unknown): string {
