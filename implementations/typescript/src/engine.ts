@@ -1,5 +1,5 @@
-import type { ContextFieldType, Feature, JsonObject, RulesDocument, Variant } from "./payload.ts";
-import { isInRollout, selectVariant } from "./rollout.ts";
+import type { ContextFieldType, Feature, JsonObject, RulesDocument, Segment, Variant } from "./payload.ts";
+import { cumulativeVariantWeights, isInRollout, selectVariant } from "./rollout.ts";
 import { hashBucket, HashPurpose } from "./hash.ts";
 import { validationIssues } from "./validate.ts";
 import { PayloadValidationCode, PayloadValidationError } from "./validation-error.ts";
@@ -19,6 +19,12 @@ import {
   type RuleTraceEntry,
 } from "./evaluate.ts";
 
+type IndexedFeature = {
+  feature: DeepReadonly<Feature>;
+  variantsById: ReadonlyMap<Variant["id"], DeepReadonly<Variant>>;
+  cumulativeWeights: readonly number[];
+};
+
 type DecisionTrace = {
   feature?: DeepReadonly<Feature>;
   context?: NormalizedContext;
@@ -32,6 +38,8 @@ const CONSTRUCTION_KEY = Symbol();
 class EvaluationEngine {
   readonly document: DeepReadonly<RulesDocument>;
   readonly #contextFields: ReadonlyMap<string, ContextFieldType>;
+  readonly #featuresById: ReadonlyMap<string, IndexedFeature>;
+  readonly #segmentsById: ReadonlyMap<string, DeepReadonly<Segment>>;
 
   constructor(document: DeepReadonly<RulesDocument>, key: typeof CONSTRUCTION_KEY) {
     if (key !== CONSTRUCTION_KEY) {
@@ -39,6 +47,15 @@ class EvaluationEngine {
     }
     this.document = document;
     this.#contextFields = new Map(document.contextFields.map(({ id, type }) => [id, type]));
+    this.#featuresById = new Map(document.features.map((feature) => [
+      feature.id,
+      {
+        feature,
+        variantsById: new Map(feature.variants.map((variant) => [variant.id, variant])),
+        cumulativeWeights: cumulativeVariantWeights(feature.variants),
+      },
+    ]));
+    this.#segmentsById = new Map(document.segments.map((segment) => [segment.id, segment]));
     Object.freeze(this);
   }
 
@@ -46,12 +63,20 @@ class EvaluationEngine {
     featureId: string,
     context: EvaluationContext,
   ): EvaluationResult {
-    return this.#decide(featureId, context);
+    return this.#evaluateFeatures([featureId], context)[0];
+  }
+
+  evaluateMany(featureIds: readonly string[], context: EvaluationContext): EvaluationResult[] {
+    return this.#evaluateFeatures(featureIds, context);
+  }
+
+  evaluateAll(context: EvaluationContext): EvaluationResult[] {
+    return this.evaluateMany(Array.from(this.#featuresById.keys()), context);
   }
 
   explain(featureId: string, context: EvaluationContext): EvaluationExplanation {
     const diagnostics: DecisionTrace = { trace: { rules: [] } };
-    const result = this.#decide(featureId, context, diagnostics);
+    const [result] = this.#evaluateFeatures([featureId], context, diagnostics);
     const { feature, trace, context: normalized } = diagnostics;
     if (normalized === undefined) return { result, trace };
     const remainingRules = feature?.rules.slice(trace.rules.length) ?? [];
@@ -59,7 +84,7 @@ class EvaluationEngine {
     for (const rule of remainingRules) {
       let matched: boolean | null = null;
       try {
-        matched = featureRuleMatches(rule, this.document.segments, normalized);
+        matched = featureRuleMatches(rule, this.#segmentsById, normalized);
       } catch {
         // Keep the decision and continue tracing the remaining rules.
       }
@@ -69,18 +94,41 @@ class EvaluationEngine {
     return { result, trace };
   }
 
-  #decide(featureId: string, input: EvaluationContext, diagnostics?: DecisionTrace): EvaluationResult {
-    try {
-      const context = normalizeContext(input, this.#contextFields);
-      if (context === undefined) {
-        return { featureId, enabled: false, reason: EvaluationReason.INVALID_CONTEXT };
-      }
+  #evaluateFeatures(
+    featureIds: readonly string[],
+    input: EvaluationContext,
+    diagnostics?: DecisionTrace,
+  ): EvaluationResult[] {
+    if (featureIds.length === 0) return [];
 
-      const feature = this.document.features.find((item) => item.id === featureId);
-      if (feature === undefined) {
+    let context: NormalizedContext | undefined;
+    try {
+      context = normalizeContext(input, this.#contextFields);
+    } catch {
+      return featureIds.map((featureId) => ({ featureId, enabled: false, reason: EvaluationReason.ERROR }));
+    }
+    if (context === undefined) {
+      return featureIds.map((featureId) => ({ featureId, enabled: false, reason: EvaluationReason.INVALID_CONTEXT }));
+    }
+
+    const segmentMatches = featureIds.length > 1 ? new Map<string, boolean>() : undefined;
+    const normalized = context;
+    return featureIds.map((featureId) => this.#decide(featureId, normalized, diagnostics, segmentMatches));
+  }
+
+  #decide(
+    featureId: string,
+    context: NormalizedContext,
+    diagnostics?: DecisionTrace,
+    segmentMatches?: Map<string, boolean>,
+  ): EvaluationResult {
+    try {
+      const indexedFeature = this.#featuresById.get(featureId);
+      if (indexedFeature === undefined) {
         return { featureId, enabled: false, reason: EvaluationReason.FEATURE_NOT_FOUND };
       }
 
+      const { feature, variantsById, cumulativeWeights } = indexedFeature;
       if (diagnostics !== undefined) {
         diagnostics.feature = feature;
         diagnostics.context = context;
@@ -91,7 +139,7 @@ class EvaluationEngine {
       }
 
       const matched = feature.rules.find((rule) => {
-        if (diagnostics === undefined) return featureRuleMatches(rule, this.document.segments, context);
+        if (diagnostics === undefined) return featureRuleMatches(rule, this.#segmentsById, context, segmentMatches);
 
         const entry: RuleTraceEntry = {
           ruleId: rule.id,
@@ -99,7 +147,7 @@ class EvaluationEngine {
           selected: false,
         };
         diagnostics.trace.rules.push(entry);
-        entry.matched = featureRuleMatches(rule, this.document.segments, context);
+        entry.matched = featureRuleMatches(rule, this.#segmentsById, context);
         entry.selected = entry.matched;
         return entry.matched;
       });
@@ -132,11 +180,11 @@ class EvaluationEngine {
 
       let variant: DeepReadonly<Variant> | undefined = variantId === undefined
         ? variants[0]
-        : variants.find(({ id }) => id === variantId);
+        : variantsById.get(variantId);
       if (needsVariantBucket && bucketValue !== undefined) {
         const bucket = hashBucket(featureId, salt, bucketValue, HashPurpose.VARIANT);
         if (diagnostics !== undefined) diagnostics.trace.variantAllocationBucket = bucket;
-        variant = selectVariant(variants, bucket);
+        variant = selectVariant(variants, cumulativeWeights, bucket);
       }
       if (variant === undefined) {
         return { featureId, enabled: false, reason: EvaluationReason.ERROR };

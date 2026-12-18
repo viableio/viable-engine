@@ -5,13 +5,31 @@ export function isInRollout(bucket: number, weight: number): boolean {
   return bucket < weight;
 }
 
-export function selectVariant<T extends DeepReadonly<Variant>>(variants: readonly T[], bucket: number): T | undefined {
+export function cumulativeVariantWeights(variants: readonly DeepReadonly<Variant>[]): number[] {
   let cumulative = 0;
-  for (const variant of variants) {
+  return variants.map((variant) => {
     cumulative += variant.weight;
-    if (bucket < cumulative) {
-      return variant;
+    return cumulative;
+  });
+}
+
+export function selectVariant<T extends DeepReadonly<Variant>>(
+  variants: readonly T[],
+  cumulativeWeights: readonly number[],
+  bucket: number,
+): T | undefined {
+  let low = 0;
+  let high = cumulativeWeights.length;
+
+  // Find the first cumulative weight strictly greater than the bucket.
+  while (low < high) {
+    const middle = low + Math.floor((high - low) / 2);
+    if (bucket < cumulativeWeights[middle]) {
+      high = middle;
+    } else {
+      low = middle + 1;
     }
   }
-  return undefined;
+
+  return variants[low];
 }

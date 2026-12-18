@@ -232,12 +232,18 @@ function allConditionsMatch(
 
 function matchesSegmentCondition(
   condition: DeepReadonly<SegmentCondition>,
-  segments: readonly DeepReadonly<Segment>[],
+  segmentsById: ReadonlyMap<string, DeepReadonly<Segment>>,
   context: ConditionContext,
+  segmentMatches?: Map<string, boolean>,
 ): boolean {
   const anySegmentApplies = condition.value.some((segmentId) => {
-    const segment = segments.find((item) => item.id === segmentId);
-    return segment !== undefined && allConditionsMatch(segment.conditions, context);
+    const cached = segmentMatches?.get(segmentId);
+    if (cached !== undefined) return cached;
+
+    const segment = segmentsById.get(segmentId);
+    const matched = segment !== undefined && allConditionsMatch(segment.conditions, context);
+    segmentMatches?.set(segmentId, matched);
+    return matched;
   });
 
   return condition.operator === ConditionOperator.IN ? anySegmentApplies : !anySegmentApplies;
@@ -245,8 +251,9 @@ function matchesSegmentCondition(
 
 export function featureRuleMatches(
   rule: DeepReadonly<FeatureRule>,
-  segments: readonly DeepReadonly<Segment>[],
+  segmentsById: ReadonlyMap<string, DeepReadonly<Segment>>,
   context: NormalizedContext,
+  segmentMatches?: Map<string, boolean>,
 ): boolean {
   const { currentTime } = context;
   if (rule.startTime !== undefined && currentTime < rule.startTime) return false;
@@ -255,6 +262,6 @@ export function featureRuleMatches(
   return rule.conditions.every((condition) =>
     condition.type === ConditionType.CONTEXT
       ? matchesCondition(condition, context)
-      : matchesSegmentCondition(condition, segments, context)
+      : matchesSegmentCondition(condition, segmentsById, context, segmentMatches)
   );
 }

@@ -30,6 +30,10 @@ A `datetime` context value and its comparison operands use signed safe integers 
 
 If `currentTime` is null, undefined, or omitted, the evaluator reads its clock once per invocation. Remote evaluation uses the server clock, and local evaluation uses the SDK runtime clock.
 
+Batch evaluation accepts a list of feature IDs and one context. It returns one evaluation result per requested ID in input order, including duplicate and unknown IDs. An empty list returns an empty list. A nonempty batch validates the context once, uses one evaluation timestamp, and reuses segment matches within the batch. The results match individual evaluations at that timestamp. Invalid context data returns `INVALID_CONTEXT` for every requested ID, and an unexpected context preparation failure returns `ERROR` for every requested ID.
+
+Evaluating all features accepts one context and returns a batch result for every feature in payload order, including disabled features.
+
 Feature rules can specify optional `startTime` and `endTime` bounds as integer Unix epoch milliseconds. A rule can match when `startTime <= currentTime` if the start is supplied, and `currentTime < endTime` if the end is supplied. The rule must also satisfy its conditions. An omitted bound imposes no restriction.
 
 Feature rule and segment context conditions must select the built-in string `identifier` or a declared context field by exact ID, including for presence checks. Equality and membership operands must match the selected field's type, including every membership entry. Text operations require a string field, and ordering supports number, SemVer, and datetime fields. Presence checks omit the operand. A declared field may be absent from an evaluation context, in which case only `notExists` matches.
