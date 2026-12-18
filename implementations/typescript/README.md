@@ -23,7 +23,7 @@ Import everything from `viable-engine`.
 
 `createEngine(document: unknown): EvaluationEngine` accepts a parsed JSON payload. It throws a `PayloadValidationError` if the payload is invalid. Each entry in its `issues` array has a `code` from `PayloadValidationCode`, a JSON Pointer `path` (empty string for the root), and a human-readable `message`. Use the code and path to handle errors programmatically.
 
-The engine retains an immutable snapshot of the validated payload, accessible through `engine.document`. An SDK can reuse the engine for multiple evaluations and create a new engine when it receives an updated payload.
+The engine retains an immutable snapshot of the validated payload, accessible through `engine.document`. The engine indexes features and segments by ID and variants by ID within each feature when created for direct lookup during evaluation. It also precomputes cumulative variant weights for binary search during weighted variant selection. An SDK can reuse the engine for multiple evaluations and create a new engine when it receives an updated payload.
 
 ### Evaluation context
 
@@ -46,6 +46,24 @@ All context fields are optional.
 - `payload` — the selected variant's JSON object, when configured and non-null.
 
 An enabled result always has reason `EvaluationReason.RULE_MATCH`. A disabled result omits `variantId` and `payload`. Invalid context data returns a disabled result with `EvaluationReason.INVALID_CONTEXT`. An unexpected evaluation failure returns a disabled result with `EvaluationReason.ERROR`. Both reasons are available through `evaluate` and `explain`.
+
+### Evaluating multiple features
+
+`engine.evaluateMany(featureIds: readonly string[], context: EvaluationContext): EvaluationResult[]` evaluates multiple features against the same context.
+
+```ts
+const results = engine.evaluateMany(["new-checkout", "dark-mode"], {
+  identifier: "user-123",
+});
+```
+
+The returned array contains one result per requested ID in input order, including duplicates and unknown IDs. An empty list returns an empty array. The engine validates the context once, reads the runtime clock once when no evaluation time is supplied, and reuses segment matches for the duration of the batch. Each result follows the same contract as `evaluate`, including independent variant payload copies. An invalid context returns `INVALID_CONTEXT` for every requested feature.
+
+`engine.evaluateAll(context: EvaluationContext): EvaluationResult[]` evaluates every feature in the retained payload in payload order, including disabled features, using the same batch behavior. A payload with no features returns an empty array.
+
+```ts
+const results = engine.evaluateAll({ identifier: "user-123" });
+```
 
 ### Explaining a decision
 

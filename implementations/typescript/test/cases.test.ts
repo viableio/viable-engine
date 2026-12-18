@@ -17,6 +17,14 @@ type EvaluationCase = {
   expectedExplanation?: EvaluationExplanation;
 };
 
+type BatchEvaluationCase = {
+  payload: unknown;
+  featureIds: string[];
+  context: EvaluationContext;
+  expected: EvaluationResult[];
+  expectedAll?: EvaluationResult[];
+};
+
 test("shared evaluation cases", async (suite) => {
   const directory = new URL("../../../test-data/cases/", import.meta.url);
   const files = (await readdir(directory)).filter((name) => name.endsWith(".json")).sort();
@@ -25,9 +33,21 @@ test("shared evaluation cases", async (suite) => {
   for (const name of files) {
     await suite.test(name, async () => {
       const source = await readFile(new URL(name, directory), "utf8");
-      const { payload, featureId, context, expected, expectedExplanation } = JSON.parse(source) as EvaluationCase;
+      const evaluationCase = JSON.parse(source) as EvaluationCase | BatchEvaluationCase;
+      if ("featureIds" in evaluationCase) {
+        const { payload, featureIds, context, expected, expectedAll } = evaluationCase;
+        const engine = createEngine(payload);
+        assert.deepEqual(engine.evaluateMany(featureIds, context), expected);
+        assert.deepEqual(featureIds.map((id) => engine.evaluate(id, context)), expected);
+        if (expectedAll !== undefined) {
+          assert.deepEqual(engine.evaluateAll(context), expectedAll);
+        }
+        return;
+      }
+      const { payload, featureId, context, expected, expectedExplanation } = evaluationCase;
       const engine: EvaluationEngine = createEngine(payload);
       assert.deepEqual(engine.evaluate(featureId, context), expected);
+      assert.deepEqual(engine.evaluateMany([featureId], context), [expected]);
       const explanation = engine.explain(featureId, context);
       assert.deepEqual(explanation.result, expected);
       if (expectedExplanation !== undefined) {

@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { attributeToString, bucketFromPrefix, hashBucket } from "../src/hash.ts";
-import { isInRollout, selectVariant } from "../src/rollout.ts";
+import { cumulativeVariantWeights, isInRollout, selectVariant } from "../src/rollout.ts";
 import type { Scalar } from "../src/payload.ts";
 
 type Vector = {
@@ -48,12 +48,20 @@ test("rollout compares integer buckets with an exclusive upper bound", () => {
 
 test("variant allocation boundaries are exclusive and skip zero-width allocations", () => {
   const variants = [
+    { id: "leading-zero", weight: 0 },
     { id: "a", weight: 2499 },
     { id: "b", weight: 1 },
     { id: "c", weight: 0 },
     { id: "d", weight: 7500 },
+    { id: "trailing-zero", weight: 0 },
   ];
 
-  assert.equal(selectVariant(variants, 2499)?.id, "b");
-  assert.equal(selectVariant(variants, 2500)?.id, "d");
+  const cumulativeWeights = cumulativeVariantWeights(variants);
+  assert.deepEqual(cumulativeWeights, [0, 2499, 2500, 2500, 10000, 10000]);
+
+  for (let bucket = 0; bucket < 10000; bucket++) {
+    const expected = bucket < 2499 ? "a" : bucket === 2499 ? "b" : "d";
+    assert.equal(selectVariant(variants, cumulativeWeights, bucket)?.id, expected);
+  }
+  assert.equal(selectVariant(variants, cumulativeWeights, 10000), undefined);
 });

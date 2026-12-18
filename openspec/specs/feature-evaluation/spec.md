@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Defines the inputs and result for evaluating one feature against a context of context types and their attributes, before any rule is matched.
+Defines the inputs and results for evaluating features against a context of context types and their attributes.
 
 ## Requirements
 
@@ -16,6 +16,36 @@ Evaluation MUST be invoked on a loaded payload. The invocation MUST take two inp
 #### Scenario: No loaded payload
 - **WHEN** the caller has not loaded a payload
 - **THEN** evaluation cannot be invoked
+
+### Requirement: Batch evaluation accepts feature IDs and a shared context
+Batch evaluation MUST accept a list of feature IDs and one evaluation context. It MUST return one result per requested ID in input order, including duplicate IDs. Each result MUST match individual evaluation at the batch timestamp. For a nonempty batch, the evaluator MUST validate the context once, resolve the evaluation time once, and reuse completed segment matches within that invocation.
+
+#### Scenario: Mixed results
+- **WHEN** a batch requests an enabled feature, an unknown feature, a disabled feature, or the same feature multiple times
+- **THEN** results follow the individual evaluation contract in the requested order
+
+#### Scenario: Invalid shared context
+- **WHEN** the context fails validation
+- **THEN** every requested ID has a disabled result with reason `INVALID_CONTEXT`
+
+#### Scenario: Unexpected shared context failure
+- **WHEN** context preparation throws
+- **THEN** every requested ID has a disabled result with reason `ERROR`
+
+#### Scenario: Empty batch
+- **WHEN** the feature ID list is empty
+- **THEN** evaluation returns an empty result list without validating the context or reading the clock
+
+### Requirement: Evaluation of all features accepts a shared context
+Evaluation of all features MUST accept one evaluation context and apply batch evaluation to every feature in the loaded payload, in payload order, including disabled features.
+
+#### Scenario: All features
+- **WHEN** evaluation of all features is requested on a payload containing features
+- **THEN** one result is returned for every feature in payload order using the shared context and evaluation timestamp
+
+#### Scenario: Payload without features
+- **WHEN** evaluation of all features is requested on an empty feature list
+- **THEN** an empty result list is returned
 
 ### Requirement: Result carries featureId and enabled
 An evaluation result MUST include `featureId` and `enabled`. `featureId` MUST be the feature's id. `enabled` MUST be a boolean.

@@ -1,0 +1,253 @@
+{
+  "payload": {
+    "environmentId": "prod",
+    "schemaVersion": 1,
+    "revision": 1,
+    "revisionDate": "2026-12-11T05:00:00Z",
+    "segments": [
+      {
+        "id": "yes",
+        "conditions": [
+          {
+            "operator": "eq",
+            "value": true,
+            "field": "active"
+          }
+        ]
+      },
+      {
+        "id": "no",
+        "conditions": [
+          {
+            "operator": "eq",
+            "value": false,
+            "field": "active"
+          }
+        ]
+      }
+    ],
+    "features": [
+      {
+        "id": "flag",
+        "enabled": true,
+        "rules": [
+          {
+            "conditions": [
+              {
+                "type": "SEGMENT",
+                "operator": "in",
+                "value": [
+                  "yes"
+                ]
+              },
+              {
+                "type": "SEGMENT",
+                "operator": "notIn",
+                "value": [
+                  "no"
+                ]
+              }
+            ],
+            "rolloutWeight": 10000,
+            "id": "00000000-0000-4000-8000-000000000001",
+            "startTime": 10,
+            "endTime": 11
+          }
+        ],
+        "variants": [
+          {
+            "id": null,
+            "weight": 10000,
+            "payload": {
+              "theme": "dark"
+            }
+          }
+        ]
+      },
+      {
+        "id": "second",
+        "enabled": true,
+        "rules": [
+          {
+            "conditions": [
+              {
+                "type": "SEGMENT",
+                "operator": "notIn",
+                "value": [
+                  "no"
+                ]
+              }
+            ],
+            "rolloutWeight": 10000,
+            "id": "00000000-0000-4000-8000-000000000001",
+            "startTime": 10,
+            "endTime": 11
+          }
+        ],
+        "variants": [
+          {
+            "id": null,
+            "weight": 10000,
+            "payload": {
+              "theme": "dark"
+            }
+          }
+        ]
+      },
+      {
+        "id": "excluded",
+        "enabled": true,
+        "rules": [
+          {
+            "conditions": [
+              {
+                "type": "SEGMENT",
+                "operator": "in",
+                "value": [
+                  "no"
+                ]
+              }
+            ],
+            "rolloutWeight": 10000,
+            "id": "00000000-0000-4000-8000-000000000001",
+            "startTime": 10,
+            "endTime": 11
+          }
+        ],
+        "variants": [
+          {
+            "id": null,
+            "weight": 10000,
+            "payload": {
+              "theme": "dark"
+            }
+          }
+        ]
+      },
+      {
+        "id": "disabled",
+        "enabled": false,
+        "rules": [
+          {
+            "conditions": [
+              {
+                "type": "SEGMENT",
+                "operator": "in",
+                "value": [
+                  "yes"
+                ]
+              }
+            ],
+            "rolloutWeight": 10000,
+            "id": "00000000-0000-4000-8000-000000000001",
+            "startTime": 10,
+            "endTime": 11
+          }
+        ],
+        "variants": [
+          {
+            "id": null,
+            "weight": 10000,
+            "payload": {
+              "theme": "dark"
+            }
+          }
+        ]
+      }
+    ],
+    "contextFields": [
+      {
+        "id": "active",
+        "type": "boolean"
+      }
+    ]
+  },
+  "featureIds": [
+    "second",
+    "flag",
+    "missing",
+    "excluded",
+    "disabled",
+    "flag"
+  ],
+  "context": {
+    "currentTime": 10,
+    "properties": {
+      "active": true
+    }
+  },
+  "expected": [
+    {
+      "featureId": "second",
+      "enabled": true,
+      "reason": "RULE_MATCH",
+      "variantId": null,
+      "payload": {
+        "theme": "dark"
+      }
+    },
+    {
+      "featureId": "flag",
+      "enabled": true,
+      "reason": "RULE_MATCH",
+      "variantId": null,
+      "payload": {
+        "theme": "dark"
+      }
+    },
+    {
+      "featureId": "missing",
+      "enabled": false,
+      "reason": "FEATURE_NOT_FOUND"
+    },
+    {
+      "featureId": "excluded",
+      "enabled": false,
+      "reason": "NO_RULE_MATCH"
+    },
+    {
+      "featureId": "disabled",
+      "enabled": false,
+      "reason": "FEATURE_DISABLED"
+    },
+    {
+      "featureId": "flag",
+      "enabled": true,
+      "reason": "RULE_MATCH",
+      "variantId": null,
+      "payload": {
+        "theme": "dark"
+      }
+    }
+  ],
+  "expectedAll": [
+    {
+      "featureId": "flag",
+      "enabled": true,
+      "reason": "RULE_MATCH",
+      "variantId": null,
+      "payload": {
+        "theme": "dark"
+      }
+    },
+    {
+      "featureId": "second",
+      "enabled": true,
+      "reason": "RULE_MATCH",
+      "variantId": null,
+      "payload": {
+        "theme": "dark"
+      }
+    },
+    {
+      "featureId": "excluded",
+      "enabled": false,
+      "reason": "NO_RULE_MATCH"
+    },
+    {
+      "featureId": "disabled",
+      "enabled": false,
+      "reason": "FEATURE_DISABLED"
+    }
+  ]
+}
