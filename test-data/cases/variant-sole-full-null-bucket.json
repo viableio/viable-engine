@@ -34,13 +34,13 @@
   "expected": {
     "featureId": "flag",
     "enabled": false,
-    "reason": "ERROR"
+    "reason": "INVALID_CONTEXT"
   },
   "expectedExplanation": {
     "result": {
       "featureId": "flag",
       "enabled": false,
-      "reason": "ERROR"
+      "reason": "INVALID_CONTEXT"
     },
     "trace": {
       "rules": []

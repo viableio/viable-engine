@@ -1,0 +1,74 @@
+{
+  "missing-environment-id.json": [
+    {
+      "code": "REQUIRED_PROPERTY",
+      "path": "/environmentId"
+    }
+  ],
+  "payload-is-not-an-object.json": [
+    {
+      "code": "INVALID_TYPE",
+      "path": ""
+    }
+  ],
+  "schema-version-is-a-string.json": [
+    {
+      "code": "INVALID_TYPE",
+      "path": "/schemaVersion"
+    }
+  ],
+  "duplicate-feature-ids.json": [
+    {
+      "code": "DUPLICATE_ID",
+      "path": "/features/1/id"
+    }
+  ],
+  "variant-weights-above-total.json": [
+    {
+      "code": "INVALID_VARIANT_TOTAL",
+      "path": "/features/0/variants"
+    }
+  ],
+  "rule-variant-pin-unresolved-null.json": [
+    {
+      "code": "UNKNOWN_VARIANT",
+      "path": "/features/0/rules/0/variantId"
+    }
+  ],
+  "bucket-undeclared-field.json": [
+    {
+      "code": "INVALID_BUCKET_FIELD",
+      "path": "/features/0/bucket/field"
+    }
+  ],
+  "undeclared-rule-presence-field.json": [
+    {
+      "code": "UNKNOWN_CONTEXT_FIELD",
+      "path": "/features/0/rules/0/conditions/0/field"
+    }
+  ],
+  "ordering-on-string-field.json": [
+    {
+      "code": "INCOMPATIBLE_OPERATOR",
+      "path": "/features/0/rules/0/conditions/0/operator"
+    }
+  ],
+  "mixed-membership-operands.json": [
+    {
+      "code": "INVALID_OPERAND",
+      "path": "/features/0/rules/0/conditions/0/value/0"
+    }
+  ],
+  "segment-not-in-mixed-missing.json": [
+    {
+      "code": "UNKNOWN_SEGMENT",
+      "path": "/features/0/rules/0/conditions/0/value/0"
+    }
+  ],
+  "exists-includes-value.json": [
+    {
+      "code": "INVALID_OPERAND",
+      "path": "/segments/0/conditions/0/value"
+    }
+  ]
+}

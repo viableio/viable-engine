@@ -19,7 +19,7 @@ test("built engine runs without runtime dependencies or dynamic code generation"
   const { load } = await import(pathToFileURL(consumer).href);
 
   const api: typeof import("viable-engine") = await load("viable-engine");
-  assert.deepEqual(Object.keys(api).sort(), ["EvaluationReason", "createEngine"]);
+  assert.deepEqual(Object.keys(api).sort(), ["EvaluationReason", "PayloadValidationCode", "PayloadValidationError", "createEngine"]);
   const { createEngine } = api;
   const engine = createEngine(fixture.payload);
   assert.deepEqual(engine.evaluate(fixture.featureId, fixture.context), fixture.expected);

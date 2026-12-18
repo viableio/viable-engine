@@ -40,6 +40,6 @@
   "expected": {
     "featureId": "version-targeting",
     "enabled": false,
-    "reason": "ERROR"
+    "reason": "INVALID_CONTEXT"
   }
 }

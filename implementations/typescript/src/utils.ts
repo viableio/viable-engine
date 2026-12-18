@@ -20,16 +20,3 @@ export function deepFreeze<T>(value: T): DeepReadonly<T> {
 export function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
-
-type Identified = { id: string | null };
-
-export function hasDuplicateIds(items: readonly Identified[]): boolean {
-  const seen = new Set<Identified["id"]>();
-  for (const item of items) {
-    if (seen.has(item.id)) {
-      return true;
-    }
-    seen.add(item.id);
-  }
-  return false;
-}

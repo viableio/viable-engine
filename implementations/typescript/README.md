@@ -9,6 +9,8 @@ Import everything from `viable-engine`.
 | Export | Purpose |
 | --- | --- |
 | `createEngine` | Validate a parsed rules payload and create an evaluation engine. |
+| `PayloadValidationError` | The typed error thrown when construction rejects a payload. |
+| `PayloadValidationCode`, `PayloadValidationIssue` | Machine-readable issue codes and structured issue type. |
 | `EvaluationEngine` | The loaded engine, with the retained document and evaluation methods. |
 | `EvaluationContext` | The identifier, evaluation time and custom properties. |
 | `EvaluationResult` | A discriminated union of `EnabledResult` and `DisabledResult`. |
@@ -19,7 +21,7 @@ Import everything from `viable-engine`.
 
 ### Loading a payload
 
-`createEngine(document: unknown): EvaluationEngine` accepts a parsed JSON payload. It throws if the payload is invalid.
+`createEngine(document: unknown): EvaluationEngine` accepts a parsed JSON payload. It throws a `PayloadValidationError` if the payload is invalid. Each entry in its `issues` array has a `code` from `PayloadValidationCode`, a JSON Pointer `path` (empty string for the root), and a human-readable `message`. Use the code and path to handle errors programmatically.
 
 The engine retains an immutable snapshot of the validated payload, accessible through `engine.document`. An SDK can reuse the engine for multiple evaluations and create a new engine when it receives an updated payload.
 
@@ -43,7 +45,7 @@ All context fields are optional.
 - `variantId` — the selected variant ID, always present when enabled and possibly null.
 - `payload` — the selected variant's JSON object, when configured and non-null.
 
-An enabled result always has reason `EvaluationReason.RULE_MATCH`. A disabled result omits `variantId` and `payload`. An evaluation error returns a disabled result with `EvaluationReason.ERROR`.
+An enabled result always has reason `EvaluationReason.RULE_MATCH`. A disabled result omits `variantId` and `payload`. Invalid context data returns a disabled result with `EvaluationReason.INVALID_CONTEXT`. An unexpected evaluation failure returns a disabled result with `EvaluationReason.ERROR`. Both reasons are available through `evaluate` and `explain`.
 
 ### Explaining a decision
 
@@ -70,7 +72,8 @@ function evaluateCheckout(engine: EvaluationEngine, userId: string): EvaluationR
   const context: EvaluationContext = { identifier: userId };
   const result = engine.evaluate("new-checkout", context);
 
-  if (result.reason === EvaluationReason.ERROR) {
+  if (result.reason === EvaluationReason.ERROR ||
+      result.reason === EvaluationReason.INVALID_CONTEXT) {
     console.warn("Checkout feature evaluation failed");
   }
 

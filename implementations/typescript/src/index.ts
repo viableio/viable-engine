@@ -9,3 +9,9 @@ export {
   type EvaluationResult,
   type EvaluationExplanation,
 } from "./evaluate.ts";
+
+export {
+  PayloadValidationError,
+  PayloadValidationCode,
+  type PayloadValidationIssue,
+} from "./validation-error.ts";
