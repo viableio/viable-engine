@@ -80,6 +80,6 @@
   "expected": {
     "featureId": "flag",
     "enabled": false,
-    "reason": "ERROR"
+    "reason": "INVALID_CONTEXT"
   }
 }

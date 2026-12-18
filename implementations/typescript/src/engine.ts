@@ -1,7 +1,8 @@
 import type { ContextFieldType, Feature, JsonObject, RulesDocument, Variant } from "./payload.ts";
 import { isInRollout, selectVariant } from "./rollout.ts";
 import { hashBucket, HashPurpose } from "./hash.ts";
-import { schemaErrors } from "./validate.ts";
+import { validationIssues } from "./validate.ts";
+import { PayloadValidationCode, PayloadValidationError } from "./validation-error.ts";
 import { MAX_WEIGHT } from "./weights.ts";
 import { deepFreeze, type DeepReadonly } from "./utils.ts";
 import {
@@ -72,7 +73,7 @@ class EvaluationEngine {
     try {
       const context = normalizeContext(input, this.#contextFields);
       if (context === undefined) {
-        return { featureId, enabled: false, reason: EvaluationReason.ERROR };
+        return { featureId, enabled: false, reason: EvaluationReason.INVALID_CONTEXT };
       }
 
       const feature = this.document.features.find((item) => item.id === featureId);
@@ -159,11 +160,25 @@ class EvaluationEngine {
 export type { EvaluationEngine };
 
 export function createEngine(document: unknown): EvaluationEngine {
-  const snapshot = structuredClone(document);
-  const error = schemaErrors(snapshot);
-  if (error !== "") {
-    throw new Error(error);
+  let snapshot: unknown;
+  try {
+    snapshot = structuredClone(document);
+  } catch (cause) {
+    throw new PayloadValidationError([
+      { code: PayloadValidationCode.INVALID_DOCUMENT, path: "", message: "Payload must be a cloneable JSON document" },
+    ], { cause });
   }
 
-  return new EvaluationEngine(deepFreeze(snapshot as RulesDocument), CONSTRUCTION_KEY);
+  const issues = validationIssues(snapshot);
+  if (issues.length > 0) throw new PayloadValidationError(issues);
+
+  let retained: DeepReadonly<RulesDocument>;
+  try {
+    retained = deepFreeze(snapshot as RulesDocument);
+  } catch (cause) {
+    throw new PayloadValidationError([
+      { code: PayloadValidationCode.INVALID_DOCUMENT, path: "", message: "Payload must contain only JSON objects and arrays" },
+    ], { cause });
+  }
+  return new EvaluationEngine(retained, CONSTRUCTION_KEY);
 }

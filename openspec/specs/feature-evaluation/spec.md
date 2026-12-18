@@ -90,7 +90,7 @@ Evaluation MUST look up the requested feature id in the loaded payload. It MUST 
 - **THEN** evaluation returns `enabled: false` and `ROLLOUT_EXCLUDED`, omits the payload, and does not evaluate later rules
 
 ### Requirement: Evaluation reports a reason without throwing
-An enabled evaluation result MUST have reason `RULE_MATCH`. A disabled evaluation result MUST have one of the reasons `FEATURE_NOT_FOUND`, `FEATURE_DISABLED`, `NO_RULE_MATCH`, `ROLLOUT_EXCLUDED`, `BUCKET_VALUE_INVALID`, or `ERROR`. Evaluation MUST return a result even when an exception occurs. `FEATURE_ENABLED` is reserved for a future outcome that enables a feature independently of a rule match.
+An enabled evaluation result MUST have reason `RULE_MATCH`. A disabled evaluation result MUST have one of the reasons `FEATURE_NOT_FOUND`, `FEATURE_DISABLED`, `NO_RULE_MATCH`, `ROLLOUT_EXCLUDED`, `BUCKET_VALUE_INVALID`, `INVALID_CONTEXT`, or `ERROR`. Evaluation MUST return a result even when an exception occurs. `ERROR` indicates an unexpected evaluation failure. `INVALID_CONTEXT` indicates that context validation failed. `FEATURE_ENABLED` is reserved for a future outcome that enables a feature independently of a rule match.
 
 #### Scenario: Evaluation encounters an exception
 - **WHEN** evaluation encounters an exception while evaluating a feature
@@ -179,7 +179,7 @@ Context conditions MUST resolve `field` by exact own key. The key `identifier` r
 
 #### Scenario: Present null
 - **WHEN** a custom property is present with a null value
-- **THEN** evaluation rejects the context with `ERROR` before evaluating any condition
+- **THEN** evaluation rejects the context with `INVALID_CONTEXT` before evaluating any condition
 
 #### Scenario: Present falsy value
 - **WHEN** a field has an empty string, zero, or false
@@ -319,7 +319,7 @@ On a loaded payload, `explain` MUST accept the same feature id and context as `e
 #### Scenario: Context is invalid
 
 - **WHEN** evaluation rejects the context
-- **THEN** the explanation returns `ERROR`, `enabled: false`, and an empty `trace.rules` array
+- **THEN** the explanation returns `INVALID_CONTEXT`, `enabled: false`, and an empty `trace.rules` array
 
 ### Requirement: Explanation reports feature rules in payload order
 
@@ -387,7 +387,7 @@ A segment condition MUST resolve segment IDs by exact string equality. The `in` 
 - **WHEN** a segment condition has an empty `value` array
 - **THEN** `in` fails and `notIn` matches
 ### Requirement: Evaluation context carries request fields
-An evaluation context MUST be an object with optional `identifier` (string), `currentTime` (integer Unix epoch milliseconds, null, or undefined), and `properties` (object of custom field values). Evaluation MUST reject an invalid context with `enabled: false` and `ERROR`.
+An evaluation context MUST be an object with optional `identifier` (string), `currentTime` (integer Unix epoch milliseconds, null, or undefined), and `properties` (object of custom field values). Evaluation MUST reject an invalid context with `enabled: false` and `INVALID_CONTEXT`.
 
 #### Scenario: Empty context
 - **WHEN** the caller supplies an empty object or an empty `properties` object
@@ -399,11 +399,11 @@ An evaluation context MUST be an object with optional `identifier` (string), `cu
 
 #### Scenario: Invalid request shape
 - **WHEN** a supplied field has an invalid type, time is fractional or non-finite, or the context has an unknown top-level field such as a legacy context type or `remoteAddress`
-- **THEN** evaluation returns `enabled: false` with `ERROR`
+- **THEN** evaluation returns `enabled: false` with `INVALID_CONTEXT`
 
 #### Scenario: Validation before feature evaluation
 - **WHEN** the context is invalid even if the feature is unknown or disabled, or a selected rule would bypass hashing
-- **THEN** evaluation returns `enabled: false` with `ERROR`
+- **THEN** evaluation returns `enabled: false` with `INVALID_CONTEXT`
 
 ### Requirement: Custom properties conform to the loaded registry
 Each supplied custom property MUST be declared in `contextFields` and its value MUST match the declared type without coercion. Numeric values MUST be finite. Version values MUST follow the version context syntax. Declared fields MAY be omitted.
@@ -414,7 +414,7 @@ Each supplied custom property MUST be declared in `contextFields` and its value 
 
 #### Scenario: Invalid property
 - **WHEN** a supplied property is undeclared or contains a wrong-type value, including null, an object, or an array
-- **THEN** evaluation returns `enabled: false` and `ERROR`, even if the property is unused or selected for bucketing
+- **THEN** evaluation returns `enabled: false` and `INVALID_CONTEXT`, even if the property is unused or selected for bucketing
 
 ### Requirement: Omitted request time uses the evaluation clock
 Evaluation MUST resolve a null, undefined, or omitted `currentTime` from the evaluating runtime's current Unix epoch milliseconds once per invocation. A supplied valid timestamp MUST be used as-is. The same resolved timestamp MUST be used for all rule windows, including in explanation traces. Request time MUST remain outside condition field lookup and bucketing.
@@ -467,7 +467,7 @@ A supplied `semver` value MUST be a JSON string containing a full SemVer 2.0.0 v
 
 #### Scenario: Malformed supplied version
 - **WHEN** a declared version property is supplied as `"2"`, `"v2.1.0"`, `"02.1"`, `"2.01.0"`, `"2.1-rc.1"`, `"2.1.0-rc.01"`, `" 2.1.0"`, or a JSON number
-- **THEN** evaluation returns `enabled: false` and `ERROR` even if the property is unused
+- **THEN** evaluation returns `enabled: false` and `INVALID_CONTEXT` even if the property is unused
 
 ### Requirement: Version conditions compare by SemVer precedence
 Feature rule and segment conditions on `semver` fields MUST use SemVer 2.0.0 precedence for ordering. Equality and membership MUST match versions with equal precedence. For a present valid value, `neq` and `notIn` MUST negate their positive counterparts.
@@ -497,7 +497,7 @@ A supplied `datetime` property MUST be a number representing Unix epoch millisec
 
 #### Scenario: Invalid supplied timestamp
 - **WHEN** a datetime property is supplied as a date string, null, a fractional number, a non-finite number, or an integer outside the safe range
-- **THEN** evaluation returns `enabled: false` with `ERROR` even if the property is unused
+- **THEN** evaluation returns `enabled: false` with `INVALID_CONTEXT` even if the property is unused
 
 ### Requirement: Datetime conditions compare timestamps
 Feature rule and segment conditions on datetime properties MUST use numeric equality, inequality, and ordering for comparison operators. Presence operators MUST test whether the property was supplied. When the property is omitted, only `notExists` MUST match.

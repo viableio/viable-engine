@@ -150,11 +150,13 @@ test("evaluation reports an error if reading the context throws", () => {
     },
   };
 
-  assert.deepEqual(engine.evaluate(orderedCase.featureId, context), {
+  const expected: EvaluationResult = {
     featureId: orderedCase.featureId,
     enabled: false,
     reason: EvaluationReason.ERROR,
-  });
+  };
+  assert.deepEqual(engine.evaluate(orderedCase.featureId, context), expected);
+  assert.deepEqual(engine.explain(orderedCase.featureId, context).result, expected);
 });
 
 test("a disabled feature skips its rules", () => {
@@ -249,7 +251,7 @@ test("evaluation and explanation share one clock read for each nullish request t
     const input = { ...context, currentTime } as EvaluationContext;
     const reason = Number.isInteger(currentTime)
       ? EvaluationReason.RULE_MATCH
-      : EvaluationReason.ERROR;
+      : EvaluationReason.INVALID_CONTEXT;
     assert.equal(engine.evaluate(featureId, input).reason, reason);
     assert.equal(engine.explain(featureId, input).result.reason, reason);
   }

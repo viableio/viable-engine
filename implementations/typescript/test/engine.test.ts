@@ -4,7 +4,8 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import * as engineModule from "viable-engine";
-import { createEngine } from "viable-engine";
+import { createEngine, PayloadValidationError, PayloadValidationCode } from "viable-engine";
+import expectedIssues from "../../../test-data/schema/expected-issues.json" with { type: "json" };
 import fullPayload from "../../../test-data/schema/valid/full-payload.json" with { type: "json" };
 import variantCase from "../../../test-data/cases/variant-partial-included.json" with { type: "json" };
 
@@ -59,7 +60,16 @@ test("load schema fixtures", async () => {
   assert.ok(invalidNames.has("payload-is-not-an-object.json"));
   assert.ok(invalidNames.has("duplicate-feature-ids.json"));
   for (const fixture of invalid) {
-    assert.throws(() => createEngine(fixture.document), fixture.name);
+    assert.throws(() => createEngine(fixture.document), (error) => {
+      assert.ok(error instanceof PayloadValidationError, fixture.name);
+      assert.ok(error.issues.length > 0, fixture.name);
+      for (const issue of error.issues) {
+        assert.ok(Object.values(PayloadValidationCode).includes(issue.code));
+        assert.ok(issue.path === "" || issue.path.startsWith("/"));
+        assert.ok(issue.message.length > 0);
+      }
+      return true;
+    });
   }
 
   const input = structuredClone(complete.document) as { environmentId: string };
@@ -68,6 +78,27 @@ test("load schema fixtures", async () => {
   assert.equal(retained.document.environmentId, "prod");
 
   assert.throws(() => createEngine(JSON.stringify(complete.document)));
+});
+
+test("shared payload validation issue codes and paths", async () => {
+  const fixtures = await loadFixtures(invalidDir);
+  for (const [name, expected] of Object.entries(expectedIssues)) {
+    const { document } = fixtureNamed(fixtures, name);
+    assert.throws(() => createEngine(document), (error) => {
+      assert.ok(error instanceof PayloadValidationError);
+      assert.deepEqual(error.issues.map(({ code, path }) => ({ code, path })), expected, name);
+      return true;
+    });
+  }
+});
+
+test("validation reports multiple independent structural issues", () => {
+  assert.throws(() => createEngine({}), (error) => {
+    assert.ok(error instanceof PayloadValidationError);
+    assert.equal(error.issues.length, 7);
+    assert.ok(error.issues.every(({ code }) => code === PayloadValidationCode.REQUIRED_PROPERTY));
+    return true;
+  });
 });
 
 test("condition load errors identify the owner, position, and reason", async () => {

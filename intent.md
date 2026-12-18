@@ -24,9 +24,9 @@ An evaluation result has a feature ID, an enabled decision, and a reason. Enable
 
 The payload declares custom context fields in `contextFields`, an array of field ids and their types. A request context can supply a string `identifier`, an integer `currentTime` in Unix epoch milliseconds, and a `properties` object. Each custom property must be declared and match one of five types: `string`, `number`, `boolean`, `semver`, or `datetime`.
 
-A `semver` context value is a full SemVer 2.0.0 string or bare `MAJOR.MINOR` shorthand that compares as `MAJOR.MINOR.0`. Version condition operands, including each membership list entry, require full SemVer 2.0.0 strings. Equality, ordering, and membership use SemVer precedence and ignore build metadata. Presence operators check whether the property was supplied. A malformed supplied version invalidates the context and returns `ERROR`.
+A `semver` context value is a full SemVer 2.0.0 string or bare `MAJOR.MINOR` shorthand that compares as `MAJOR.MINOR.0`. Version condition operands, including each membership list entry, require full SemVer 2.0.0 strings. Equality, ordering, and membership use SemVer precedence and ignore build metadata. Presence operators check whether the property was supplied. A malformed supplied version invalidates the context and returns `INVALID_CONTEXT`.
 
-A `datetime` context value and its comparison operands use signed safe integers representing Unix epoch milliseconds. Feature rules and segments support `eq`, `neq`, `lt`, `lte`, `gt`, `gte`, `exists`, and `notExists`. Presence operators omit the operand. Only `notExists` matches an omitted datetime property. An invalid supplied value returns `ERROR`.
+A `datetime` context value and its comparison operands use signed safe integers representing Unix epoch milliseconds. Feature rules and segments support `eq`, `neq`, `lt`, `lte`, `gt`, `gte`, `exists`, and `notExists`. Presence operators omit the operand. Only `notExists` matches an omitted datetime property. An invalid supplied value returns `INVALID_CONTEXT`.
 
 If `currentTime` is null, undefined, or omitted, the evaluator reads its clock once per invocation. Remote evaluation uses the server clock, and local evaluation uses the SDK runtime clock.
 

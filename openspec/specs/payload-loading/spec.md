@@ -83,3 +83,6 @@ When a condition fails payload validation, load MUST reject the document and rep
 #### Scenario: Presence value fails structural validation
 - **WHEN** a feature rule or segment presence condition supplies a value
 - **THEN** load fails and identifies the condition location and the requirement to omit the value
+
+### Requirement: Payload validation exposes structured issues
+Load MUST reject an invalid payload with a typed payload validation error containing a non-empty list of issues. Each issue MUST contain a stable machine-readable code, a JSON Pointer path into the supplied document (empty string for the root), and a human-readable message. Missing and additional properties use their property path. Consumers MUST be able to inspect the code and path independently of the message. Structural validation runs before semantic validation.
