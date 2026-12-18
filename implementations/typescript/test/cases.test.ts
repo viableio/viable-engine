@@ -1,8 +1,13 @@
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { createEngine } from "../src/engine.ts";
-import type { EvaluationContext, EvaluationExplanation, EvaluationResult } from "../src/evaluate.ts";
+import {
+  createEngine,
+  type EvaluationContext,
+  type EvaluationEngine,
+  type EvaluationExplanation,
+  type EvaluationResult,
+} from "viable-engine";
 
 type EvaluationCase = {
   payload: unknown;
@@ -21,7 +26,7 @@ test("shared evaluation cases", async (suite) => {
     await suite.test(name, async () => {
       const source = await readFile(new URL(name, directory), "utf8");
       const { payload, featureId, context, expected, expectedExplanation } = JSON.parse(source) as EvaluationCase;
-      const engine = createEngine(payload);
+      const engine: EvaluationEngine = createEngine(payload);
       assert.deepEqual(engine.evaluate(featureId, context), expected);
       const explanation = engine.explain(featureId, context);
       assert.deepEqual(explanation.result, expected);

@@ -3,13 +3,13 @@ import variantCase from "../../../test-data/cases/variant-partial-included.json"
 import { test } from "node:test";
 import disabledCase from "../../../test-data/cases/disabled-feature.json" with { type: "json" };
 import orderedCase from "../../../test-data/cases/first-matching-rule.json" with { type: "json" };
-import * as evaluateModule from "../src/evaluate.ts";
+import * as evaluateModule from "viable-engine";
 import {
+  createEngine,
   EvaluationReason,
   type EvaluationContext,
   type EvaluationResult,
-} from "../src/evaluate.ts";
-import { createEngine } from "../src/engine.ts";
+} from "viable-engine";
 
 const flatContext: EvaluationContext = {
   identifier: "u1",
@@ -112,7 +112,7 @@ void numberVariant;
 void booleanVariant;
 void objectVariant;
 
-test("evaluate.ts does not export evaluate", () => {
+test("the package does not export a standalone evaluate function", () => {
   assert.equal("evaluate" in evaluateModule, false);
 });
 
