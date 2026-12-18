@@ -11,14 +11,47 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    name: Detect TypeScript changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      typescript: ${{ steps.paths.outputs.typescript }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check changed paths
+        id: paths
+        run: |
+          changed_files=$(git diff --name-only --no-renames HEAD^1 HEAD -- \
+            .github/workflows/typescript-ci.yml \
+            implementations/typescript/ \
+            schema/ \
+            test-data/)
+          if [[ -n "$changed_files" ]]; then
+            echo "typescript=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "typescript=false" >> "$GITHUB_OUTPUT"
+          fi
+
   check:
     name: Lint and test
+    needs: changes
+    if: ${{ always() && (needs.changes.result != 'success' || needs.changes.outputs.typescript != 'false') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
       run:
         working-directory: implementations/typescript
     steps:
+      - name: Verify path detection
+        if: ${{ needs.changes.result != 'success' || needs.changes.outputs.typescript != 'true' }}
+        working-directory: .
+        run: |
+          echo "::error::Unable to determine changed paths."
+          exit 1
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
