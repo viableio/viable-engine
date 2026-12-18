@@ -3,7 +3,10 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import * as engineModule from "../src/engine.ts";
 import { createEngine } from "../src/engine.ts";
+import fullPayload from "../../../test-data/schema/valid/full-payload.json" with { type: "json" };
+import variantCase from "../../../test-data/cases/variant-partial-included.json" with { type: "json" };
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "../../..");
@@ -87,4 +90,68 @@ test("condition load errors identify the owner, position, and reason", async () 
   verifyError("mixed-membership-operands.json", rule, /requires a string operand.*value\[0\]/);
   verifyError("exists-includes-value.json", /segment "beta-users" condition\[0\]/, /must omit value/);
   verifyError("not-exists-includes-value.json", rule, /must omit value/);
+});
+
+test("createEngine is the only construction method", () => {
+  const engine = createEngine(fullPayload);
+  assert.equal("EvaluationEngine" in engineModule, false);
+  assert.throws(() => Reflect.construct(engine.constructor, [fullPayload]), /Use createEngine/);
+});
+
+test("the retained document and all its nested objects and arrays are immutable", () => {
+  const input = structuredClone(fullPayload);
+  const engine = createEngine(input);
+  const { document } = engine;
+  const [feature] = document.features;
+  const [rule] = feature.rules;
+  const [segment] = document.segments;
+
+  assert.throws(() => {
+    // @ts-expect-error the document property is readonly
+    engine.document = document;
+  }, TypeError);
+  assert.throws(() => {
+    // @ts-expect-error nested feature properties are readonly
+    feature.enabled = false;
+  }, TypeError);
+  assert.throws(() => {
+    // @ts-expect-error nested rule arrays are readonly
+    feature.rules.pop();
+  }, TypeError);
+  assert.throws(() => {
+    // @ts-expect-error condition arrays are readonly
+    rule.conditions.pop();
+  }, TypeError);
+  assert.throws(() => {
+    // @ts-expect-error variant payload properties are readonly
+    feature.variants[0].payload!.theme = "changed";
+  }, TypeError);
+  assert.throws(() => {
+    // @ts-expect-error segment properties are readonly
+    segment.id = "changed";
+  }, TypeError);
+
+  function assertFrozen(value: unknown): void {
+    if (typeof value !== "object" || value === null) return;
+    assert.ok(Object.isFrozen(value));
+    for (const child of Object.values(value)) assertFrozen(child);
+  }
+  assertFrozen(document);
+  assert.deepEqual(document, fullPayload);
+  input.features[0].enabled = false;
+  assert.equal(feature.enabled, true);
+  assert.equal(Object.isFrozen(input), false);
+  assert.equal(Object.isFrozen(input.features[0]), false);
+});
+
+test("attempted document mutations cannot affect later evaluations", () => {
+  const { payload, featureId, context, expected, expectedExplanation } = variantCase;
+  const engine = createEngine(payload);
+  const [feature] = engine.document.features;
+  assert.deepEqual(engine.evaluate(featureId, context), expected);
+  assert.equal(Reflect.set(feature.rules[0], "rolloutWeight", 0), false);
+  assert.equal(Reflect.set(feature.variants[2].payload!, "theme", "changed"), false);
+  assert.equal(Reflect.set(engine.document.contextFields[0], "type", "number"), false);
+  assert.deepEqual(engine.evaluate(featureId, context), expected);
+  assert.deepEqual(engine.explain(featureId, context), expectedExplanation);
 });

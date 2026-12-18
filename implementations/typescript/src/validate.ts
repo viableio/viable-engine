@@ -4,19 +4,7 @@ import { ConditionOperator, ConditionType, ContextFieldType, type Condition, typ
 import { ContextKey } from "./evaluate.ts";
 import { parseSemVer } from "./semver.ts";
 import { MAX_WEIGHT } from "./weights.ts";
-
-type Identified = { id: string | null };
-
-function hasDuplicateIds(items: Identified[]): boolean {
-  const seen = new Set<Identified["id"]>();
-  for (const item of items) {
-    if (seen.has(item.id)) {
-      return true;
-    }
-    seen.add(item.id);
-  }
-  return false;
-}
+import { hasDuplicateIds } from "./utils.ts";
 
 function variantsPass(variants: RulesDocument["features"][number]["variants"]): boolean {
   if (hasDuplicateIds(variants)) {

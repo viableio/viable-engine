@@ -29,7 +29,7 @@ Load MUST succeed for a document the rules-payload checks accept, and the loaded
 - **THEN** load succeeds and the loaded payload provides those empty arrays
 
 ### Requirement: Invalid document does not load
-Load MUST fail for a document the rules-payload checks reject, and MUST NOT produce a loaded payload.
+Load MUST fail for a document the rules-payload checks reject, and MUST NOT produce a loaded payload. The evaluation engine MUST only be constructed through the validated load path.
 
 #### Scenario: Schema rejects the document
 - **WHEN** load is given a document the shared schema rejects
@@ -49,6 +49,10 @@ After a successful load, the document the loaded payload provides MUST stay the 
 #### Scenario: Caller changes the input
 - **WHEN** a valid document is loaded and the caller then changes that input
 - **THEN** the loaded payload still provides the document accepted at load time
+
+#### Scenario: Caller tries to change the retained document
+- **WHEN** a caller attempts to modify the loaded document, including nested objects and arrays
+- **THEN** the document remains unchanged and subsequent evaluations use the accepted payload
 
 #### Scenario: Two loads
 - **WHEN** two different valid documents are loaded

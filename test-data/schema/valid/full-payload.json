@@ -157,7 +157,8 @@
           "id": "control",
           "payload": {
             "theme": "red",
-            "limit": 3
+            "limit": 3,
+            "options": { "labels": ["primary", { "text": "Continue" }] }
           },
           "weight": 1250
         },
@@ -166,7 +167,8 @@
           "weight": 8750,
           "payload": {
             "theme": "blue",
-            "limit": 3
+            "limit": 3,
+            "options": { "labels": ["secondary", { "text": "Try it" }] }
           }
         }
       ],
