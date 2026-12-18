@@ -39,24 +39,24 @@ An evaluation result's `payload` is optional. When present, `payload` MUST be a 
 - **WHEN** a result's `payload` is a string, number, boolean, array, or null
 - **THEN** the result is not valid
 
-### Requirement: Variant key identifies the selected variant
-A successful result MUST return `variantKey` equal to the selected variant's ID, including null. A disabled result MUST omit `variantKey`.
+### Requirement: Variant ID identifies the selected variant
+A successful result MUST return `variantId` equal to the selected variant's ID, including null. A disabled result MUST omit `variantId`.
 
-#### Scenario: Variant key omitted
+#### Scenario: Variant ID omitted
 - **WHEN** evaluation returns `enabled: false`
-- **THEN** the result omits `variantKey`
+- **THEN** the result omits `variantId`
 
-#### Scenario: Variant key is a string
+#### Scenario: Variant ID is a string
 - **WHEN** the selected variant has a string ID
-- **THEN** the result includes that string as `variantKey`
+- **THEN** the result includes that string as `variantId`
 
-#### Scenario: Variant key is not a string
-- **WHEN** an evaluation result includes a number, boolean, array, or object as its variant key
+#### Scenario: Variant ID is not a string
+- **WHEN** an evaluation result includes a number, boolean, array, or object as its variant ID
 - **THEN** the result violates the result contract
 
 #### Scenario: Null variant ID
 - **WHEN** the selected variant has a null ID
-- **THEN** the result includes `variantKey: null`
+- **THEN** the result includes `variantId: null`
 
 ### Requirement: Evaluation returns a result
 Evaluation MUST look up the requested feature id in the loaded payload. It MUST skip rules for a disabled feature. For an enabled feature, it MUST evaluate rules in array order and apply rollout only to the first match. An admitted context proceeds to variant selection and MUST return `enabled: true` only after successful assignment. A disabled feature, no matching rule, or rollout exclusion MUST return `enabled: false`. Every false result MUST omit the payload.
@@ -90,7 +90,7 @@ Evaluation MUST look up the requested feature id in the loaded payload. It MUST 
 - **THEN** evaluation returns `enabled: false` and `ROLLOUT_EXCLUDED`, omits the payload, and does not evaluate later rules
 
 ### Requirement: Evaluation reports a reason without throwing
-Every evaluation result MUST include a `reason` from `FEATURE_NOT_FOUND`, `FEATURE_DISABLED`, `FEATURE_ENABLED`, `RULE_MATCH`, `NO_RULE_MATCH`, `ROLLOUT_EXCLUDED`, `BUCKET_VALUE_INVALID`, and `ERROR`. Evaluation MUST return a result even when an exception occurs. `FEATURE_ENABLED` is reserved for a future outcome that enables a feature independently of a rule match.
+An enabled evaluation result MUST have reason `RULE_MATCH`. A disabled evaluation result MUST have one of the reasons `FEATURE_NOT_FOUND`, `FEATURE_DISABLED`, `NO_RULE_MATCH`, `ROLLOUT_EXCLUDED`, `BUCKET_VALUE_INVALID`, or `ERROR`. Evaluation MUST return a result even when an exception occurs. `FEATURE_ENABLED` is reserved for a future outcome that enables a feature independently of a rule match.
 
 #### Scenario: Evaluation encounters an exception
 - **WHEN** evaluation encounters an exception while evaluating a feature
@@ -117,7 +117,7 @@ A feature rule MUST match exactly when it is within its active window and every 
 
 #### Scenario: Deferred rule fields
 - **WHEN** an enabled feature has a rule whose only condition is a matching segment condition, the rule has zero rollout weight, and the feature has variants
-- **THEN** the rule matches but evaluation returns `enabled: false` and `ROLLOUT_EXCLUDED` with no payload or `variantKey`
+- **THEN** the rule matches but evaluation returns `enabled: false` and `ROLLOUT_EXCLUDED` with no payload or `variantId`
 
 #### Scenario: Any referenced segment applies
 - **WHEN** all other rule conditions match and at least one ID in an inclusion condition refers to a segment that applies
@@ -240,7 +240,7 @@ SHA-1 MUST hash UTF-8 `{featureId}:{salt}:{value}:{purpose}`, joining fields ver
 - **THEN** the bucket is 0 or 9999, respectively
 
 ### Requirement: Variant selection follows rollout eligibility
-Evaluation MUST select a variant only after the first matching rule's rollout admits the context. A disabled result MUST omit `variantKey`.
+Evaluation MUST select a variant only after the first matching rule's rollout admits the context. A disabled result MUST omit `variantId`.
 
 #### Scenario: No variants configured
 - **WHEN** a feature omits its variants or has an empty variants array
@@ -248,11 +248,11 @@ Evaluation MUST select a variant only after the first matching rule's rollout ad
 
 #### Scenario: Context excluded by partial rollout
 - **WHEN** a feature has variants and the context falls outside the first matching rule's rollout weight of 4000
-- **THEN** evaluation returns `enabled: false` and `ROLLOUT_EXCLUDED`, omits the payload and `variantKey`, and stops before variant selection or any later rule
+- **THEN** evaluation returns `enabled: false` and `ROLLOUT_EXCLUDED`, omits the payload and `variantId`, and stops before variant selection or any later rule
 
 #### Scenario: Partial rollout requires a bucket value
 - **WHEN** the matching rule has partial rollout, its bucket value is missing, and the feature has a sole variant with weight 10000
-- **THEN** evaluation returns `enabled: false` and `BUCKET_VALUE_INVALID`, and omits the payload and `variantKey`
+- **THEN** evaluation returns `enabled: false` and `BUCKET_VALUE_INVALID`, and omits the payload and `variantId`
 
 ### Requirement: Variants use stacked allocations
 For an eligible context with multiple variants and an unpinned rule, evaluation MUST use the same field selection and default as rollout. Evaluation MUST select the first variant in array order whose cumulative weight strictly exceeds the variant bucket. A zero weight MUST receive no weighted assignments.
@@ -270,7 +270,7 @@ For an eligible context with multiple variants and an unpinned rule, evaluation 
 - **THEN** evaluation selects the third variant
 
 ### Requirement: Variant count determines whether allocation needs a bucket
-After rollout admits the context through an unpinned rule, evaluation MUST select a sole variant directly and MUST compute a variant allocation bucket only when the feature has multiple variants. If the value needed for allocation is missing or ineligible, evaluation MUST return `enabled: false` with `BUCKET_VALUE_INVALID` and omit both payload and `variantKey`.
+After rollout admits the context through an unpinned rule, evaluation MUST select a sole variant directly and MUST compute a variant allocation bucket only when the feature has multiple variants. If the value needed for allocation is missing or ineligible, evaluation MUST return `enabled: false` with `BUCKET_VALUE_INVALID` and omit both payload and `variantId`.
 
 #### Scenario: Sole variant at full rollout
 - **WHEN** the matching rule has full rollout and no pin, the bucket attribute is missing or ineligible, and the feature has one variant
@@ -278,10 +278,10 @@ After rollout admits the context through an unpinned rule, evaluation MUST selec
 
 #### Scenario: Multiple variants at full rollout
 - **WHEN** the matching rule has full rollout and no pin, the feature has multiple variants, and the bucket attribute is missing
-- **THEN** evaluation returns `enabled: false` with `BUCKET_VALUE_INVALID` and omits both payload and `variantKey`
+- **THEN** evaluation returns `enabled: false` with `BUCKET_VALUE_INVALID` and omits both payload and `variantId`
 
 ### Requirement: Selected variant determines the result
-When a variant is selected, evaluation MUST return `enabled: true`, reason `RULE_MATCH`, and the variant's ID as `variantKey`. The result MUST use the selected variant's object payload if present. It MUST omit the payload if the variant's payload is omitted or null.
+When a variant is selected, evaluation MUST return `enabled: true`, reason `RULE_MATCH`, and the variant's ID as `variantId`. The result MUST use the selected variant's object payload if present. It MUST omit the payload if the variant's payload is omitted or null.
 
 #### Scenario: Variant payload overrides feature payload
 - **WHEN** a formerly feature-level object payload, including an empty object, is configured on the selected variant
@@ -293,7 +293,7 @@ When a variant is selected, evaluation MUST return `enabled: true`, reason `RULE
 
 #### Scenario: Neither definition supplies a payload
 - **WHEN** the selected variant's payload is omitted or null
-- **THEN** evaluation returns `RULE_MATCH` and the selected variant's ID as `variantKey` and omits the payload
+- **THEN** evaluation returns `RULE_MATCH` and the selected variant's ID as `variantId` and omits the payload
 
 ### Requirement: Bucket attribute serialization
 The selected identifier or string property MUST be hashed verbatim.
@@ -309,7 +309,7 @@ On a loaded payload, `explain` MUST accept the same feature id and context as `e
 #### Scenario: Variant payload is selected
 
 - **WHEN** evaluation selects a variant with a payload
-- **THEN** the explanation reports the same enabled state, reason, variant key, and variant payload
+- **THEN** the explanation reports the same enabled state, reason, variant ID, and variant payload
 
 #### Scenario: Feature is unknown
 
@@ -523,7 +523,7 @@ After rollout admits the context through the first matching rule, evaluation MUS
 
 #### Scenario: Internal testers get the pinned variant
 - **WHEN** an internal tester matches a full-rollout rule that pins variant B and variant B has zero allocation weight
-- **THEN** evaluation returns `enabled: true`, `RULE_MATCH`, `variantKey: "B"`, and B's payload if configured, without a variant allocation bucket
+- **THEN** evaluation returns `enabled: true`, `RULE_MATCH`, `variantId: "B"`, and B's payload if configured, without a variant allocation bucket
 
 #### Scenario: Customers use weighted allocation
 - **WHEN** a customer skips the internal tester rule and matches a later unpinned rule with full rollout and multiple variants
@@ -539,12 +539,12 @@ After rollout admits the context through the first matching rule, evaluation MUS
 
 #### Scenario: Pinned rule excludes the context
 - **WHEN** the first matching rule pins a variant and has zero rollout or the context falls outside its partial rollout
-- **THEN** evaluation returns `ROLLOUT_EXCLUDED` with no variant key or payload and assigns no variant through later rules
+- **THEN** evaluation returns `ROLLOUT_EXCLUDED` with no variant ID or payload and assigns no variant through later rules
 
 #### Scenario: Partial rollout still requires a bucket value
 - **WHEN** the first matching rule pins a variant and its partial rollout requires a bucket value that is missing or ineligible
-- **THEN** evaluation returns `BUCKET_VALUE_INVALID` with no variant key or payload
+- **THEN** evaluation returns `BUCKET_VALUE_INVALID` with no variant ID or payload
 
 #### Scenario: Null variant ID can be pinned
 - **WHEN** the first matching rule has an explicit null pin that resolves to its feature's null-ID variant and rollout admits the context
-- **THEN** evaluation returns `variantKey: null` with the selected variant's payload if configured
+- **THEN** evaluation returns `variantId: null` with the selected variant's payload if configured

@@ -33,7 +33,7 @@
     "featureId": "flag",
     "enabled": true,
     "reason": "RULE_MATCH",
-    "variantKey": "a",
+    "variantId": "a",
     "payload": {}
   },
   "expectedExplanation": {
@@ -41,7 +41,7 @@
       "featureId": "flag",
       "enabled": true,
       "reason": "RULE_MATCH",
-      "variantKey": "a",
+      "variantId": "a",
       "payload": {}
     },
     "trace": {

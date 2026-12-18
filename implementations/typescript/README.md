@@ -11,7 +11,9 @@ Import everything from `viable-engine`.
 | `createEngine` | Validate a parsed rules payload and create an evaluation engine. |
 | `EvaluationEngine` | The loaded engine, with the retained document and evaluation methods. |
 | `EvaluationContext` | The identifier, evaluation time and custom properties. |
-| `EvaluationResult` | The feature decision, reason and optional variant data. |
+| `EvaluationResult` | A discriminated union of `EnabledResult` and `DisabledResult`. |
+| `EnabledResult`, `DisabledResult` | The result types for enabled and disabled decisions. |
+| `DisabledReason` | The reasons permitted in a disabled result. |
 | `EvaluationExplanation` | The decision and its diagnostic trace. |
 | `EvaluationReason` | The reason constants and their corresponding TypeScript type. |
 
@@ -38,10 +40,10 @@ All context fields are optional.
 - `featureId` — the requested feature ID.
 - `enabled` — whether the feature is enabled for the context.
 - `reason` — the reason for the decision, comparable against `EvaluationReason`.
-- `variantKey` — the selected variant ID, which may be null, when enabled.
+- `variantId` — the selected variant ID, always present when enabled and possibly null.
 - `payload` — the selected variant's JSON object, when configured and non-null.
 
-An evaluation error returns a disabled result with `EvaluationReason.ERROR`.
+An enabled result always has reason `EvaluationReason.RULE_MATCH`. A disabled result omits `variantId` and `payload`. An evaluation error returns a disabled result with `EvaluationReason.ERROR`.
 
 ### Explaining a decision
 
@@ -76,7 +78,7 @@ function evaluateCheckout(engine: EvaluationEngine, userId: string): EvaluationR
 }
 ```
 
-The SDK calls `loadRules` with the parsed payload it receives from Viable and retains the returned engine. Application code can use `evaluateCheckout(engine, "user-123").enabled` to decide whether to show the new checkout, and read `variantKey` or `payload` for variant-specific behavior.
+The SDK calls `loadRules` with the parsed payload it receives from Viable and retains the returned engine. Application code can use `evaluateCheckout(engine, "user-123").enabled` to decide whether to show the new checkout, and read `variantId` or `payload` after checking that the result is enabled.
 
 For diagnostic information, call `engine.explain("new-checkout", { identifier: "user-123" })`.
 

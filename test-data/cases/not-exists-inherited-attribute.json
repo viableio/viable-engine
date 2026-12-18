@@ -45,6 +45,6 @@
     "featureId": "flag",
     "enabled": true,
     "reason": "RULE_MATCH",
-    "variantKey": null
+    "variantId": null
   }
 }

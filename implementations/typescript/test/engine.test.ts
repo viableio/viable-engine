@@ -48,7 +48,7 @@ test("load schema fixtures", async () => {
   assert.deepEqual(completeEngine.document.features, []);
   assert.equal("enabled" in completeEngine, false);
   assert.equal("payload" in completeEngine, false);
-  assert.equal("variantKey" in completeEngine, false);
+  assert.equal("variantId" in completeEngine, false);
 
   const full = fixtureNamed(valid, "full-payload.json");
   const fullEngine = createEngine(full.document);

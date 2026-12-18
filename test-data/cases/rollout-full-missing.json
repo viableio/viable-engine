@@ -38,7 +38,7 @@
     "payload": {
       "theme": "blue"
     },
-    "variantKey": null
+    "variantId": null
   },
   "expectedExplanation": {
     "result": {
@@ -48,7 +48,7 @@
       "payload": {
         "theme": "blue"
       },
-      "variantKey": null
+      "variantId": null
     },
     "trace": {
       "rules": [

@@ -63,7 +63,7 @@
     "featureId": "flag",
     "enabled": true,
     "reason": "RULE_MATCH",
-    "variantKey": "c",
+    "variantId": "c",
     "payload": {
       "theme": "green"
     }
@@ -73,7 +73,7 @@
       "featureId": "flag",
       "enabled": true,
       "reason": "RULE_MATCH",
-      "variantKey": "c",
+      "variantId": "c",
       "payload": {
         "theme": "green"
       }

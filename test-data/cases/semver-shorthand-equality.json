@@ -60,6 +60,6 @@
     "featureId": "version-targeting",
     "enabled": true,
     "reason": "RULE_MATCH",
-    "variantKey": null
+    "variantId": null
   }
 }
