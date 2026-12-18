@@ -2,11 +2,6 @@ name: TypeScript CI
 
 on:
   pull_request:
-    paths:
-      - '.github/workflows/typescript-ci.yml'
-      - 'implementations/typescript/**'
-      - 'schema/**'
-      - 'test-data/**'
 
 permissions:
   contents: read
