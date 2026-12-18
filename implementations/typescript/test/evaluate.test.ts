@@ -27,20 +27,36 @@ const arrayProperty: EvaluationContext = { properties: { tags: ["beta"] } };
 // @ts-expect-error custom properties cannot be null
 const nullProperty: EvaluationContext = { properties: { note: null } };
 
-const result: EvaluationResult = { featureId: "new-checkout", enabled: true, reason: EvaluationReason.RULE_MATCH };
+const result: EvaluationResult = { featureId: "new-checkout", enabled: true, reason: EvaluationReason.RULE_MATCH, variantId: null };
+
+// @ts-expect-error enabled results must include a variant ID
+const missingVariant: EvaluationResult = { featureId: "new-checkout", enabled: true, reason: EvaluationReason.RULE_MATCH };
+// @ts-expect-error enabled results must have RULE_MATCH as their reason
+const enabledError: EvaluationResult = { ...result, reason: EvaluationReason.ERROR };
+// @ts-expect-error FEATURE_ENABLED is reserved and cannot be returned
+const reservedReason: EvaluationResult = { ...result, reason: EvaluationReason.FEATURE_ENABLED };
+
+const disabledResult: EvaluationResult = { featureId: "new-checkout", enabled: false, reason: EvaluationReason.FEATURE_DISABLED };
+// @ts-expect-error disabled results cannot have RULE_MATCH as their reason
+const disabledMatch: EvaluationResult = { ...disabledResult, reason: EvaluationReason.RULE_MATCH };
+// @ts-expect-error disabled results cannot include a variant ID
+const disabledVariant: EvaluationResult = { ...disabledResult, variantId: null };
+// @ts-expect-error disabled results cannot include a payload
+const disabledPayload: EvaluationResult = { ...disabledResult, payload: {} };
 
 const resultWithPayloadAndVariant: EvaluationResult = {
   featureId: "new-checkout",
   enabled: true,
   reason: EvaluationReason.RULE_MATCH,
   payload: { color: "blue" },
-  variantKey: "control",
+  variantId: "control",
 };
 
 const stringPayload: EvaluationResult = {
   featureId: "new-checkout",
   enabled: true,
   reason: EvaluationReason.RULE_MATCH,
+  variantId: null,
   // @ts-expect-error payload must be a JSON object
   payload: "nope",
 };
@@ -48,6 +64,7 @@ const numberPayload: EvaluationResult = {
   featureId: "new-checkout",
   enabled: true,
   reason: EvaluationReason.RULE_MATCH,
+  variantId: null,
   // @ts-expect-error payload must be a JSON object
   payload: 1,
 };
@@ -55,6 +72,7 @@ const booleanPayload: EvaluationResult = {
   featureId: "new-checkout",
   enabled: true,
   reason: EvaluationReason.RULE_MATCH,
+  variantId: null,
   // @ts-expect-error payload must be a JSON object
   payload: true,
 };
@@ -62,6 +80,7 @@ const arrayPayload: EvaluationResult = {
   featureId: "new-checkout",
   enabled: true,
   reason: EvaluationReason.RULE_MATCH,
+  variantId: null,
   // @ts-expect-error payload must be a JSON object
   payload: ["a"],
 };
@@ -69,6 +88,7 @@ const nullPayload: EvaluationResult = {
   featureId: "new-checkout",
   enabled: true,
   reason: EvaluationReason.RULE_MATCH,
+  variantId: null,
   // @ts-expect-error payload must be a JSON object
   payload: null,
 };
@@ -77,22 +97,22 @@ const numberVariant: EvaluationResult = {
   featureId: "new-checkout",
   enabled: true,
   reason: EvaluationReason.RULE_MATCH,
-  // @ts-expect-error variantKey must be a string or null
-  variantKey: 1,
+  // @ts-expect-error variantId must be a string or null
+  variantId: 1,
 };
 const booleanVariant: EvaluationResult = {
   featureId: "new-checkout",
   enabled: true,
   reason: EvaluationReason.RULE_MATCH,
-  // @ts-expect-error variantKey must be a string or null
-  variantKey: true,
+  // @ts-expect-error variantId must be a string or null
+  variantId: true,
 };
 const objectVariant: EvaluationResult = {
   featureId: "new-checkout",
   enabled: true,
   reason: EvaluationReason.RULE_MATCH,
-  // @ts-expect-error variantKey must be a string or null
-  variantKey: { id: "control" },
+  // @ts-expect-error variantId must be a string or null
+  variantId: { id: "control" },
 };
 
 void flatContext;
@@ -102,6 +122,12 @@ void stringTime;
 void arrayProperty;
 void nullProperty;
 void result;
+void missingVariant;
+void enabledError;
+void reservedReason;
+void disabledMatch;
+void disabledVariant;
+void disabledPayload;
 void resultWithPayloadAndVariant;
 void stringPayload;
 void numberPayload;
@@ -176,6 +202,9 @@ test("repeated evaluations return independent copies of the variant payload", ()
   const engine = createEngine(payload);
   const first = engine.evaluate(featureId, context);
   assert.deepEqual(first, expected);
+  assert.ok(first.enabled);
+  const variantId: string | null = first.variantId;
+  assert.equal(variantId, expected.variantId);
   assert.ok(first.payload);
   first.payload.theme = "changed";
   assert.deepEqual(engine.evaluate(featureId, context), expected);

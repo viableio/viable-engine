@@ -51,7 +51,7 @@
     "featureId": "flag",
     "enabled": true,
     "reason": "RULE_MATCH",
-    "variantKey": "a",
+    "variantId": "a",
     "payload": {
       "theme": "blue"
     }

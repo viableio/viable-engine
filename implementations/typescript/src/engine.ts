@@ -144,7 +144,7 @@ class EvaluationEngine {
         featureId,
         enabled: true,
         reason: EvaluationReason.RULE_MATCH,
-        variantKey: variant.id,
+        variantId: variant.id,
       };
       if (variant.payload != null) {
         result.payload = structuredClone(variant.payload as unknown) as JsonObject;

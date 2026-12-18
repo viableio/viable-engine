@@ -43,14 +43,14 @@
     "featureId": "flag",
     "enabled": true,
     "reason": "RULE_MATCH",
-    "variantKey": "a"
+    "variantId": "a"
   },
   "expectedExplanation": {
     "result": {
       "featureId": "flag",
       "enabled": true,
       "reason": "RULE_MATCH",
-      "variantKey": "a"
+      "variantId": "a"
     },
     "trace": {
       "rules": [

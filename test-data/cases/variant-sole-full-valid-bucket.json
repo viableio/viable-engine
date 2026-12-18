@@ -34,14 +34,14 @@
     "featureId": "flag",
     "enabled": true,
     "reason": "RULE_MATCH",
-    "variantKey": null
+    "variantId": null
   },
   "expectedExplanation": {
     "result": {
       "featureId": "flag",
       "enabled": true,
       "reason": "RULE_MATCH",
-      "variantKey": null
+      "variantId": null
     },
     "trace": {
       "rules": [

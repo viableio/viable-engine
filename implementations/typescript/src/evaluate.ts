@@ -107,13 +107,26 @@ export const EvaluationReason = {
 
 export type EvaluationReason = (typeof EvaluationReason)[keyof typeof EvaluationReason];
 
-export type EvaluationResult = {
+export type DisabledReason = Exclude<EvaluationReason,
+  typeof EvaluationReason.RULE_MATCH | typeof EvaluationReason.FEATURE_ENABLED>;
+
+export type EnabledResult = {
   featureId: string;
-  enabled: boolean;
-  reason: EvaluationReason;
+  enabled: true;
+  reason: typeof EvaluationReason.RULE_MATCH;
+  variantId: string | null;
   payload?: JsonObject;
-  variantKey?: string | null;
 };
+
+export type DisabledResult = {
+  featureId: string;
+  enabled: false;
+  reason: DisabledReason;
+  variantId?: never;
+  payload?: never;
+};
+
+export type EvaluationResult = EnabledResult | DisabledResult;
 
 export type RuleTraceEntry = {
   ruleId: string;

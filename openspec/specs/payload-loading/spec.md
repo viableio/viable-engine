@@ -67,7 +67,7 @@ A loaded payload MUST support more than one evaluation, and those evaluations MU
 
 #### Scenario: Load does not evaluate
 - **WHEN** a valid document is loaded
-- **THEN** load returns the loaded payload and no `enabled` value, `payload`, or `variantKey`
+- **THEN** load returns the loaded payload and no `enabled` value, `payload`, or `variantId`
 
 ### Requirement: Condition validation failures identify their location
 When a condition fails payload validation, load MUST reject the document and report a diagnostic identifying the containing feature and rule or the containing segment, the condition position, and the reason. For a list entry failure, the diagnostic MUST identify the missing segment ID or incompatible entry position.
